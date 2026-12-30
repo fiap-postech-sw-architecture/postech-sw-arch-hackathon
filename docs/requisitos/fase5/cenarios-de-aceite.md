@@ -2,6 +2,8 @@
 
 > [Requisitos](../README.md) · [Especificação funcional](especificacao-funcional.md) · [Evidências do protótipo](gap-analysis-fase-5.md)
 
+> Atualização de 30/12/2026. Para trecho, frequência, limites, retomada, progresso e planos, prevalece o [design funcional](design-funcional.md#mudanças-na-v03). Os valores de 100 MiB, 120 s e 240 PNGs são hipóteses anteriores.
+
 Estes cenários descrevem a versão 0.3 e ainda não foram executados na aplicação. Salvo indicação em contrário, usar a taxa padrão de uma imagem por segundo. Os volumes, tempos, formatos e prazos de exemplo são referências propostas para validação. Os códigos RF, RN e RNF remetem à especificação.
 
 ## Dados de referência

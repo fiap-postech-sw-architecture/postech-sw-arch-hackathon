@@ -4,6 +4,7 @@
 
 | Documento | Conteúdo |
 |---|---|
+| [Design e entregas](fase5/design-funcional.md) | Fluxo atual, [protótipo local](../prototipos/fiap-x.html), limites e testes por entrega |
 | [Enunciado da fase 5](fase5/desafio-tech-fase-5.md) | Transcrição das páginas 2 a 4 do desafio da FIAP |
 | [Análise de lacunas da fase 5](fase5/gap-analysis-fase-5.md) | Engenharia reversa do projeto-base com referências às linhas do código original |
 | [Especificação funcional](fase5/especificacao-funcional.md) | Requisitos, estados, regras de negócio e [decisões para validar antes do planejamento](fase5/especificacao-funcional.md#decisões-para-validar-antes-do-planejamento) |

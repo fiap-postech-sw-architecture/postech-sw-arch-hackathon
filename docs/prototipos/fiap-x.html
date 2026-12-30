@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>FIAP X · Extrair imagens</title>
+<style>
+:root {
+  --bg: light-dark(#fff,#1c1d24);
+  --canvas: light-dark(#f4f5f8,#12131a);
+  --ink: light-dark(#191c29,#faf8fc);
+  --mut: light-dark(#575d70,#bdc2d0);
+  --edge: light-dark(#dce0e8,#434453);
+  --fill: light-dark(#f5f6fa,#282a35);
+  --accent: light-dark(#b6104d,#ff93ba);
+  --pink: light-dark(#fff0f5,#472939);
+  --warn: light-dark(#8b4800,#ffc888);
+  --amber: light-dark(#fff2de,#412f22);
+  --thumb: light-dark(#c91859,#ea3979);
+}
+* {box-sizing:border-box}
+body {font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  margin:0;background:var(--canvas);color:var(--ink);font-variant-numeric:tabular-nums}
+[hidden] {display:none!important}
+h1,h2,h3,p,dl,dd {margin:0}
+h1 {font-size:clamp(26px,4vw,36px);letter-spacing:-.045em;line-height:1.14}
+h2 {font-size:20px;letter-spacing:-.03em}
+h1:focus {outline:none}
+a {color:var(--accent);text-underline-offset:4px;font-weight:600}
+button, a {cursor:pointer}
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+nav {background:var(--bg);border-bottom:1px solid var(--edge)}
+.wrap {max-width:1100px;margin:auto;padding:0 24px}
+nav .wrap,.spread {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav .wrap {min-height:68px;padding-block:12px}
+.brand {font-size:23px;font-weight:850;color:var(--ink);letter-spacing:-1px;text-decoration:none}
+.brand span {color:var(--accent)}
+.tag {background:var(--fill);color:var(--mut);font-size:12px;line-height:1.5;
+  padding:4px 10px;font-weight:600;border-radius:20px;display:inline-block}
+.plan-link {display:inline-flex;align-items:center;gap:6px;font-size:14px;text-decoration:none}
+.plan-link:hover {text-decoration:underline}
+main.wrap {padding-block:36px}
+header {margin-bottom:23px}
+header p,.muted {color:var(--mut)}
+header p {margin-top:8px}
+.config {display:grid;grid-template-columns:minmax(0,1.93fr) minmax(305px,1fr);gap:20px;align-items:start}
+.panel {padding:24px;background:var(--bg);border:1px solid var(--edge);
+  border-radius:18px;box-shadow:0 4px 16px light-dark(#21264008,#0001);min-width:0}
+.file {display:flex;align-items:center;gap:14px;margin-bottom:19px;padding-bottom:18px;border-bottom:1px solid var(--edge)}
+.file-icon {width:44px;height:44px;background:var(--pink);border-radius:12px;
+  display:grid;place-items:center;color:var(--accent);flex:none}
+.file p {font-size:13px}
+.file {flex-wrap:wrap}
+.file select {font:inherit;color:var(--ink);font-size:14px;font-weight:600;background:var(--fill);
+  border:1px solid var(--edge);border-radius:8px;cursor:pointer;padding:6px 8px}
+.file .sample {display:flex;align-items:center;gap:8px;margin-left:auto}
+@media(max-width:600px){.file .sample{margin:4px 0 0;width:100%;justify-content:space-between}}
+.action {display:inline-flex;justify-content:center;text-align:center;align-items:center;
+  background:#bc104b;border:1px solid transparent;color:white;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding:12px 17px;border-radius:10px;text-decoration:none}
+.action:not(:disabled):hover {background:#9e0e40}
+.action:disabled {opacity:.55;cursor:not-allowed}
+.action.ghost {background:var(--bg);border-color:var(--edge);color:var(--ink)}
+.action.ghost:hover {background:var(--fill)}
+.simulate {width:100%;margin-top:19px}
+.details {font-size:13px;color:var(--mut);margin:11px 0 0}
+.perks {border-top:1px solid var(--edge);padding-top:15px;margin-top:18px;font-size:14px}
+.perks p {margin-bottom:5px}
+.back {display:inline-block;font-size:14px;margin-bottom:19px}
+.plans {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.plan {display:flex;flex-direction:column}
+.plan h2 {font-size:26px}
+.plan.pro {border-color:var(--accent)}
+.plan.max {--ink:#fff;--edge:#48495d;--mut:#c1c3d7;--fill:#35374c;color:var(--ink);background:#1d1e2d}
+.plan dt {color:var(--mut);font-size:14px}
+.plan dd {font-weight:650}
+.plan dl {margin:18px 0 24px}
+.plan dl div {display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--edge)}
+.plan .action {margin-top:auto}
+.notice {max-width:580px;margin:36px auto;padding:36px;text-align:center}
+.notice h1 {margin:13px 0}
+.notice p {color:var(--mut);margin:10px 0 23px}
+.notice .spread {justify-content:center}
+.stage {margin:18px auto;max-width:620px}
+.stage h2 {margin:20px 0 6px}
+.stage .spread {margin-top:24px}
+progress {width:100%;height:12px;accent-color:var(--accent);margin-top:14px}
+footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
+@media(max-width:860px){
+  .config,.plans {grid-template-columns:1fr}
+  .wrap {max-width:710px}
+  .plans {max-width:490px;margin-inline:auto}
+}
+@media(max-width:520px){
+  .wrap {padding:0 14px}
+  main.wrap {padding-block:22px}
+  .panel {padding:16px}
+  .file {gap:8px}
+  .file-icon {width:34px;height:40px}
+  .file p {font-size:12px}
+  .notice {padding:26px 16px}
+}
+#fx-trecho .fx-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#fx-trecho .fx-spaced{justify-content:space-between}
+#fx-trecho button,#fx-trecho input{font:inherit;color:inherit}
+#fx-trecho button{background:var(--bg);border:1px solid var(--edge);border-radius:9px;padding:8px 12px;min-height:36px;line-height:1.2;font-weight:500;font-size:13px}
+#fx-trecho button:hover{background:var(--fill)}
+#fx-trecho button[aria-pressed=true]{background:var(--pink);border-color:var(--accent);color:var(--accent);font-weight:600}
+#fx-trecho .fx-dur{margin-left:auto;color:var(--ink);font-size:13px;font-weight:600}
+#fx-trecho .fx-track{margin:17px 9px 15px;height:88px;position:relative;isolation:isolate}
+#fx-trecho .fx-film{position:absolute;inset:0;overflow:hidden;border-radius:8px;background:var(--fill);display:flex;gap:2px}
+#fx-trecho .fx-shot{flex:1 1 0}
+#fx-trecho .fx-shot svg{width:100%;height:100%;display:block}
+#fx-trecho .fx-region{position:absolute;inset:0 var(--end) 0 var(--start);box-shadow:0 0 0 800px #1717229c;min-width:1px;border-block:3px solid var(--thumb)}
+#fx-trecho .fx-marker{position:absolute;top:1px;bottom:1px;width:2px;background:var(--thumb)}
+#fx-trecho .fx-range{
+  appearance:none;-webkit-appearance:none;background:transparent;position:absolute;left:-16px;
+  width:calc(100% + 32px);height:44px;margin:0;touch-action:pan-y;cursor:ew-resize
+}
+#fx-trecho .fx-range::-webkit-slider-runnable-track{height:44px;background:transparent}
+#fx-trecho .fx-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;border:0;width:32px;height:44px;background:linear-gradient(90deg,transparent 12px,#fff 12px 14px,transparent 14px 18px,#fff 18px 20px,transparent 20px) center/100% 16px no-repeat,var(--thumb);border-radius:9px;box-shadow:0 1px 4px #26132231}
+#fx-trecho .fx-range::-moz-range-thumb{width:32px;height:44px;border:0;background:linear-gradient(90deg,transparent 12px,#fff 12px 14px,transparent 14px 18px,#fff 18px 20px,transparent 20px) center/100% 16px no-repeat,var(--thumb);border-radius:9px}
+#fx-trecho .fx-range::-moz-range-track{background:transparent}
+#fx-start{top:0}#fx-finish{bottom:0}
+#fx-trecho .fx-times{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+#fx-trecho label,#fx-trecho .fx-sub{font-size:13px;color:var(--mut)}
+#fx-trecho .fx-times label{display:flex;align-items:center;gap:7px}
+#fx-trecho .fx-times input,#fx-trecho #fx-ratio{border:1px solid var(--edge);background:var(--fill);border-radius:8px;color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px;font-weight:500;padding:7px 8px;width:99px;text-align:center}
+#fx-trecho #fx-ratio{width:86px}
+#fx-trecho .fx-block{border-top:1px solid var(--edge);margin-top:23px;padding-top:20px}
+#fx-trecho .fx-title{font-size:14px;font-weight:600;color:var(--ink)}
+#fx-trecho .fx-current{font-size:16px;letter-spacing:-.2px;font-weight:600;color:var(--accent);margin-top:2px}
+#fx-trecho .fx-unit{font-size:12px}
+#fx-trecho #fx-frequency{display:block;accent-color:var(--accent);width:100%;margin:5px 0 0;cursor:ew-resize;height:30px}
+#fx-trecho .fx-endpoints{gap:3px 9px;justify-content:space-between;font-size:12px;color:var(--mut)}
+#fx-trecho .fx-endpoints button{background:transparent;color:var(--mut);font-size:12px;border:0;border-radius:4px;padding:4px 0;min-height:24px}
+#fx-trecho .fx-endpoints button:hover{color:var(--accent);text-decoration:underline}
+#fx-trecho .fx-tip{padding-top:7px;color:var(--warn);font-size:13px}
+#fx-trecho .fx-report{border-radius:13px;padding:15px;background:var(--fill);margin-top:14px}
+#fx-trecho .fx-report.fx-over{background:var(--amber)}
+#fx-trecho .fx-numbers{display:grid;grid-template-columns:1fr;gap:12px}
+#fx-trecho .fx-numbers strong{display:block;font-size:23px;letter-spacing:-.7px;font-weight:650;margin-top:1px}
+#fx-trecho .fx-numbers small{font-size:12px;color:var(--mut)}
+#fx-trecho .fx-over strong,#fx-trecho .fx-over #fx-status{color:var(--warn)}
+#fx-trecho .fx-meter{height:6px;margin:11px 0 8px;background:light-dark(#dce0e8,#494d5b);border-radius:4px;overflow:hidden}
+#fx-trecho .fx-meter span{display:block;height:100%;background:var(--accent);border-radius:inherit}
+#fx-trecho .fx-over .fx-meter span{background:var(--warn)}
+#fx-trecho #fx-status{font-size:13px;font-weight:500}
+#fx-trecho [hidden]{display:none!important}
+@media (pointer:coarse){#fx-trecho .fx-app button,#fx-trecho .fx-app input{min-height:44px}#fx-trecho .fx-times input,#fx-trecho #fx-ratio{font-size:16px}}
+@media(max-width:510px){
+ #fx-trecho .fx-app{padding:16px 12px}
+ #fx-trecho .fx-times label{flex-direction:column;gap:3px;align-items:start}
+ #fx-trecho .fx-times label:last-child{align-items:end}
+ #fx-trecho .fx-dur{margin-left:0}
+ #fx-trecho .fx-report{padding:12px}
+ #fx-trecho .fx-numbers strong{font-size:20px}
+ #fx-trecho .fx-current{font-size:14px}
+ #fx-trecho .fx-sub,#fx-trecho label{font-size:12px}
+ #fx-trecho .fx-endpoints button{font-size:11px}
+ #fx-trecho .fx-row{gap:6px}
+ #fx-trecho .fx-shot:nth-child(even){display:none}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Navegação principal">
+  <div class="wrap">
+    <a class="brand" href="#extracao" aria-label="FIAP X, voltar à extração">FIAP <span>X</span></a>
+    <a class="plan-link" href="#planos">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 18 18 4M5 4h13v13"/></svg>
+      Ver planos Pro e Max
+    </a>
+  </div>
+</nav>
+<main class="wrap">
+  <section id="extracao" data-page>
+    <header>
+      <h1 tabindex="-1">Extrair imagens</h1>
+      <p>Escolha o trecho e a frequência de captura. O vídeo inteiro vem selecionado por padrão.</p>
+    </header>
+    <div id="fx-trecho" class="config">
+      <section class="fx-app panel" aria-label="Escolha do trecho e da frequência">
+        <div class="file">
+          <span class="file-icon"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 4v16M17 4v16M2 10h5m10 0h5M2 15h5m10 0h5"/></svg></span>
+          <div>
+            <strong>Voo sobre a serra.mp4</strong>
+            <p class="muted">2 h · Full HD · 4,5 GB</p>
+          </div>
+          <label class="sample" for="fx-source">Vídeo de exemplo
+            <select id="fx-source">
+              <option value="12">12 FPS</option>
+              <option value="15">15 FPS</option>
+              <option value="24">24 FPS</option>
+              <option value="30">30 FPS</option>
+              <option value="60" selected>60 FPS</option>
+            </select>
+          </label>
+        </div>
+        <div class="fx-row">
+          <button type="button" id="fx-all" aria-pressed="true">Vídeo inteiro</button>
+          <button type="button" id="fx-clip15" aria-pressed="false">Trecho de 15 s</button>
+          <output id="fx-duration" class="fx-dur" for="fx-start fx-finish"></output>
+        </div>
+        <div class="fx-track">
+          <div class="fx-film" aria-hidden="true"></div>
+          <i class="fx-marker" id="fx-left" aria-hidden="true"></i>
+          <i class="fx-marker" id="fx-right" aria-hidden="true"></i>
+          <input class="fx-range" id="fx-start" type="range" min="0" max="7200" step="1" value="0" aria-label="Início do trecho">
+          <input class="fx-range" id="fx-finish" type="range" min="0" max="7200" step="1" value="7200" aria-label="Fim do trecho">
+        </div>
+        <div class="fx-times">
+          <label for="fx-from">Início<input type="text" autocomplete="off" id="fx-from" aria-describedby="fx-time-err" aria-label="Início em horas, minutos e segundos" value="00:00:00"></label>
+          <label for="fx-to">Fim<input type="text" autocomplete="off" id="fx-to" aria-describedby="fx-time-err" aria-label="Fim em horas, minutos e segundos" value="02:00:00"></label>
+        </div>
+        <div class="fx-tip" id="fx-time-err" role="alert" hidden></div>
+        <div class="fx-block">
+          <div class="fx-row fx-spaced">
+            <div>
+              <label for="fx-frequency" class="fx-title">Frequência</label>
+              <div class="fx-current" id="fx-description"></div>
+            </div>
+            <label for="fx-ratio" class="fx-row fx-unit"><input id="fx-ratio" type="text" value="1/3" autocomplete="off" aria-describedby="fx-rate-err" aria-label="Taxa exata, inteira ou fracionária"> img/s</label>
+          </div>
+          <input type="range" min="0" step="1" max="36" value="10" id="fx-frequency" aria-describedby="fx-description">
+          <div class="fx-row fx-endpoints">
+            <button type="button" id="fx-middle">1 no meio</button>
+            <button type="button" id="fx-third">1 a cada 3 s</button>
+            <button type="button" id="fx-one">1 por segundo</button>
+            <button type="button" id="fx-every">Máx. 60/s</button>
+          </div>
+          <div class="fx-tip" id="fx-rate-err" role="alert" hidden></div>
+        </div>
+      </section>
+      <aside class="panel" aria-label="Resumo do pedido">
+        <div class="spread"><h2>Seu ZIP</h2><span class="tag">Essencial</span></div>
+        <div class="fx-report" aria-live="polite" aria-atomic="true">
+          <div class="fx-numbers">
+            <div><small>Imagens previstas</small><strong id="fx-count"></strong></div>
+            <div><small>ZIP estimado</small><strong id="fx-size"></strong></div>
+          </div>
+          <div class="fx-meter" aria-hidden="true"><span id="fx-used"></span></div>
+          <div class="fx-row fx-spaced">
+            <span id="fx-status"></span>
+            <button type="button" id="fx-adjust" hidden></button>
+          </div>
+        </div>
+        <p class="details">Estimativa com 1,5 MB por PNG. O Essencial aceita vídeos de até 2 h e 5 GB. Cada ZIP pode ter até 4 GB.</p>
+        <a class="action simulate" href="#simulacao">Simular extração</a>
+        <div class="perks">
+          <p>Precisa de limites maiores?</p>
+          <a href="#planos">Comparar Pro e Max</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section id="planos" data-page hidden>
+    <a class="back" href="#extracao">‹ Voltar à seleção</a>
+    <header>
+      <h1 tabindex="-1">Mais espaço para seus vídeos</h1>
+      <p>Os limites futuros são ilustrativos. Pro e Max ainda não estão disponíveis para contratação.</p>
+    </header>
+    <div class="plans">
+      <section class="panel plan">
+        <div class="spread"><h2>Essencial</h2><span class="tag">Plano atual</span></div>
+        <dl>
+          <div><dt>Duração do vídeo</dt><dd>2 h</dd></div>
+          <div><dt>Arquivo de entrada</dt><dd>5 GB</dd></div>
+          <div><dt>ZIP por pedido</dt><dd>4 GB</dd></div>
+        </dl>
+        <a href="#extracao" class="action ghost">Continuar no Essencial</a>
+      </section>
+      <section class="panel plan pro">
+        <div class="spread"><h2>Pro</h2><span class="tag">Em breve</span></div>
+        <dl>
+          <div><dt>Duração do vídeo</dt><dd>6 h</dd></div>
+          <div><dt>Arquivo de entrada</dt><dd>15 GB</dd></div>
+          <div><dt>ZIP por pedido</dt><dd>12 GB</dd></div>
+        </dl>
+        <a href="#em-breve/pro" class="action">Conhecer o Pro</a>
+      </section>
+      <section class="panel plan max">
+        <div class="spread"><h2>Max</h2><span class="tag">Em breve</span></div>
+        <dl>
+          <div><dt>Duração do vídeo</dt><dd>12 h</dd></div>
+          <div><dt>Arquivo de entrada</dt><dd>30 GB</dd></div>
+          <div><dt>ZIP por pedido</dt><dd>24 GB</dd></div>
+        </dl>
+        <a href="#em-breve/max" class="action">Conhecer o Max</a>
+      </section>
+    </div>
+  </section>
+  <section class="notice panel" id="breve" data-page hidden>
+    <span class="tag" id="plano"></span>
+    <h1 tabindex="-1">Em breve</h1>
+    <p id="aviso"></p>
+    <div class="spread">
+      <a class="action" href="#extracao">Voltar à seleção</a>
+      <a class="action ghost" href="#planos">Ver planos</a>
+    </div>
+  </section>
+  <section class="stage" id="simulacao" data-page hidden>
+    <a class="back" href="#extracao">‹ Voltar à seleção</a>
+    <div class="panel">
+      <h1 tabindex="-1">Simulação do pedido</h1>
+      <p id="recorte" class="details"></p>
+      <div aria-live="polite">
+        <h2 id="passo"></h2>
+        <p id="mensagem"></p>
+        <progress max="100" aria-labelledby="passo" id="barra"></progress>
+      </div>
+      <div class="spread">
+        <button type="button" id="alternar" class="action ghost" hidden></button>
+        <button type="button" id="interromper" class="action ghost">Simular queda</button>
+        <button type="button" id="avancar" class="action">Avançar</button>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>Protótipo interativo · Dados simulados · Sem envio, download real ou cobrança.</footer>
+<noscript>Ative o JavaScript para experimentar o protótipo.</noscript>
+<script>
+(()=>{
+  const host=document.getElementById('fx-trecho');
+  const q=s=>host.querySelector(s), el=s=>q('#fx-'+s);
+  const strip=q('.fx-film');
+  function picture(t,duration,index){
+    const u=t/duration, x=30+95*u, y=44-17*Math.sin(2.9*u);
+    const gid='fxrangemountain'+index;
+    const item=document.createElement('div');item.className='fx-shot';
+    item.innerHTML='<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+      '<defs><linearGradient id="'+gid+'" x2="0" y2="1"><stop stop-color="#5963a6"/><stop offset=".5" stop-color="#f1a69a"/><stop offset=".77" stop-color="#ffdb9b"/></linearGradient></defs>'+
+      '<rect width="160" height="100" fill="url(#'+gid+')"/><circle cx="'+(117-u*20)+'" cy="51" r="13" fill="#ffe5b2"/>'+
+      '<path d="M0 33l29 1 16 -1 17 2H0M102 21l19 -2 30 2Z" fill="#fff5ea" opacity=".3"/>'+
+      '<g transform="translate('+(-12*u)+' 0)"><path fill="#a86985" d="M0 56L24 41 38 54 54 46 81 66 99 57 116 65 155 43 185 57V100H0Z"/>'+
+      '<path fill="#674d77" d="M0 66L18 56 37 63 66 51 90 65 103 72 135 58 160 70 185 65V100H0Z"/>'+
+      '<path fill="#3d3f67" d="M0 63L28 75 50 71 87 82 128 68 146 63 185 68V100H0Z"/>'+
+      '<path fill="#282f52" d="M0 75Q35 76 50 87T120 82L184 68V100H0Z"/></g>'+
+      '<g transform="translate('+x+' '+y+')"><path fill="#321c3a" d="M-2 15h4l-.5 3h-3z"/><path d="M-3 11l1.5 5M3 11l-1.5 5" stroke="#6d3c4d" stroke-width=".7"/>'+
+      '<path fill="#e33852" d="M-3 12Q-14 1 -10 -6C-6 -15 6 -15 10 -6Q14 1 3 12Z"/>'+
+      '<path fill="#ffe6b6" d="M-1 12C-7 0 -7 -9 0 -12C7 -9 7 0 1 12Z"/><path fill="#a5284c" d="M-4 10h8l-1 2h-6Z"/></g></svg>';
+    strip.append(item);
+  }
+  for(let i=0;i<6;i++) picture(i,5,i);
+  const region=document.createElement('div');
+  region.className='fx-region';strip.append(region);
+  const rate=el('frequency'),ratio=el('ratio'),from=el('from'),to=el('to');
+  const dur=7200, limit=4000;
+  let fps=Number(el('source').value);
+  const settings={mb:1.5};
+  const pad=n=>String(n).padStart(2,'0');
+  const clock=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(pad).join(':')+(t%1?',5':'');
+  const parse=s=>{
+    const m=/^(\d{1,2}):([0-5]\d):([0-5]\d)$/.exec(s.trim());
+    return m?+m[1]*3600 + +m[2]*60 + +m[3]:NaN;
+  };
+  const display=(n,prec=2)=>n.toLocaleString('pt-BR',{maximumFractionDigits:prec});
+  const toText=([p,d])=>p===0?'Centro':d===1?String(p):p+'/'+d;
+  const normal=(n,d)=>{
+    if(n===0)return [0,1];
+    let a=n,b=d;
+    while(b){const r=a%b;a=b;b=r}
+    return [n/a,d/a];
+  };
+  const presets=[[0,1],...[3600,1800,1200,900,600,300,120,60,30,20,15,10,6,5,4,3,2].map(v=>[1,v]),[2,3],[1,1],[3,2],[2,1],[7,3],[5,2],[3,1],[4,1],[5,1],[6,1],[8,1],[10,1],[12,1],[15,1],[20,1],[24,1],[25,1],[30,1],[40,1],[48,1],[50,1],[60,1]];
+  const supported=()=>presets.filter(([p,d])=>p<=fps*d);
+  let base=supported();
+  let begin=0, end=dur, chosen=[1,3], stops=base, suggestion=[1,3];
+  function showError(key,msg){
+    const z=el(key+'-err');z.textContent=msg;z.hidden=!msg;
+    for(const field of key==='time'?[from,to]:[ratio]) field.setAttribute('aria-invalid',String(!!msg));
+  }
+  function refresh(){
+    const length=end-begin;
+    const [p,d]=chosen;
+    // O início pertence ao trecho. O instante final já fica fora da amostra.
+    const count=p?Math.ceil(length*p/d):1;
+    const mb=count*settings.mb;
+    const high=mb>limit;
+    step=0;
+    paused=false;
+    const first=clock(p?begin:(begin+end)/2);
+    const a=100*begin/dur+'%',b=100*end/dur+'%';
+    el('left').style.left=a;el('right').style.left=b;
+    region.style.setProperty('--start',a);region.style.setProperty('--end',100*(dur-end)/dur+'%');
+    for(const [name,val] of [['start',begin],['finish',end]]){
+      el(name).value=String(val);el(name).setAttribute('aria-valuetext',clock(val));
+    }
+    if(el('time-err').hidden){from.value=clock(begin);to.value=clock(end)}
+    el('all').setAttribute('aria-pressed',String(begin===0&&end===dur));
+    el('clip15').setAttribute('aria-pressed',String(begin===3600&&end===3615));
+    el('duration').textContent='Duração · '+(length<60?length+' s':clock(length));
+    el('every').textContent='Máx. '+fps+'/s';
+    const text=!p?'Imagem central · '+first:p===1&&d>1?'1 imagem a cada '+(d%60===0?d/60+' min':d+' s'):p===fps*d?'Todos os quadros':d!==1?p+' imagens a cada '+d+' s':p===1?'1 imagem por segundo':p+' imagens por segundo';
+    el('description').textContent=text;
+    if(el('rate-err').hidden) ratio.value=p?toText(chosen):'';
+    ratio.placeholder='—';
+    rate.max=String(stops.length-1);
+    rate.value=String(stops.findIndex(item=>toText(item)===toText(chosen)));
+    rate.setAttribute('aria-valuetext',text);
+    el('count').textContent=display(count)+(count===1?' PNG':' PNGs');
+    el('size').textContent='≈ '+(mb<1000?display(mb,1)+' MB':display(mb/1000,3)+' GB');
+    q('.fx-report').classList.toggle('fx-over',high);
+    el('used').style.width=Math.min(100,100*mb/limit)+'%';
+    el('adjust').hidden=!high;
+    if(high){
+      suggestion=base.filter(([n,k])=>n&&Math.ceil(length*n/k)*settings.mb<=limit).at(-1);
+      el('status').textContent='Pode passar de 4 GB. Para reduzir a estimativa, diminua a taxa ou encurte o trecho.';
+      el('adjust').textContent='Usar '+toText(suggestion)+' img/s';
+    }else{
+      el('status').textContent=(mb/limit<0.01?'Menos de 1':display(100*mb/limit,1))+'% do limite · '+(p?'Início em ':'Centro em ')+first;
+    }
+  }
+  function pick(value,fromSlider=false){
+    chosen=normal(...value);
+    if(!fromSlider){
+      const preset=base.some(v=>toText(v)===toText(chosen));
+      stops=preset?base:[...base,chosen].sort(([a,b],[c,d])=>a/b-c/d);
+    }
+    showError('rate','');refresh();
+  }
+  function range(a,b){
+    begin=a;end=b;showError('time','');refresh();
+  }
+  el('all').onclick=()=>range(0,dur);
+  el('clip15').onclick=()=>range(3600,3615);
+  el('start').oninput=e=>range(Math.min(+e.target.value,end-1),end);
+  el('finish').oninput=e=>range(begin,Math.max(+e.target.value,begin+1));
+  for(const field of [from,to]){
+    field.onchange=()=>{
+      const a=parse(from.value),b=parse(to.value);
+      if(!(a>=0&&a<b&&b<=dur)){
+        showError('time','Use HH:MM:SS, início antes do fim e fim até 02:00:00. A previsão usa o trecho anterior.');
+        return;
+      }
+      range(a,b);
+    };
+  }
+  for(const field of [from,to,ratio])field.onkeydown=e=>{if(e.key==='Enter') field.blur()};
+  ratio.onfocus=()=>ratio.select();
+  ratio.onchange=()=>{
+    if(!ratio.value.trim()){pick([1,1]);return}
+    const m=/^(\d{1,9})(?:\/(\d{1,9}))?$/.exec(ratio.value.trim());
+    const n=m?Number(m[1]):0,d=m?Number(m[2]??1):1;
+    if(n<=0||d<=0||n>fps*d){
+      showError('rate','Use um inteiro ou uma fração positiva de até '+fps+' img/s, com até 9 dígitos por termo. A previsão usa a taxa anterior.');
+      return;
+    }
+    pick([n,d]);
+  };
+  rate.oninput=()=>pick(stops[+rate.value],true);
+  el('adjust').onclick=()=>pick(suggestion);
+  for(const [id,p,d] of [['middle',0,1],['third',1,3],['one',1,1]])el(id).onclick=()=>pick([p,d]);
+  el('every').onclick=()=>pick([fps,1]);
+  el('source').onchange=()=>{
+    const previous=fps;
+    fps=Number(el('source').value);
+    base=supported();
+    // A opção "Todos os quadros" acompanha a fonte. Outras taxas pedem confirmação se não couberem.
+    const [n,d]=chosen;
+    if(n===previous*d) pick([fps,1]);
+    else if(n>fps*d){
+      pick([fps,1]);
+      ratio.value=toText([n,d]);
+      showError('rate','A taxa anterior supera '+fps+' img/s. A previsão usa o máximo do novo vídeo. Clique em Máx. para confirmar ou escolha outra taxa.');
+    }else pick(chosen);
+  };
+  const byId=id=>document.getElementById(id);
+  const pages=document.querySelectorAll('[data-page]');
+  let step=0, paused=false, tooBig=false;
+
+  // A simulação avança apenas por ação do leitor, inclusive durante a retomada.
+  function simulate(){
+    if(step===0) tooBig=q('.fx-report').classList.contains('fx-over');
+    const stages=[
+      ['Enviando · 50%', 'Transferência do arquivo original em andamento.',50],
+      ['Enviado · 100%', 'O arquivo chegou. Aguardando confirmação do pedido.',100],
+      ['Recebido · Na fila', 'Pedido de exemplo FX-001. O processamento aguarda uma vaga.',null],
+      ['Processando · 45%', 'Extraindo as imagens do trecho escolhido.',45],
+      ['Processando · 95%', 'Confira os dois possíveis resultados. A estimativa inicial era '+el('size').textContent+'.',95],
+      tooBig
+        ? ['Falhou · ZIP acima de 4 GB', 'Neste exemplo o resultado ultrapassou o limite. Nenhum ZIP foi publicado. O titular receberia um aviso. Escolha um trecho menor ou uma taxa mais baixa.',null]
+        : ['Concluído · 100%', 'Neste exemplo, o ZIP com '+el('count').textContent+' ficaria disponível por 24 horas no histórico.',100]
+    ];
+    const [title,message,progress]=paused
+      ? ['Envio interrompido · 50%', 'O arquivo ainda não foi aceito. Retome do último ponto confirmado.',50]
+      : stages[step];
+    byId('recorte').textContent='Voo sobre a serra.mp4 · '+fps+' FPS · '+clock(begin)+' a '+clock(end)+' · '+el('description').textContent;
+    byId('passo').textContent=title;
+    byId('mensagem').textContent=message;
+    byId('barra').hidden=progress===null;
+    if(progress!==null) byId('barra').value=progress;
+    byId('interromper').hidden=step!==0||paused;
+    const alternate=byId('alternar');
+    alternate.hidden=step!==4;
+    alternate.textContent=tooBig?'Simular ZIP até 4 GB':'Simular ZIP acima de 4 GB';
+    byId('avancar').textContent=step===4?(tooBig?'Simular ZIP acima de 4 GB':'Simular ZIP até 4 GB'):paused?'Retomar envio':step===stages.length-1?'Voltar à seleção':'Avançar';
+  }
+
+  byId('alternar').onclick=()=>{tooBig=!tooBig;step++;simulate()};
+  byId('interromper').onclick=()=>{paused=true;simulate()};
+  byId('avancar').onclick=()=>{
+    if(step===5){location.hash='extracao';return}
+    if(paused) paused=false;
+    else step++;
+    simulate();
+  };
+
+  // A seleção permanece no DOM ao trocar de página, inclusive com Voltar do navegador.
+  function navigate(){
+    const hash=location.hash.slice(1);
+    const plan=hash==='em-breve/pro'?'Pro':hash==='em-breve/max'?'Max':null;
+    const target=plan?'breve':['planos','simulacao'].includes(hash)?hash:'extracao';
+    if(plan){
+      byId('plano').textContent='Plano '+plan;
+      byId('aviso').textContent='O '+plan+' ainda não está disponível. Seu plano continua o Essencial e sua seleção foi mantida.';
+    }
+    if(target==='simulacao'){
+      if(invalidField()){location.replace('#extracao');return}
+      simulate();
+    }
+    for(const page of pages) page.hidden=page.id!==target;
+    const heading=byId(target).querySelector('h1');
+    document.title='FIAP X · '+heading.textContent+(plan?' · '+plan:'');
+    heading.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  function invalidField(){
+    if(!el('time-err').hidden) return !Number.isFinite(parse(to.value))||parse(to.value)>dur?to:from;
+    return el('rate-err').hidden?null:ratio;
+  }
+  q('.simulate').onclick=event=>{
+    const error=invalidField();
+    if(error){event.preventDefault();error.focus();error.select();return}
+    step=0;paused=false;
+  };
+  pick([1,3]);
+  window.addEventListener('hashchange', navigate);
+  navigate();
+})();
+</script>
+</body>
+</html>

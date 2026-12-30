@@ -2,6 +2,8 @@
 
 > [Requisitos](../README.md) · [Especificação funcional](especificacao-funcional.md) · [Cenários de aceite](cenarios-de-aceite.md)
 
+> Atualização de 30/12/2026. Para trecho, frequência, limites, retomada, progresso e planos, prevalece o [design funcional](design-funcional.md#mudanças-na-v03). Os valores de 100 MiB, 120 s e 240 PNGs são hipóteses anteriores.
+
 O protótipo já permite enviar um vídeo pelo navegador e baixar um ZIP. A mudança central é dar ao usuário a garantia de que cada envio aceito tem um destino identificável, mesmo com a página fechada, outros usuários ativos ou uma interrupção no processamento. Hoje a aplicação só conhece os arquivos que encontra no disco.
 
 ## Fontes e alcance

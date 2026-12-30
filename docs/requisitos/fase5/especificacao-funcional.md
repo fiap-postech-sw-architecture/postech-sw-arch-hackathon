@@ -2,6 +2,8 @@
 
 > [Início](../../../README.md) · [Requisitos](../README.md) · [Engenharia reversa](gap-analysis-fase-5.md) · [Cenários de aceite](cenarios-de-aceite.md)
 
+> Atualização de 30/12/2026. Para trecho, frequência, limites, retomada, progresso e planos, prevalece o [design funcional](design-funcional.md#mudanças-na-v03). Os valores de 100 MiB, 120 s e 240 PNGs são hipóteses anteriores.
+
 **Versão 0.3 · 27/12/2026 · Em validação funcional.** A [revisão do escopo](revisao-funcional.md) registra as correções e as alternativas consideradas. A arquitetura, as tecnologias e a divisão do trabalho ficam para depois da validação.
 
 ## O que o usuário deve conseguir fazer

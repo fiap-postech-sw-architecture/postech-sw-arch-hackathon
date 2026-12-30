@@ -2,6 +2,8 @@
 
 > [Requisitos](../README.md) · [Especificação v0.3](especificacao-funcional.md) · [Cenários de aceite](cenarios-de-aceite.md)
 
+> Atualização de 30/12/2026. Para trecho, frequência, limites, retomada, progresso e planos, prevalece o [design funcional](design-funcional.md#mudanças-na-v03). Os valores de 100 MiB, 120 s e 240 PNGs são hipóteses anteriores.
+
 A [engenharia reversa](gap-analysis-fase-5.md) parte das páginas 2 a 4 do [enunciado](desafio-tech-fase-5.md) e do protótipo entregue pela FIAP. A revisão confrontou a especificação v0.2 com essas fontes. A análise reuniu três perspectivas independentes, de produto, vídeo e confiabilidade. O objetivo foi encontrar casos em que os testes pudessem passar mesmo com imagens trocadas, pedidos perdidos ou dados expostos a outra conta.
 
 ## O que preservar
