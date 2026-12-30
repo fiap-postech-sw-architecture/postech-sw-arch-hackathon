@@ -8,63 +8,131 @@
 <title>FIAP X · Extrair imagens</title>
 <style>
 :root {
-  --bg: light-dark(#fff,#1c1d24);
-  --canvas: light-dark(#f4f5f8,#12131a);
-  --ink: light-dark(#191c29,#faf8fc);
-  --mut: light-dark(#575d70,#bdc2d0);
-  --edge: light-dark(#dce0e8,#434453);
-  --fill: light-dark(#f5f6fa,#282a35);
-  --accent: light-dark(#b6104d,#ff93ba);
-  --pink: light-dark(#fff0f5,#472939);
-  --warn: light-dark(#8b4800,#ffc888);
-  --amber: light-dark(#fff2de,#412f22);
-  --thumb: light-dark(#c91859,#ea3979);
+  color-scheme:dark;
+  --brand:#ed145b;
+  --bg:light-dark(#fff,#151819);
+  --canvas:light-dark(#f3f6f7,#0a0c0d);
+  --ink:light-dark(#151819,#fff);
+  --mut:light-dark(#4c5b63,#acc1cc);
+  --edge:light-dark(#cfd8dc,#343b3f);
+  --fill:light-dark(#edf3f6,#212527);
+  --accent:light-dark(#bc104b,#ff6899);
+  --pink:light-dark(#fff1f4,#301822);
+  --warn:light-dark(#884207,#ffcb83);
+  --amber:light-dark(#fff4e4,#382919);
+  --thumb:var(--brand);
+  --green:light-dark(#056044,#70e4b1);
+  --blue:light-dark(#155680,#87d0ff);
+  --heading:"Gotham HTF", "Avenir Next", "Segoe UI", sans-serif;
 }
 * {box-sizing:border-box}
-body {font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+body {font:15px/1.5 Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   margin:0;background:var(--canvas);color:var(--ink);font-variant-numeric:tabular-nums}
 [hidden] {display:none!important}
 h1,h2,h3,p,dl,dd {margin:0}
-h1 {font-size:clamp(26px,4vw,36px);letter-spacing:-.045em;line-height:1.14}
+h1,h2,.fx-numbers strong {font-family:var(--heading)}
+h1 {font-size:clamp(29px,4vw,40px);letter-spacing:-.038em;line-height:1.14;font-weight:600}
+header h1::after {content:".";color:var(--brand)}
 h2 {font-size:20px;letter-spacing:-.03em}
 h1:focus {outline:none}
 a {color:var(--accent);text-underline-offset:4px;font-weight:600}
 button, a {cursor:pointer}
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+a:focus-visible, button:focus-visible, input:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
 nav {background:var(--bg);border-bottom:1px solid var(--edge)}
-.wrap {max-width:1100px;margin:auto;padding:0 24px}
+.wrap {max-width:1150px;margin:auto;padding:0 24px}
 nav .wrap,.spread {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-nav .wrap {min-height:68px;padding-block:12px}
-.brand {font-size:23px;font-weight:850;color:var(--ink);letter-spacing:-1px;text-decoration:none}
-.brand span {color:var(--accent)}
+nav .wrap {min-height:72px}
+.brand {display:inline-flex;align-items:center;gap:9px;color:var(--brand);text-decoration:none}
+.brand svg {width:112px;height:30px}
+.routes {display:flex;align-self:stretch;gap:28px;margin-right:auto;margin-left:38px}
+.routes a {display:flex;align-items:center;gap:7px;position:relative;text-decoration:none;font-size:14px;
+  color:var(--mut);font-weight:500}
+.routes a[aria-current],.routes a:hover {color:var(--ink)}
+.routes a[aria-current]::after {content:"";position:absolute;bottom:0;background:var(--brand);height:3px;width:100%}
+#active-count {background:var(--brand);color:white;font-size:11px;font-weight:700;min-width:19px;line-height:19px;
+  border-radius:999px;text-align:center}
+.account {display:flex;align-items:center;gap:12px}
+#theme {width:36px;height:36px;display:grid;place-items:center;border-color:transparent;background:transparent;color:var(--mut);border-radius:50%}
+#theme:hover {background:var(--fill);color:var(--ink)}
 .tag {background:var(--fill);color:var(--mut);font-size:12px;line-height:1.5;
   padding:4px 10px;font-weight:600;border-radius:20px;display:inline-block}
-.plan-link {display:inline-flex;align-items:center;gap:6px;font-size:14px;text-decoration:none}
-.plan-link:hover {text-decoration:underline}
+.plan-link {display:flex;align-items:center;gap:12px;text-decoration:none;font-size:14px;line-height:1.1;
+  padding:8px 12px;background:var(--fill);color:var(--ink);border:1px solid var(--edge);border-radius:10px}
+.plan-link small {display:block;color:var(--mut);font-size:11px;font-weight:500;margin-bottom:3px}
+.plan-link:hover {border-color:var(--accent)}
+.plan-link svg:first-child {color:var(--accent)}
 main.wrap {padding-block:36px}
 header {margin-bottom:23px}
 header p,.muted {color:var(--mut)}
 header p {margin-top:8px}
-.config {display:grid;grid-template-columns:minmax(0,1.93fr) minmax(305px,1fr);gap:20px;align-items:start}
+.config {display:grid;grid-template-columns:minmax(0,1.92fr) minmax(315px,1fr);gap:20px;align-items:start}
 .panel {padding:24px;background:var(--bg);border:1px solid var(--edge);
-  border-radius:18px;box-shadow:0 4px 16px light-dark(#21264008,#0001);min-width:0}
-.file {display:flex;align-items:center;gap:14px;margin-bottom:19px;padding-bottom:18px;border-bottom:1px solid var(--edge)}
-.file-icon {width:44px;height:44px;background:var(--pink);border-radius:12px;
-  display:grid;place-items:center;color:var(--accent);flex:none}
-.file p {font-size:13px}
-.file {flex-wrap:wrap}
-.file select {font:inherit;color:var(--ink);font-size:14px;font-weight:600;background:var(--fill);
-  border:1px solid var(--edge);border-radius:8px;cursor:pointer;padding:6px 8px}
-.file .sample {display:flex;align-items:center;gap:8px;margin-left:auto}
-@media(max-width:600px){.file .sample{margin:4px 0 0;width:100%;justify-content:space-between}}
+  border-radius:16px;box-shadow:0 4px 16px light-dark(#21264008,#0002);min-width:0}
+.file {display:flex;align-items:center;gap:14px;margin-bottom:19px;padding-bottom:18px;
+  border-bottom:1px solid var(--edge);flex-wrap:wrap}
+.file strong {overflow-wrap:anywhere}
+.file p {font-size:13px;margin-top:2px}
+.thumbnail {position:relative;display:block;width:88px;aspect-ratio:16/10;flex:none;overflow:hidden;
+  border-radius:8px;background:var(--fill)}
+.thumbnail svg {width:100%;height:100%;display:block}
+.thumbnail small {position:absolute;bottom:4px;right:4px;padding:1px 4px;border-radius:4px;
+  background:#111322cf;color:#fff;font-size:11px;font-weight:550}
+#fx-trecho #fx-library {display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-left:auto;
+  background:var(--pink);color:var(--accent);border:1px solid var(--brand);min-height:42px;padding-inline:16px;font-weight:650;font-size:14px}
+#fx-trecho #fx-library:hover {background:#ce104e;color:white}
+body:has(dialog[open]) {overflow:hidden}
+dialog {padding:0;width:min(880px,95vw);max-width:none;max-height:90dvh;background:var(--bg);color:var(--ink);
+  border:1px solid var(--edge);border-radius:20px;box-shadow:0 20px 90px #0b0b1755}
+dialog[open] {display:flex;flex-direction:column}
+dialog::backdrop {background:#080915aa;backdrop-filter:blur(5px)}
+.picker-head {padding:20px 24px 16px;border-bottom:1px solid var(--edge)}
+.picker-head h2 {font-size:24px}
+.picker-head p {font-size:14px;margin:3px 0 14px}
+.close-picker {height:36px;width:36px;display:grid;place-items:center;color:var(--ink);border:0;
+  background:var(--fill);border-radius:50%}
+.close-picker:hover {background:var(--edge)}
+#search {flex:1;min-width:120px;font:inherit;font-size:16px;padding:9px 12px;border-radius:9px;
+  background:var(--canvas);border:1px solid var(--edge);color:var(--ink)}
+#matches {font-size:13px}
+#videos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  padding:18px 24px 24px;overflow:auto;overscroll-behavior:contain;scroll-padding:10px}
+.video {font:inherit;text-align:left;display:flex;align-items:center;gap:12px;padding:10px;
+  color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:12px}
+.video:hover {background:var(--fill)}
+.video[aria-current=true] {border-color:var(--accent);background:var(--pink)}
+.video .check {margin-left:auto;color:var(--accent);flex-shrink:0}
+.video[aria-current=false] .check {display:none}
+.video strong {display:block;font-size:14px;overflow-wrap:anywhere;line-height:1.3}
+.video .muted {display:block;font-size:12px;margin-top:5px}
+#empty {text-align:center;padding:24px}
+@media(max-width:760px){
+  #videos {grid-template-columns:1fr;padding:14px;gap:8px}
+  .picker-head {padding:14px}
+  .picker-head h2 {font-size:21px}
+  .video {padding:8px;gap:9px}
+  .video .thumbnail {width:76px}
+  .video .muted {margin-top:3px}
+}
+@media(max-width:610px){#fx-trecho #fx-library {width:100%;margin-top:6px}}
 .action {display:inline-flex;justify-content:center;text-align:center;align-items:center;
-  background:#bc104b;border:1px solid transparent;color:white;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:#d51052;border:1px solid transparent;color:white;font:600 14px/1.4 var(--heading);gap:8px;
   padding:12px 17px;border-radius:10px;text-decoration:none}
 .action:not(:disabled):hover {background:#9e0e40}
 .action:disabled {opacity:.55;cursor:not-allowed}
 .action.ghost {background:var(--bg);border-color:var(--edge);color:var(--ink)}
 .action.ghost:hover {background:var(--fill)}
-.simulate {width:100%;margin-top:19px}
+#fx-trecho #submit {width:100%;margin-top:18px;border:0;background:#d51052;color:#fff;min-height:50px;
+  font:600 16px/1.35 var(--heading)}
+#fx-trecho #submit:hover {background:#b60f48}
+.zip-title {display:inline-flex;align-items:center;gap:10px}
+.zip-title svg {color:var(--accent)}
+.zip-rule {display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:13px;color:var(--mut)}
+.zip-rule b {color:var(--ink);font-size:14px}
+#fx-trecho aside {background:linear-gradient(132deg,light-dark(#ffeff5,#281820),transparent 36%),var(--bg)}
+#fx-trecho aside .tag {background:var(--pink);color:var(--accent)}
+#fx-trecho #fx-adjust {color:var(--ink)}
+#fx-trecho .fx-report strong {font-size:clamp(25px,2vw,33px);line-height:1.2;font-weight:600;letter-spacing:-.035em}
+.perks {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .details {font-size:13px;color:var(--mut);margin:11px 0 0}
 .perks {border-top:1px solid var(--edge);padding-top:15px;margin-top:18px;font-size:14px}
 .perks p {margin-bottom:5px}
@@ -73,7 +141,7 @@ header p {margin-top:8px}
 .plan {display:flex;flex-direction:column}
 .plan h2 {font-size:26px}
 .plan.pro {border-color:var(--accent)}
-.plan.max {--ink:#fff;--edge:#48495d;--mut:#c1c3d7;--fill:#35374c;color:var(--ink);background:#1d1e2d}
+.plan.max {--ink:#fff;--edge:#44545b;--mut:#cfe9f7;--fill:#26353d;color:var(--ink);background:linear-gradient(140deg,#263942,#131b20 75%)}
 .plan dt {color:var(--mut);font-size:14px}
 .plan dd {font-weight:650}
 .plan dl {margin:18px 0 24px}
@@ -83,11 +151,18 @@ header p {margin-top:8px}
 .notice h1 {margin:13px 0}
 .notice p {color:var(--mut);margin:10px 0 23px}
 .notice .spread {justify-content:center}
-.stage {margin:18px auto;max-width:620px}
-.stage h2 {margin:20px 0 6px}
-.stage .spread {margin-top:24px}
-progress {width:100%;height:12px;accent-color:var(--accent);margin-top:14px}
 footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
+@media(max-width:780px){
+  nav .wrap {padding-top:12px;gap:6px}
+  .routes {order:3;width:100%;margin:0;gap:24px;min-height:45px}
+  .brand svg {width:92px}
+  .account {gap:6px}
+}
+@media(max-width:400px){
+  .account {gap:2px}
+  .plan-link {padding:7px;gap:6px}
+  .plan-link svg:first-child {display:none}
+}
 @media(max-width:860px){
   .config,.plans {grid-template-columns:1fr}
   .wrap {max-width:710px}
@@ -98,13 +173,15 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
   main.wrap {padding-block:22px}
   .panel {padding:16px}
   .file {gap:8px}
-  .file-icon {width:34px;height:40px}
+  .file .thumbnail {width:64px}
+  .file div {flex:1;min-width:0}
   .file p {font-size:12px}
   .notice {padding:26px 16px}
 }
 #fx-trecho .fx-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 #fx-trecho .fx-spaced{justify-content:space-between}
 #fx-trecho button,#fx-trecho input{font:inherit;color:inherit}
+#fx-trecho button:focus-visible,#fx-trecho input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #fx-trecho button{background:var(--bg);border:1px solid var(--edge);border-radius:9px;padding:8px 12px;min-height:36px;line-height:1.2;font-weight:500;font-size:13px}
 #fx-trecho button:hover{background:var(--fill)}
 #fx-trecho button[aria-pressed=true]{background:var(--pink);border-color:var(--accent);color:var(--accent);font-weight:600}
@@ -128,24 +205,29 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
 #fx-trecho label,#fx-trecho .fx-sub{font-size:13px;color:var(--mut)}
 #fx-trecho .fx-times label{display:flex;align-items:center;gap:7px}
 #fx-trecho .fx-times input,#fx-trecho #fx-ratio{border:1px solid var(--edge);background:var(--fill);border-radius:8px;color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px;font-weight:500;padding:7px 8px;width:99px;text-align:center}
-#fx-trecho #fx-ratio{width:86px}
-#fx-trecho .fx-block{border-top:1px solid var(--edge);margin-top:23px;padding-top:20px}
+#fx-trecho #fx-ratio{width:100px}
+#fx-trecho .fx-block{border-top:1px solid var(--edge);margin-top:20px;padding-top:18px}
 #fx-trecho .fx-title{font-size:14px;font-weight:600;color:var(--ink)}
 #fx-trecho .fx-current{font-size:16px;letter-spacing:-.2px;font-weight:600;color:var(--accent);margin-top:2px}
 #fx-trecho .fx-unit{font-size:12px}
-#fx-trecho #fx-frequency{display:block;accent-color:var(--accent);width:100%;margin:5px 0 0;cursor:ew-resize;height:30px}
+#fx-trecho #fx-frequency{display:block;appearance:none;width:100%;margin:6px 0;cursor:ew-resize;height:28px;
+  background:linear-gradient(to right,var(--brand) var(--pct),var(--edge) var(--pct)) center/100% 6px no-repeat}
+#fx-frequency::-webkit-slider-thumb {appearance:none;background:white;border:5px solid var(--brand);width:19px;height:19px;border-radius:50%}
+#fx-frequency::-moz-range-thumb {background:white;border:5px solid var(--brand);width:10px;height:10px;border-radius:50%}
+#fx-trecho #fx-frequency:hover::-webkit-slider-thumb {box-shadow:0 0 0 6px #ed145b26}
+#fx-trecho .fx-current {overflow-wrap:anywhere}
 #fx-trecho .fx-endpoints{gap:3px 9px;justify-content:space-between;font-size:12px;color:var(--mut)}
 #fx-trecho .fx-endpoints button{background:transparent;color:var(--mut);font-size:12px;border:0;border-radius:4px;padding:4px 0;min-height:24px}
 #fx-trecho .fx-endpoints button:hover{color:var(--accent);text-decoration:underline}
 #fx-trecho .fx-tip{padding-top:7px;color:var(--warn);font-size:13px}
-#fx-trecho .fx-report{border-radius:13px;padding:15px;background:var(--fill);margin-top:14px}
+#fx-trecho .fx-report{border-radius:11px;padding:18px;background:var(--fill);margin-top:20px}
 #fx-trecho .fx-report.fx-over{background:var(--amber)}
 #fx-trecho .fx-numbers{display:grid;grid-template-columns:1fr;gap:12px}
 #fx-trecho .fx-numbers strong{display:block;font-size:23px;letter-spacing:-.7px;font-weight:650;margin-top:1px}
 #fx-trecho .fx-numbers small{font-size:12px;color:var(--mut)}
 #fx-trecho .fx-over strong,#fx-trecho .fx-over #fx-status{color:var(--warn)}
-#fx-trecho .fx-meter{height:6px;margin:11px 0 8px;background:light-dark(#dce0e8,#494d5b);border-radius:4px;overflow:hidden}
-#fx-trecho .fx-meter span{display:block;height:100%;background:var(--accent);border-radius:inherit}
+#fx-trecho .fx-meter{height:6px;margin:17px 0 10px;background:light-dark(#cfd8dc,#465253);border-radius:4px;overflow:hidden}
+#fx-trecho .fx-meter span{display:block;height:100%;background:var(--brand);border-radius:inherit}
 #fx-trecho .fx-over .fx-meter span{background:var(--warn)}
 #fx-trecho #fx-status{font-size:13px;font-weight:500}
 #fx-trecho [hidden]{display:none!important}
@@ -163,41 +245,124 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
  #fx-trecho .fx-row{gap:6px}
  #fx-trecho .fx-shot:nth-child(even){display:none}
 }
+.recent {margin-top:32px}
+.recent a {font-size:14px;text-decoration:none}
+.orders {display:grid;gap:12px;margin-top:16px}
+.order {display:grid;grid-template-columns:minmax(280px,1fr) minmax(155px,215px) minmax(190px,auto);
+  align-items:center;gap:24px;background:var(--bg);border:1px solid var(--edge);padding:16px 20px;border-radius:14px}
+.order-file {display:flex;align-items:center;gap:14px;overflow-wrap:anywhere}
+.order-file .muted,.order small,.order .result {font-size:13px;color:var(--mut);line-height:1.5}
+.order-file .thumbnail {width:78px}
+.order small {display:block}
+.order .status-label {font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.order .status-label::before {content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+[data-state=active] .status-label,[data-state=active] #current-stage {color:var(--blue)}
+[data-state=done] .status-label,[data-state=done] #current-stage {color:var(--green)}
+[data-state=failed] .status-label,[data-state=failed] #current-stage {color:var(--warn)}
+[data-state=expired] .status-label,[data-state=expired] #current-stage {color:var(--mut)}
+.actions,.filters {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.actions {justify-content:flex-end}
+.order button,.filters button {line-height:1.3;font-family:inherit;font-weight:600;font-size:13px;
+  color:var(--ink);background:transparent;padding:10px 13px;border-radius:9px;border:1px solid var(--edge)}
+.order button:hover,.filters button:hover {background:var(--fill)}
+.filters [aria-pressed=true],.actions .save {color:var(--accent);background:var(--pink);border-color:var(--brand)}
+.order .action-status {display:inline-flex;align-items:center;gap:8px}
+.order progress,#status progress {display:block;width:100%;height:7px;appearance:none;border:0;
+  background:var(--edge);border-radius:6px;margin-top:9px;overflow:hidden}
+progress::-webkit-progress-bar {background:var(--edge)}
+progress::-webkit-progress-value {background:var(--brand);border-radius:6px}
+progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
+[data-state=done] progress::-webkit-progress-value {background:var(--green)}
+[data-state=failed] progress::-webkit-progress-value {background:var(--warn)}
+#no-results {text-align:center;padding:38px}
+#status {width:min(535px,94vw);padding:26px;max-height:92dvh}
+#status[open] {display:block}
+#status .order-file {margin:20px 0}
+.status-progress {padding:16px;background:var(--fill);border-radius:12px}
+#timeline {display:flex;justify-content:space-between;gap:5px;list-style:none;margin:12px 0 0;padding:0;
+  font-size:12px;color:var(--mut)}
+#timeline .past {color:var(--green)}
+#timeline .past::before {content:"✓ ";font-weight:650}
+#timeline .now {font-weight:700;color:var(--ink)}
+#outcome {font-size:14px;margin:18px 0 10px}
+#order-details div {display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  border-bottom:1px solid var(--edge);font-size:13px;padding:8px 0}
+#order-details dt {color:var(--mut)}
+#order-details dd {font-weight:550}
+.controls {margin-top:22px}
+#download-note {color:var(--mut);font-size:12px;line-height:1.45;margin-top:14px}
+#notice {position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);
+  color:var(--canvas);border-radius:10px;padding:12px 18px;max-width:min(90vw,520px);
+  text-align:center;font-size:14px;box-shadow:0 10px 35px #0002;z-index:5}
+@media(max-width:940px){
+  .order {grid-template-columns:1fr auto;gap:12px}
+  .order-file {grid-column:1/-1}
+}
+@media(max-width:620px){
+  .order {grid-template-columns:1fr;padding:14px}
+  .order-file .thumbnail {width:62px}
+  .actions {justify-content:flex-start}
+  .filters {gap:6px}
+  .filters button {font-size:12px;padding:8px 9px}
+  #status {padding:18px}
+  #timeline {font-size:11px}
+  #status .controls {gap:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  button,a,.video,.plan,.order {transition:background-color .16s,border-color .16s,transform .16s,color .16s}
+  button:active,.action:active {transform:translateY(1px)}
+  .video:hover,.plan:hover {transform:translateY(-2px);border-color:var(--accent)}
+  .fx-meter span,progress::-webkit-progress-value {transition:width .24s linear}
+  dialog[open] {animation:present .2s ease-out}
+  @keyframes present {from {opacity:0;transform:translateY(10px)} to {opacity:1;transform:translateY(0)}}
+}
 </style>
 </head>
 <body>
 <nav aria-label="Navegação principal">
   <div class="wrap">
-    <a class="brand" href="#extracao" aria-label="FIAP X, voltar à extração">FIAP <span>X</span></a>
-    <a class="plan-link" href="#planos">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 18 18 4M5 4h13v13"/></svg>
-      Ver planos Pro e Max
+    <a class="brand" href="#extracao" aria-label="FIAP X, nova extração">
+      <svg viewBox="0 0 127 30" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M2 29V2H25M2 14H21M31 1V29M37 29L51 2 65 29M44 18H58M71 29V2H86C98 2 98 16 86 16H71"/>
+        <path d="M103 2L124 28M124 2L103 28" stroke-width="4"/>
+      </svg>
     </a>
+    <div class="routes">
+      <a href="#extracao" id="new-link">Nova extração</a>
+      <a href="#pedidos" id="orders-link">Meus pedidos <span id="active-count" hidden></span></a>
+    </div>
+    <div class="account">
+      <button id="theme" type="button" aria-label="Alternar tema claro e escuro" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+      </button>
+      <a class="plan-link" href="#planos" title="Ver e comparar planos">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>
+        <span><small>Plano atual</small>Essencial</span>
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+      </a>
+    </div>
   </div>
 </nav>
 <main class="wrap">
   <section id="extracao" data-page>
     <header>
       <h1 tabindex="-1">Extrair imagens</h1>
-      <p>Escolha o trecho e a frequência de captura. O vídeo inteiro vem selecionado por padrão.</p>
+      <p>Escolha um vídeo, ajuste o trecho e confira a previsão do ZIP.</p>
     </header>
     <div id="fx-trecho" class="config">
       <section class="fx-app panel" aria-label="Escolha do trecho e da frequência">
         <div class="file">
-          <span class="file-icon"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 4v16M17 4v16M2 10h5m10 0h5M2 15h5m10 0h5"/></svg></span>
-          <div>
-            <strong>Voo sobre a serra.mp4</strong>
-            <p class="muted">2 h · Full HD · 4,5 GB</p>
+          <span id="fx-cover" class="thumbnail" aria-hidden="true"></span>
+          <div aria-live="polite">
+            <strong id="fx-title"></strong>
+            <p id="fx-meta" class="muted"></p>
           </div>
-          <label class="sample" for="fx-source">Vídeo de exemplo
-            <select id="fx-source">
-              <option value="12">12 FPS</option>
-              <option value="15">15 FPS</option>
-              <option value="24">24 FPS</option>
-              <option value="30">30 FPS</option>
-              <option value="60" selected>60 FPS</option>
-            </select>
-          </label>
+          <button type="button" id="fx-library" aria-haspopup="dialog" aria-controls="library">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            Baixar vídeo
+          </button>
         </div>
         <div class="fx-row">
           <button type="button" id="fx-all" aria-pressed="true">Vídeo inteiro</button>
@@ -235,7 +400,7 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
         </div>
       </section>
       <aside class="panel" aria-label="Resumo do pedido">
-        <div class="spread"><h2>Seu ZIP</h2><span class="tag">Essencial</span></div>
+        <div class="spread"><h2 class="zip-title"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v13h14V8M9 12h6"/></svg>Seu ZIP</h2><span class="tag">Plano Essencial</span></div>
         <div class="fx-report" aria-live="polite" aria-atomic="true">
           <div class="fx-numbers">
             <div><small>Imagens previstas</small><strong id="fx-count"></strong></div>
@@ -247,14 +412,37 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
             <button type="button" id="fx-adjust" hidden></button>
           </div>
         </div>
-        <p class="details">Estimativa com 1,5 MB por PNG. O Essencial aceita vídeos de até 2 h e 5 GB. Cada ZIP pode ter até 4 GB.</p>
-        <a class="action simulate" href="#simulacao">Simular extração</a>
-        <div class="perks">
+        <div class="zip-rule"><span>Limite por ZIP</span><b>4 GB</b></div>
+        <div class="zip-rule"><span>Vídeo original</span><b>Até 2 h e 5 GB</b></div>
+        <p class="details">Previsão com 1,5 MB por PNG. O tamanho final depende das imagens.</p>
+        <button class="action" type="button" id="submit">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>
+          Extrair imagens
+        </button>
+        <div class="perks" id="fx-upgrade" hidden>
           <p>Precisa de limites maiores?</p>
           <a href="#planos">Comparar Pro e Max</a>
         </div>
       </aside>
     </div>
+    <section class="recent" aria-labelledby="latest-title">
+      <div class="spread"><h2 id="latest-title">Últimos pedidos</h2><a href="#pedidos">Ver todos</a></div>
+      <div class="orders" id="recent"></div>
+    </section>
+  </section>
+  <section id="pedidos" data-page hidden>
+    <header class="spread">
+      <div><h1 tabindex="-1">Meus pedidos</h1><p id="summary"></p></div>
+      <a href="#extracao" class="action">+ Nova extração</a>
+    </header>
+    <div class="filters" role="group" aria-label="Filtrar pedidos">
+      <button type="button" data-filter="all" aria-pressed="true">Todos</button>
+      <button type="button" data-filter="active" aria-pressed="false">Em andamento</button>
+      <button type="button" data-filter="done" aria-pressed="false">Concluídos</button>
+      <button type="button" data-filter="failed" aria-pressed="false">Falhas</button>
+    </div>
+    <div class="orders" id="history"></div>
+    <p class="muted" id="no-results" hidden>Nenhum pedido nesta categoria.</p>
   </section>
   <section id="planos" data-page hidden>
     <a class="back" href="#extracao">‹ Voltar à seleção</a>
@@ -301,54 +489,152 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
       <a class="action ghost" href="#planos">Ver planos</a>
     </div>
   </section>
-  <section class="stage" id="simulacao" data-page hidden>
-    <a class="back" href="#extracao">‹ Voltar à seleção</a>
-    <div class="panel">
-      <h1 tabindex="-1">Simulação do pedido</h1>
-      <p id="recorte" class="details"></p>
-      <div aria-live="polite">
-        <h2 id="passo"></h2>
-        <p id="mensagem"></p>
-        <progress max="100" aria-labelledby="passo" id="barra"></progress>
-      </div>
-      <div class="spread">
-        <button type="button" id="alternar" class="action ghost" hidden></button>
-        <button type="button" id="interromper" class="action ghost">Simular queda</button>
-        <button type="button" id="avancar" class="action">Avançar</button>
-      </div>
-    </div>
-  </section>
 </main>
-<footer>Protótipo interativo · Dados simulados · Sem envio, download real ou cobrança.</footer>
+<dialog id="status" aria-labelledby="status-title">
+  <div class="spread">
+    <h2 id="status-title">Status do pedido</h2>
+    <button type="button" class="close-picker" aria-label="Fechar status">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="order-file">
+    <span id="detail-cover" class="thumbnail" aria-hidden="true"></span>
+    <div><strong id="detail-title"></strong><p id="detail-meta" class="muted"></p></div>
+  </div>
+  <div class="status-progress">
+    <div class="spread"><strong id="current-stage" role="status"></strong><b id="percent"></b></div>
+    <progress id="progress" max="100" aria-labelledby="current-stage"></progress>
+    <ol id="timeline">
+      <li>Envio</li><li>Fila</li><li>Extração</li><li>ZIP</li>
+    </ol>
+  </div>
+  <p id="outcome"></p>
+  <dl id="order-details"></dl>
+  <p id="download-note" hidden></p>
+  <div class="spread controls">
+    <button type="button" class="action ghost" id="close-status">Fechar</button>
+    <button type="button" class="action" id="download" hidden>Baixar ZIP</button>
+    <button type="button" class="action" id="retry" hidden>Ajustar extração</button>
+  </div>
+</dialog>
+<div id="notice" role="status" hidden></div>
+<dialog id="library" aria-labelledby="library-title" aria-describedby="library-note">
+  <div class="picker-head">
+    <div class="spread">
+      <h2 id="library-title">Escolher vídeo</h2>
+      <button type="button" class="close-picker" aria-label="Fechar sem trocar de vídeo">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="muted" id="library-note">Escolha um exemplo para testar a extração. Cada vídeo tem duração e FPS próprios.</p>
+    <div class="spread">
+      <input id="search" type="search" placeholder="Buscar por nome, formato ou FPS" aria-label="Buscar vídeos" autocomplete="off">
+      <span id="matches" class="muted" role="status"></span>
+    </div>
+  </div>
+  <div id="videos" role="group" aria-label="Vídeos de exemplo"></div>
+  <p id="empty" class="muted" hidden>Nenhum vídeo encontrado. Tente outro nome ou formato.</p>
+</dialog>
+<footer>FIAP X · Ambiente de demonstração · Vídeos e pedidos fictícios, sem envio de arquivos ou cobrança.</footer>
 <noscript>Ative o JavaScript para experimentar o protótipo.</noscript>
 <script>
 (()=>{
   const host=document.getElementById('fx-trecho');
   const q=s=>host.querySelector(s), el=s=>q('#fx-'+s);
+  const byId=id=>document.getElementById(id);
+  // Metadados locais dos exemplos. Nenhum item referencia um arquivo externo.
+  const videos=[
+    ['Voo sobre a serra.mp4',7200,60,'1920 × 1080','4,5 GB','balloon','#453697','#ffbd98'],
+    ['Barcos na enseada.mov',15,15,'1280 × 720','14 MB','sail','#166299','#8eece5'],
+    ['Centro à noite.mkv',192,30,'1920 × 1080','181 MB','city','#291c72','#e669a2'],
+    ['Bosque na neblina.webm',9,24,'1080 × 1920','8 MB','forest','#2d727d','#e1e6ae'],
+    ['Farol da ilha.mp4',2,12,'1080 × 1920','2 MB','beacon','#de694a','#ffcf83'],
+    ['Expresso da manhã.avi',600,25,'1280 × 720','460 MB','rail','#495673','#ffcb96'],
+    ['Noite estrelada.mov',40,8,'1920 × 1080','33 MB','stars','#172354','#977ddb'],
+    ['Parque eólico.mp4',1800,30,'1920 × 1080','1,3 GB','wind','#0086b1','#c8f9ed'],
+    ['Lago ao amanhecer.flv',84,15,'854 × 480','21 MB','sail','#c05567','#ffcb8d'],
+    ['Horizonte de São Paulo.mp4',1001,30000/1001,'1920 × 1080','970 MB','city','#4168a9','#ffc188'],
+    ['Balões no vale.webm',72,50,'1280 × 720','50 MB','balloon','#008cad','#ffdda3'],
+    ['Picos de inverno.mkv',3600,24,'1920 × 1080','2,1 GB','forest','#5277a6','#d4f6ff'],
+    ['Metrô de madrugada.mp4',18,60,'1080 × 1920','34 MB','rail','#373178','#c397de'],
+    ['Costa do Atlântico.wmv',300,30,'1280 × 720','167 MB','beacon','#2674a8','#f9e5b7'],
+    ['Aurora na montanha.mov',120,12,'1920 × 1080','98 MB','stars','#12304b','#6ed4b0'],
+    ['Ventos do sertão.mp4',45,48,'1920 × 1080','67 MB','wind','#dc5d6a','#ffcf70'],
+    ['Regata de domingo.avi',540,60,'1920 × 1080','721 MB','sail','#283c71','#b9dbed'],
+    ['Pinheiros no outono.mp4',3,30,'1280 × 720','3 MB','forest','#ae4950','#ffc46e'],
+    ['Luzes da orla.webm',2700,25,'1920 × 1080','1,8 GB','city','#14335c','#478aae'],
+    ['Viagem de trem.mp4',7200,24,'1920 × 1080','5 GB','rail','#705397','#fa9466']
+  ].map(([name,duration,fps,resolution,size,scene,sky,horizon])=>({name,duration,fps,resolution,size,scene,sky,horizon}));
+  let current=videos[0];
   const strip=q('.fx-film');
-  function picture(t,duration,index){
-    const u=t/duration, x=30+95*u, y=44-17*Math.sin(2.9*u);
-    const gid='fxrangemountain'+index;
-    const item=document.createElement('div');item.className='fx-shot';
-    item.innerHTML='<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
-      '<defs><linearGradient id="'+gid+'" x2="0" y2="1"><stop stop-color="#5963a6"/><stop offset=".5" stop-color="#f1a69a"/><stop offset=".77" stop-color="#ffdb9b"/></linearGradient></defs>'+
-      '<rect width="160" height="100" fill="url(#'+gid+')"/><circle cx="'+(117-u*20)+'" cy="51" r="13" fill="#ffe5b2"/>'+
-      '<path d="M0 33l29 1 16 -1 17 2H0M102 21l19 -2 30 2Z" fill="#fff5ea" opacity=".3"/>'+
-      '<g transform="translate('+(-12*u)+' 0)"><path fill="#a86985" d="M0 56L24 41 38 54 54 46 81 66 99 57 116 65 155 43 185 57V100H0Z"/>'+
-      '<path fill="#674d77" d="M0 66L18 56 37 63 66 51 90 65 103 72 135 58 160 70 185 65V100H0Z"/>'+
-      '<path fill="#3d3f67" d="M0 63L28 75 50 71 87 82 128 68 146 63 185 68V100H0Z"/>'+
-      '<path fill="#282f52" d="M0 75Q35 76 50 87T120 82L184 68V100H0Z"/></g>'+
-      '<g transform="translate('+x+' '+y+')"><path fill="#321c3a" d="M-2 15h4l-.5 3h-3z"/><path d="M-3 11l1.5 5M3 11l-1.5 5" stroke="#6d3c4d" stroke-width=".7"/>'+
-      '<path fill="#e33852" d="M-3 12Q-14 1 -10 -6C-6 -15 6 -15 10 -6Q14 1 3 12Z"/>'+
-      '<path fill="#ffe6b6" d="M-1 12C-7 0 -7 -9 0 -12C7 -9 7 0 1 12Z"/><path fill="#a5284c" d="M-4 10h8l-1 2h-6Z"/></g></svg>';
-    strip.append(item);
+  function landscape(video,u,id){
+    const {scene,sky,horizon}=video;
+    const x=27+105*u, y=44-17*Math.sin(2.9*u);
+    const gid='sky-'+id;
+    const background='<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+      '<defs><linearGradient id="'+gid+'" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset=".63" stop-color="'+horizon+'"/></linearGradient></defs>'+
+      '<rect width="160" height="100" fill="url(#'+gid+')"/><circle cx="'+(117-u*20)+'" cy="48" r="14" fill="#fff1be"/>'+
+      '<path d="M0 33l29 1 16 -1 17 2H0M102 21l19 -2 30 2Z" fill="#fff5ea" opacity=".4"/>';
+    const hills='<g transform="translate('+(-12*u)+' 0)"><path fill="'+sky+'" opacity=".6" d="M0 58L24 41 38 54 54 46 81 66 99 57 116 65 155 43 185 57V100H0Z"/>'+
+      '<path fill="#263858" opacity=".65" d="M0 66L18 56 37 63 66 51 90 65 103 72 135 58 160 70 185 65V100H0Z"/>'+
+      '<path fill="#20394c" d="M0 63L28 75 50 71 87 82 128 68 146 63 185 68V100H0Z"/>'+
+      '<path fill="#132336" d="M0 75Q35 76 50 87T120 82L184 68V100H0Z"/></g>';
+    const water='<path fill="#15688a" d="M0 63h160v37H0Z"/><path fill="'+sky+'" d="M0 71q36 8 75 0t85 2v27H0Z"/>'+
+      '<path stroke="#fff" opacity=".6" d="M30 68h37m40 0h20M12 80h33m35 3h16m16 5h29M23 93h70"/>';
+    let front='';
+    switch(scene){
+      case 'balloon':
+        front='<g transform="translate('+x+' '+y+')"><path fill="#321c3a" d="M-2 15h4l-.5 3h-3z"/><path d="M-3 11l1.5 5M3 11l-1.5 5" stroke="#6d3c4d" stroke-width=".7"/>'+
+          '<path fill="#e33852" d="M-3 12Q-14 1 -10 -6C-6 -15 6 -15 10 -6Q14 1 3 12Z"/>'+
+          '<path fill="#ffe6b6" d="M-1 12C-7 0 -7 -9 0 -12C7 -9 7 0 1 12Z"/><path fill="#a5284c" d="M-4 10h8l-1 2h-6Z"/></g>';
+        break;
+      case 'sail':
+        front=water+'<g transform="translate('+x+' 73)"><path d="M-22 0h46l-8 7h-31z" fill="#14243f"/><path d="M0-45v41h-18z" fill="#fff7e8"/><path d="M3-34v30h17z" fill="#f9544d"/></g>';
+        break;
+      case 'beacon':
+        front=water+'<g transform="translate('+(57-21*u)+' 0)"><path fill="#fffac9" opacity=".5" d="M0 29L140 12v35z"/><path fill="#f7f3e0" d="M-5 32H5L9 68H-9Z"/><path fill="#d83e4e" d="M-7 44H7V54H-7ZM-9 25L0 18 9 25ZM-8 31H8V36H-8Z"/><path fill="#203449" d="M-90 64L6 60 38 81 20 100H-90Z"/></g>';
+        break;
+      case 'forest':
+      case 'stars':
+        if(scene==='stars') for(let i=0;i<40;i++) front+='<circle fill="#fff" cx="'+(i*23%160)+'" cy="'+(i*31%49)+'" r="'+(.4+i%3*.35)+'"/>';
+        for(let i=0;i<15;i++) front+='<path fill="#0e2532" transform="translate('+(i*14-29*u)+' '+(87+i%4*3)+') scale('+(0.4+(i*7%5)*.20)+')" d="M0-57L-10-32H-5L-14-15H-9L-18 0H18L9-15H14L5-32H10Z"/>';
+        break;
+      case 'city':
+        for(let i=0;i<15;i++){
+          const top=28+(i*31)%42;
+          front+='<g transform="translate('+(i*15-26*u)+' '+top+')"><path fill="'+(i%2?'#202e47':'#121b34')+'" d="M0 0H16V80H0Z"/><path stroke="#ffe491" stroke-width="4" stroke-dasharray="3 6" d="M4 5V65M11 9V54"/></g>';
+        }
+        front+='<path fill="#111b29" d="M0 87H160V100H0Z"/>';
+        break;
+      case 'wind':
+        for(const p of [38,83,129]) front+='<g fill="#fff9e8" transform="translate('+p+' '+(p===83?36:51)+')"><path d="M0 0L2 34H-2Z"/><g transform="rotate('+(u*150+p)+')"><path d="M0 0L-3-8 0-25 1-2 20 13 8 9 0 2-20 13-14 5Z"/></g></g>';
+        break;
+      case 'rail':
+        front='<path fill="#202335" d="M0 66H160V71H0Z M18 68H26V100H18Z M98 68H106V100H98Z"/><g transform="translate('+(-120+165*u)+' 41)"><path fill="#f9f5ec" d="M0 0H132Q149 0 165 24H0Z"/><path stroke="#e43653" stroke-width="5" d="M0 19H160"/><path stroke="#374160" stroke-width="8" stroke-dasharray="12 4" d="M0 9H147"/></g>';
+    }
+    return background+hills+front+'</svg>';
   }
-  for(let i=0;i<6;i++) picture(i,5,i);
+  function drawFrames(){
+    strip.querySelectorAll('.fx-shot').forEach(shot=>shot.remove());
+    for(let i=0;i<6;i++){
+      const shot=document.createElement('div');
+      shot.className='fx-shot';
+      shot.innerHTML=landscape(current,i/5,'frame-'+i);
+      strip.insertBefore(shot,region);
+    }
+    el('cover').innerHTML=landscape(current,.45,'cover');
+  }
   const region=document.createElement('div');
   region.className='fx-region';strip.append(region);
   const rate=el('frequency'),ratio=el('ratio'),from=el('from'),to=el('to');
-  const dur=7200, limit=4000;
-  let fps=Number(el('source').value);
+  let dur=current.duration, fps=current.fps;
+  const limit=4000;
+  const clipStart=()=>Math.min(Math.floor(dur/2),dur-15);
+  const sourceRate=(v=current)=>Number.isInteger(v.fps)?[v.fps,1]:[30000,1001];
+  function exceedsSource(n,d){
+    const [p,q]=sourceRate();
+    return n*q>p*d;
+  }
   const settings={mb:1.5};
   const pad=n=>String(n).padStart(2,'0');
   const clock=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(pad).join(':')+(t%1?',5':'');
@@ -365,7 +651,7 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
     return [n/a,d/a];
   };
   const presets=[[0,1],...[3600,1800,1200,900,600,300,120,60,30,20,15,10,6,5,4,3,2].map(v=>[1,v]),[2,3],[1,1],[3,2],[2,1],[7,3],[5,2],[3,1],[4,1],[5,1],[6,1],[8,1],[10,1],[12,1],[15,1],[20,1],[24,1],[25,1],[30,1],[40,1],[48,1],[50,1],[60,1]];
-  const supported=()=>presets.filter(([p,d])=>p<=fps*d);
+  const supported=()=>[...presets.filter(([p,d])=>p/d<fps),sourceRate()];
   let base=supported();
   let begin=0, end=dur, chosen=[1,3], stops=base, suggestion=[1,3];
   function showError(key,msg){
@@ -379,8 +665,6 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
     const count=p?Math.ceil(length*p/d):1;
     const mb=count*settings.mb;
     const high=mb>limit;
-    step=0;
-    paused=false;
     const first=clock(p?begin:(begin+end)/2);
     const a=100*begin/dur+'%',b=100*end/dur+'%';
     el('left').style.left=a;el('right').style.left=b;
@@ -390,21 +674,24 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
     }
     if(el('time-err').hidden){from.value=clock(begin);to.value=clock(end)}
     el('all').setAttribute('aria-pressed',String(begin===0&&end===dur));
-    el('clip15').setAttribute('aria-pressed',String(begin===3600&&end===3615));
+    el('clip15').hidden=dur<=15;
+    el('clip15').setAttribute('aria-pressed',String(begin===clipStart()&&end===begin+15));
     el('duration').textContent='Duração · '+(length<60?length+' s':clock(length));
-    el('every').textContent='Máx. '+fps+'/s';
-    const text=!p?'Imagem central · '+first:p===1&&d>1?'1 imagem a cada '+(d%60===0?d/60+' min':d+' s'):p===fps*d?'Todos os quadros':d!==1?p+' imagens a cada '+d+' s':p===1?'1 imagem por segundo':p+' imagens por segundo';
+    el('every').textContent='Máx. '+display(fps)+'/s';
+    const text=!p?'Imagem central · '+first:p===1&&d>1?'1 imagem a cada '+(d%60===0?d/60+' min':d+' s'):p/d===fps?'Todos os quadros':d!==1?p+' imagens a cada '+d+' s':p===1?'1 imagem por segundo':p+' imagens por segundo';
     el('description').textContent=text;
     if(el('rate-err').hidden) ratio.value=p?toText(chosen):'';
     ratio.placeholder='—';
     rate.max=String(stops.length-1);
     rate.value=String(stops.findIndex(item=>toText(item)===toText(chosen)));
     rate.setAttribute('aria-valuetext',text);
+    rate.style.setProperty('--pct',100*rate.value/rate.max+'%');
     el('count').textContent=display(count)+(count===1?' PNG':' PNGs');
     el('size').textContent='≈ '+(mb<1000?display(mb,1)+' MB':display(mb/1000,3)+' GB');
     q('.fx-report').classList.toggle('fx-over',high);
     el('used').style.width=Math.min(100,100*mb/limit)+'%';
     el('adjust').hidden=!high;
+    el('upgrade').hidden=!high;
     if(high){
       suggestion=base.filter(([n,k])=>n&&Math.ceil(length*n/k)*settings.mb<=limit).at(-1);
       el('status').textContent='Pode passar de 4 GB. Para reduzir a estimativa, diminua a taxa ou encurte o trecho.';
@@ -425,14 +712,14 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
     begin=a;end=b;showError('time','');refresh();
   }
   el('all').onclick=()=>range(0,dur);
-  el('clip15').onclick=()=>range(3600,3615);
+  el('clip15').onclick=()=>{if(dur>15) range(clipStart(),clipStart()+15)};
   el('start').oninput=e=>range(Math.min(+e.target.value,end-1),end);
   el('finish').oninput=e=>range(begin,Math.max(+e.target.value,begin+1));
   for(const field of [from,to]){
     field.onchange=()=>{
       const a=parse(from.value),b=parse(to.value);
       if(!(a>=0&&a<b&&b<=dur)){
-        showError('time','Use HH:MM:SS, início antes do fim e fim até 02:00:00. A previsão usa o trecho anterior.');
+        showError('time','Use HH:MM:SS, início antes do fim e fim até '+clock(dur)+'. A previsão usa o trecho anterior.');
         return;
       }
       range(a,b);
@@ -444,8 +731,8 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
     if(!ratio.value.trim()){pick([1,1]);return}
     const m=/^(\d{1,9})(?:\/(\d{1,9}))?$/.exec(ratio.value.trim());
     const n=m?Number(m[1]):0,d=m?Number(m[2]??1):1;
-    if(n<=0||d<=0||n>fps*d){
-      showError('rate','Use um inteiro ou uma fração positiva de até '+fps+' img/s, com até 9 dígitos por termo. A previsão usa a taxa anterior.');
+    if(n<=0||d<=0||exceedsSource(n,d)){
+      showError('rate','Use um inteiro ou uma fração positiva de até '+toText(sourceRate())+' img/s, com até 9 dígitos por termo. A previsão usa a taxa anterior.');
       return;
     }
     pick([n,d]);
@@ -453,90 +740,439 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
   rate.oninput=()=>pick(stops[+rate.value],true);
   el('adjust').onclick=()=>pick(suggestion);
   for(const [id,p,d] of [['middle',0,1],['third',1,3],['one',1,1]])el(id).onclick=()=>pick([p,d]);
-  el('every').onclick=()=>pick([fps,1]);
-  el('source').onchange=()=>{
-    const previous=fps;
-    fps=Number(el('source').value);
-    base=supported();
-    // A opção "Todos os quadros" acompanha a fonte. Outras taxas pedem confirmação se não couberem.
+  el('every').onclick=()=>pick(sourceRate());
+  const library=byId('library'), list=byId('videos'), search=byId('search');
+  const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const details=v=>display(v.fps)+' FPS · '+v.resolution+' · '+v.size;
+  function selectVideo(video){
     const [n,d]=chosen;
-    if(n===previous*d) pick([fps,1]);
-    else if(n>fps*d){
-      pick([fps,1]);
+    const atMax=n/d===fps;
+    const hasError=!!invalidField();
+    current=video;
+    dur=video.duration;
+    fps=video.fps;
+    base=supported();
+    begin=0;
+    end=dur;
+    for(const slider of [el('start'),el('finish')]) slider.max=String(dur);
+    showError('time','');
+    el('title').textContent=video.name;
+    el('meta').textContent=clock(dur)+' · '+details(video);
+    drawFrames();
+    // A opção "Todos os quadros" acompanha a fonte. Outras taxas pedem confirmação se não couberem.
+    if(hasError) pick([1,1]);
+    else if(atMax) pick(sourceRate());
+    else if(exceedsSource(n,d)){
+      pick(sourceRate());
       ratio.value=toText([n,d]);
-      showError('rate','A taxa anterior supera '+fps+' img/s. A previsão usa o máximo do novo vídeo. Clique em Máx. para confirmar ou escolha outra taxa.');
+      showError('rate','A taxa anterior supera '+toText(sourceRate())+' img/s. A previsão usa o máximo do novo vídeo. Clique em Máx. para confirmar ou escolha outra taxa.');
     }else pick(chosen);
+  }
+  videos.forEach((video,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='video';
+    button.innerHTML='<span class="thumbnail">'+landscape(video,.45,'thumb-'+i)+'<small>'+clock(video.duration)+'</small></span>'+
+      '<span><strong>'+video.name+'</strong><span class="muted">'+details(video)+'</span></span>'+
+      '<svg class="check" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m2 8 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    button.onclick=()=>{
+      if(video!==current) selectVideo(video);
+      library.close();
+    };
+    list.append(button);
+  });
+  function filterLibrary(){
+    const query=fold(search.value);
+    let count=0;
+    videos.forEach((video,i)=>{
+      const button=list.children[i];
+      button.setAttribute('aria-current',String(video===current));
+      button.hidden=!fold(video.name+' '+details(video)).includes(query);
+      if(!button.hidden) count++;
+    });
+    byId('matches').textContent=count+(count===1?' vídeo':' vídeos');
+    byId('empty').hidden=count!==0;
+    list.hidden=count===0;
+    list.scrollTop=0;
+  }
+  el('library').onclick=()=>{
+    search.value='';
+    filterLibrary();
+    library.showModal();
+    list.scrollTop=0;
+    if(matchMedia('(pointer: fine)').matches) search.focus();
   };
-  const byId=id=>document.getElementById(id);
+  search.oninput=filterLibrary;
+  search.onkeydown=e=>{
+    const matches=list.querySelectorAll('button:not([hidden])');
+    if(e.key==='Enter'&&matches.length===1) matches[0].click();
+  };
+  library.querySelector('.close-picker').onclick=()=>library.close();
+  library.onclick=e=>{
+    const box=library.getBoundingClientRect();
+    if(e.target===library&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)) library.close();
+  };
   const pages=document.querySelectorAll('[data-page]');
-  let step=0, paused=false, tooBig=false;
+  const status=byId('status');
+  const day=86400000, storageKey='fiap-x-pedidos-demo-v1';
+  const now=Date.now();
+  let selected=null, pending=null, filter='all', lastNotice;
+  const countOf=job=>job.p?Math.ceil((job.end-job.begin)*job.p/job.q):1;
+  const videoOf=job=>videos[job.video];
+  const numberOf=job=>'FX-'+String(job.id).padStart(4,'0');
+  const formatTime=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const rateText=job=>job.p?toText([job.p,job.q])+' img/s':'1 no meio';
+  const timeText=job=>clock(job.begin)+' – '+clock(job.end);
+  const summaryOf=job=>timeText(job)+' · '+rateText(job);
+  const sizeText=mb=>display(mb>=1000?mb/1000:mb,3)+(mb>=1000?' GB':' MB');
+  const notice=message=>{
+    clearTimeout(lastNotice);
+    byId('notice').textContent=message;
+    byId('notice').hidden=false;
+    lastNotice=setTimeout(()=>{byId('notice').hidden=true},4300);
+  };
 
-  // A simulação avança apenas por ação do leitor, inclusive durante a retomada.
-  function simulate(){
-    if(step===0) tooBig=q('.fx-report').classList.contains('fx-over');
-    const stages=[
-      ['Enviando · 50%', 'Transferência do arquivo original em andamento.',50],
-      ['Enviado · 100%', 'O arquivo chegou. Aguardando confirmação do pedido.',100],
-      ['Recebido · Na fila', 'Pedido de exemplo FX-001. O processamento aguarda uma vaga.',null],
-      ['Processando · 45%', 'Extraindo as imagens do trecho escolhido.',45],
-      ['Processando · 95%', 'Confira os dois possíveis resultados. A estimativa inicial era '+el('size').textContent+'.',95],
-      tooBig
-        ? ['Falhou · ZIP acima de 4 GB', 'Neste exemplo o resultado ultrapassou o limite. Nenhum ZIP foi publicado. O titular receberia um aviso. Escolha um trecho menor ou uma taxa mais baixa.',null]
-        : ['Concluído · 100%', 'Neste exemplo, o ZIP com '+el('count').textContent+' ficaria disponível por 24 horas no histórico.',100]
+  // Só os identificadores dos exemplos, as escolhas e os tempos ficam na aba.
+  function readJobs(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(storageKey));
+      if(Array.isArray(saved)) return saved.filter(job=>job&&videoOf(job)&&
+        ['id','video','begin','end','p','q','sent','start','finish'].every(k=>Number.isSafeInteger(job[k]))&&
+        job.begin>=0&&job.end>job.begin&&job.end<=videoOf(job).duration&&job.p>=0&&job.q>0&&
+        job.p/job.q<=videoOf(job).fps&&job.finish>now-7*day);
+    }catch{/* O protótipo também funciona quando o navegador restringe armazenamento local. */}
+    return [
+      {id:103,video:1,begin:0,end:15,p:15,q:1,sent:now-613000,start:now-608000,finish:now-600000},
+      {id:102,video:0,begin:0,end:7200,p:1,q:1,sent:now-3613000,start:now-3608000,finish:now-3600000},
+      {id:101,video:3,begin:0,end:9,p:1,q:1,sent:now-2*day-13000,start:now-2*day-8000,finish:now-2*day}
     ];
-    const [title,message,progress]=paused
-      ? ['Envio interrompido · 50%', 'O arquivo ainda não foi aceito. Retome do último ponto confirmado.',50]
-      : stages[step];
-    byId('recorte').textContent='Voo sobre a serra.mp4 · '+fps+' FPS · '+clock(begin)+' a '+clock(end)+' · '+el('description').textContent;
-    byId('passo').textContent=title;
-    byId('mensagem').textContent=message;
-    byId('barra').hidden=progress===null;
-    if(progress!==null) byId('barra').value=progress;
-    byId('interromper').hidden=step!==0||paused;
-    const alternate=byId('alternar');
-    alternate.hidden=step!==4;
-    alternate.textContent=tooBig?'Simular ZIP até 4 GB':'Simular ZIP acima de 4 GB';
-    byId('avancar').textContent=step===4?(tooBig?'Simular ZIP acima de 4 GB':'Simular ZIP até 4 GB'):paused?'Retomar envio':step===stages.length-1?'Voltar à seleção':'Avançar';
+  }
+  let jobs=readJobs();
+  function saveJobs(){
+    try{sessionStorage.setItem(storageKey,JSON.stringify(jobs))}
+    catch{/* Em caso de indisponibilidade, manter os pedidos em memória. */}
+  }
+  saveJobs();
+
+  // Regra anterior, na versão 4a69123:
+  // A simulação avança apenas por ação do leitor, inclusive durante a retomada.
+  // O progresso agora usa o relógio. Fechar o status ou mudar de tela não pausa a fila.
+  const transfer=3300, acceptance=4200, processing=8900;
+  function submit(){
+    const error=invalidField();
+    if(error){error.focus();error.select();return}
+    if(pending||status.open||byId('extracao').hidden) return;
+    const sent=Date.now();
+    const id=(jobs[0]?.id??100)+1;
+    const start=Math.max(sent+acceptance+950,jobs[1]?.finish??0);
+    const job={id,video:videos.indexOf(current),begin,end,p:chosen[0],q:chosen[1],sent,start,finish:start+processing};
+    jobs.unshift(job);
+    saveJobs();
+    setFilter('all');
+    pending=job;
+    location.hash='pedidos';
+  }
+  function stateOf(job,t){
+    const elapsed=t-job.sent;
+    const count=countOf(job);
+    // Os volumes do produto são ilustrativos. O arquivo de demonstração usa miniaturas.
+    const mb=count*(job.video%2===0?1.4:1.6);
+    const accepted=elapsed>=acceptance;
+    const active=(title,message,phase,percent)=>({kind:'active',title,message,phase,percent,accepted,count,mb});
+    // O clipe do metrô exemplifica uma perda de conexão seguida de retomada automática.
+    if(videoOf(job).name==='Metrô de madrugada.mp4'&&elapsed<transfer){
+      if(elapsed>=1100&&elapsed<2400) return active('Reconectando','Envio interrompido. Tentando retomar do último ponto confirmado.',0,33);
+      if(elapsed>=2400) return active('Retomando envio','Conexão restabelecida. Continuando o mesmo envio.',0,33+Math.floor(67*(elapsed-2400)/(transfer-2400)));
+    }
+    if(elapsed<transfer) return active('Enviando vídeo','O pedido será registrado após a confirmação do arquivo.',0,Math.max(0,Math.floor(100*elapsed/transfer)));
+    if(!accepted) return active('Confirmando envio','Arquivo transferido. Aguardando confirmação de recebimento.',0,100);
+    if(t<job.start) return active('Na fila','Pedido recebido. A extração começa assim que houver uma vaga.',1,null);
+    const fraction=(t-job.start)/(job.finish-job.start);
+    if(fraction<.78) return active('Extraindo imagens','Você pode fechar esta janela ou enviar outro vídeo.',2,Math.floor(96*fraction));
+    if(t<job.finish) return active('Preparando ZIP','Conferindo as imagens antes de liberar o download.',3,Math.floor(75+(fraction-.78)*110));
+    const final={accepted,count,mb,phase:3,percent:100};
+    if(mb>limit) return {...final,kind:'failed',title:'Falhou',percent:null,message:'O ZIP ultrapassou 4 GB. Reduza a frequência ou encurte o trecho. Nenhum arquivo parcial foi publicado. Aviso de falha por e-mail simulado.'};
+    if(t>=job.finish+day) return {...final,kind:'expired',title:'Concluído · Expirado',message:'O prazo de 24 horas para baixar o ZIP terminou. Você pode criar outro pedido.'};
+    return {...final,kind:'done',title:'Concluído',message:'Seu ZIP está pronto. Download disponível até '+formatTime(job.finish+day)+'.'};
   }
 
-  byId('alternar').onclick=()=>{tooBig=!tooBig;step++;simulate()};
-  byId('interromper').onclick=()=>{paused=true;simulate()};
-  byId('avancar').onclick=()=>{
-    if(step===5){location.hash='extracao';return}
-    if(paused) paused=false;
-    else step++;
-    simulate();
-  };
+  function makeRow(job,prefix){
+    const row=document.createElement('article');
+    row.className='order';
+    row.dataset.id=String(job.id);
+    row.innerHTML='<div class="order-file"><span class="thumbnail" aria-hidden="true">'+landscape(videoOf(job),.45,prefix+'-'+job.id)+'</span>'+
+      '<div><small class="reference"></small><strong></strong><p class="muted"></p></div></div>'+
+      '<div><span class="status-label"></span><progress max="100" aria-label="Progresso"></progress><p class="result"></p></div>'+
+      '<div class="actions"><button type="button" class="action-status">Ver status</button><button type="button" class="save">Baixar ZIP</button></div>';
+    row.querySelector('strong').textContent=videoOf(job).name;
+    row.querySelector('.order-file p').textContent=summaryOf(job);
+    row.querySelector('.action-status').onclick=()=>openStatus(job);
+    row.querySelector('.save').onclick=()=>downloadZip(job);
+    return row;
+  }
+  function textAt(element,value){
+    if(element.textContent!==value) element.textContent=value;
+  }
+  function updateBar(bar,s){
+    bar.hidden=s.percent===null||s.kind!=='active';
+    if(!bar.hidden) bar.value=s.percent;
+  }
+  function drawList(list,items){
+    const existing=new Map([...list.children].map(row=>[Number(row.dataset.id),row]));
+    items.forEach(({job,s},i)=>{
+      const row=existing.get(job.id)??makeRow(job,list.id);
+      if(row!==list.children[i]) list.insertBefore(row,list.children[i]??null);
+      existing.delete(job.id);
+      row.dataset.state=s.kind;
+      textAt(row.querySelector('.reference'),(s.accepted?numberOf(job):'Envio '+job.id)+' · '+formatTime(job.sent));
+      textAt(row.querySelector('.status-label'),s.title+(s.kind==='active'&&s.percent!==null?' · '+s.percent+'%':''));
+      updateBar(row.querySelector('progress'),s);
+      textAt(row.querySelector('.result'),s.kind==='active'?'':s.kind==='failed'?'ZIP acima do limite':display(s.count)+' PNG'+(s.count===1?'':'s')+' · '+sizeText(s.mb));
+      const save=row.querySelector('.save');
+      save.hidden=s.kind!=='done';
+      save.disabled=downloads.has(job.id);
+      textAt(save,downloads.get(job.id)??'Baixar ZIP');
+    });
+    for(const row of existing.values()) row.remove();
+  }
 
+  function drawStatus(job,s){
+    status.dataset.state=s.kind;
+    textAt(byId('status-title'),s.accepted?'Pedido '+numberOf(job):'Envio '+job.id);
+    textAt(byId('current-stage'),s.title);
+    textAt(byId('percent'),s.percent===null?'':s.percent+'%');
+    updateBar(byId('progress'),s);
+    [...byId('timeline').children].forEach((li,i)=>{
+      li.className=i<s.phase||s.kind==='done'||s.kind==='expired'?'past':i===s.phase?'now':'';
+    });
+    textAt(byId('outcome'),s.message);
+    const fields=[['Trecho',timeText(job)],['Frequência',rateText(job)],
+      [s.kind==='active'||s.kind==='failed'?'Imagens previstas':'Imagens no ZIP',display(s.count)],
+      ['Envio',formatTime(job.sent)]];
+    if(s.kind==='done'||s.kind==='expired') fields.push(['Tamanho do ZIP (estimado)',sizeText(s.mb)]);
+    if(s.kind!=='active') fields.push(['Finalização',formatTime(job.finish)]);
+    const details=byId('order-details');
+    const key=job.id+'-'+s.kind;
+    if(details.dataset.key!==key){
+      details.dataset.key=key;
+      details.replaceChildren(...fields.map(([label,value])=>{
+        const line=document.createElement('div');
+        const dt=document.createElement('dt'),dd=document.createElement('dd');
+        dt.textContent=label;dd.textContent=value;
+        line.append(dt,dd);return line;
+      }));
+    }
+    byId('download').hidden=s.kind!=='done';
+    byId('download-note').hidden=s.kind!=='done';
+    byId('retry').hidden=s.kind!=='failed'&&s.kind!=='expired';
+    byId('retry').textContent=s.kind==='failed'?'Ajustar extração':'Nova extração';
+  }
+  function openStatus(job){
+    selected=job;
+    updateDownload(job);
+    byId('detail-cover').innerHTML=landscape(videoOf(job),.45,'details');
+    byId('detail-title').textContent=videoOf(job).name;
+    byId('detail-meta').textContent=details(videoOf(job));
+    drawStatus(job,stateOf(job,Date.now()));
+    status.showModal();
+  }
+  let heartbeat;
+  const running=new Set();
+  function refreshOrders(){
+    clearTimeout(heartbeat);
+    const t=Date.now();
+    if(jobs.some(job=>job.finish+7*day<=t)){
+      jobs=jobs.filter(job=>job.finish+7*day>t);
+      if(selected&&!jobs.includes(selected)) status.close();
+      saveJobs();
+    }
+    const items=jobs.map(job=>({job,s:stateOf(job,t)}));
+    for(const {job,s} of items){
+      if(s.kind==='active') running.add(job.id);
+      else if(running.delete(job.id)&&!status.open&&!library.open) notice(numberOf(job)+' · '+s.title+' · '+videoOf(job).name);
+    }
+    const active=items.filter(({s})=>s.kind==='active').length;
+    const available=items.filter(({s})=>s.kind==='done').length;
+    const filtered=items.filter(({s})=>filter==='all'||s.kind===filter||(filter==='done'&&s.kind==='expired'));
+    byId('active-count').hidden=!active;
+    textAt(byId('active-count'),String(active));
+    textAt(byId('summary'),active+' em andamento · '+available+(available===1?' ZIP disponível':' ZIPs disponíveis')+' · Histórico de 7 dias');
+    drawList(byId('history'),filtered);
+    drawList(byId('recent'),items.slice(0,3));
+    byId('no-results').hidden=filtered.length!==0;
+    if(status.open&&selected) drawStatus(selected,stateOf(selected,t));
+    heartbeat=setTimeout(refreshOrders,active?240:10000);
+  }
+  function setFilter(value){
+    filter=value;
+    for(const btn of document.querySelectorAll('[data-filter]')) btn.setAttribute('aria-pressed',String(btn.dataset.filter===value));
+    refreshOrders();
+  }
+  document.querySelectorAll('[data-filter]').forEach(btn=>btn.onclick=()=>setFilter(btn.dataset.filter));
+  document.addEventListener('visibilitychange',refreshOrders);
+  status.querySelector('.close-picker').onclick=byId('close-status').onclick=()=>status.close();
+  status.onclose=()=>{if(!status.open) selected=null};
+  byId('retry').onclick=()=>{
+    const job=selected;
+    status.close();
+    selectVideo(videoOf(job));
+    range(job.begin,job.end);
+    pick([job.p,job.q]);
+    if(location.hash==='#extracao') navigate();
+    else location.hash='extracao';
+  };
+  byId('download').onclick=()=>downloadZip(selected);
+  byId('submit').onclick=submit;
+  byId('theme').onclick=()=>{
+    const light=document.documentElement.style.colorScheme!=='light';
+    document.documentElement.style.colorScheme=light?'light':'dark';
+    byId('theme').setAttribute('aria-pressed',String(light));
+  };
+  // ZIP local sem compressão adicional. Cada PNG ilustrativo identifica o quadro de origem.
+  const crcTable=Uint32Array.from({length:256},(_,n)=>{
+    for(let i=0;i<8;i++) n=n&1?0xedb88320^(n>>>1):n>>>1;
+    return n;
+  });
+  function addPng(parts,index,offset,name,bytes){
+    let crc=0xffffffff;
+    for(const byte of bytes) crc=crcTable[(crc^byte)&255]^(crc>>>8);
+    const filename=new TextEncoder().encode(name);
+    const header=new DataView(new ArrayBuffer(30));
+    header.setUint32(0,0x04034b50,true);
+    header.setUint16(4,20,true);
+    header.setUint16(12,33,true);
+    header.setUint32(14,~crc,true);
+    header.setUint32(18,bytes.length,true);
+    header.setUint32(22,bytes.length,true);
+    header.setUint16(26,filename.length,true);
+    const entry=new DataView(new ArrayBuffer(46));
+    entry.setUint32(0,0x02014b50,true);
+    entry.setUint16(4,20,true);
+    new Uint8Array(entry.buffer,6,26).set(new Uint8Array(header.buffer,4,26));
+    entry.setUint32(42,offset,true);
+    parts.push(header,filename,bytes);
+    index.push(entry,filename);
+    return offset+header.byteLength+filename.length+bytes.length;
+  }
+  async function makeZip(job,onProgress){
+    const video=videoOf(job);
+    const frames=await Promise.all(Array.from({length:12},async(_,i)=>{
+      const image=new Image();
+      const svg=landscape(video,i/11,'png').replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" ');
+      image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      await image.decode();
+      return image;
+    }));
+    const canvas=document.createElement('canvas');
+    const vertical=video.resolution==='1080 × 1920';
+    canvas.width=vertical?100:160;
+    canvas.height=vertical?160:100;
+    const ctx=canvas.getContext('2d');
+    const count=countOf(job), parts=[], index=[];
+    const [num,den]=sourceRate(video).map(BigInt);
+    let offset=0;
+    for(let i=0;i<count;i++){
+      const instant=job.p?job.begin+i*job.q/job.p:(job.begin+job.end)/2;
+      // Manter a fração exata até escolher o quadro no instante de captura.
+      const ticks=job.p?job.begin*job.p+i*job.q:job.begin+job.end;
+      const frame=BigInt(ticks)*num/(BigInt(job.p||2)*den);
+      const art=frames[Math.min(11,Math.floor(12*instant/video.duration))];
+      if(vertical) ctx.drawImage(art,49,0,62,100,0,0,100,160);
+      else ctx.drawImage(art,0,0);
+      ctx.fillStyle='#0a0c0dd9';
+      ctx.fillRect(0,canvas.height-18,canvas.width,18);
+      ctx.fillStyle='#fff';
+      ctx.font='bold 10px sans-serif';
+      ctx.fillText('FIAP X   #'+frame,6,canvas.height-6);
+      const encoded=canvas.toDataURL('image/png').split(',')[1];
+      const png=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+      const name='frame_'+String(i+1).padStart(4,'0')+'.png';
+      offset=addPng(parts,index,offset,name,png);
+      if(i%40===39){
+        onProgress(Math.floor((i+1)*100/count));
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+    }
+    const directory=new Blob(index);
+    const end=new DataView(new ArrayBuffer(22));
+    end.setUint32(0,0x06054b50,true);
+    end.setUint16(8,count,true);
+    end.setUint16(10,count,true);
+    end.setUint32(12,directory.size,true);
+    end.setUint32(16,offset,true);
+    return new Blob([...parts,directory,end],{type:'application/zip'});
+  }
+  const downloads=new Map();
+  const exampleNote='O ZIP de demonstração contém miniaturas ilustradas e numeradas. O tamanho real das miniaturas difere da previsão.';
+  function updateDownload(job){
+    const progress=downloads.get(job.id);
+    const label=progress??'Baixar ZIP';
+    for(const btn of document.querySelectorAll('.order[data-id="'+job.id+'"] .save')){
+      btn.disabled=!!progress;
+      textAt(btn,label);
+    }
+    if(selected===job){
+      const btn=byId('download');
+      btn.disabled=!!progress;
+      textAt(btn,label);
+      textAt(byId('download-note'),exampleNote);
+    }
+  }
+  async function downloadZip(job){
+    if(!job||downloads.has(job.id)||stateOf(job,Date.now()).kind!=='done') return;
+    if(!status.open) openStatus(job);
+    downloads.set(job.id,'Preparando…');
+    updateDownload(job);
+    let result;
+    try{
+      const file=await makeZip(job,n=>{
+        downloads.set(job.id,'Preparando '+n+'%');
+        updateDownload(job);
+      });
+      const link=document.createElement('a');
+      link.download=numberOf(job)+'-exemplo.zip';
+      link.href=URL.createObjectURL(file);
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      result=link.download+' · '+sizeText(file.size/1000000)+'.';
+    }catch{
+      result='Não foi possível gerar o ZIP de exemplo. Tente novamente.';
+    }finally{
+      downloads.delete(job.id);
+      updateDownload(job);
+      if(selected===job) byId('download-note').textContent=exampleNote+' '+result;
+      else notice(numberOf(job)+' · '+result);
+    }
+  }
   // A seleção permanece no DOM ao trocar de página, inclusive com Voltar do navegador.
   function navigate(){
+    if(library.open) library.close();
     const hash=location.hash.slice(1);
     const plan=hash==='em-breve/pro'?'Pro':hash==='em-breve/max'?'Max':null;
-    const target=plan?'breve':['planos','simulacao'].includes(hash)?hash:'extracao';
+    const target=plan?'breve':['planos','pedidos'].includes(hash)?hash:'extracao';
+    if(status.open) status.close();
+    for(const [id,route] of [['new-link','extracao'],['orders-link','pedidos']]){
+      if(route===target) byId(id).setAttribute('aria-current','page');
+      else byId(id).removeAttribute('aria-current');
+    }
+    refreshOrders();
     if(plan){
       byId('plano').textContent='Plano '+plan;
       byId('aviso').textContent='O '+plan+' ainda não está disponível. Seu plano continua o Essencial e sua seleção foi mantida.';
-    }
-    if(target==='simulacao'){
-      if(invalidField()){location.replace('#extracao');return}
-      simulate();
     }
     for(const page of pages) page.hidden=page.id!==target;
     const heading=byId(target).querySelector('h1');
     document.title='FIAP X · '+heading.textContent+(plan?' · '+plan:'');
     heading.focus({preventScroll:true});
     window.scrollTo(0,0);
+    if(pending&&target==='pedidos') openStatus(pending);
+    pending=null;
   }
   function invalidField(){
     if(!el('time-err').hidden) return !Number.isFinite(parse(to.value))||parse(to.value)>dur?to:from;
     return el('rate-err').hidden?null:ratio;
   }
-  q('.simulate').onclick=event=>{
-    const error=invalidField();
-    if(error){event.preventDefault();error.focus();error.select();return}
-    step=0;paused=false;
-  };
-  pick([1,3]);
+  selectVideo(current);
   window.addEventListener('hashchange', navigate);
   navigate();
 })();

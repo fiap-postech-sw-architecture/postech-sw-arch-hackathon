@@ -8,16 +8,22 @@ Este documento atualiza a [v0.3](especificacao-funcional.md) nos pontos da [tabe
 
 ## Teste local da interface
 
-Abra [fiap-x.html](../../prototipos/fiap-x.html) no navegador a partir da cópia local do repositório. No GitHub, o link mostra o código. A demonstração funciona sem servidor. Usa versões fictícias do mesmo vídeo de 2 h e 4,5 GB. Começa com 60 FPS constantes. A estimativa usa 1,5 MB por PNG apenas para comparar escolhas. Nenhum arquivo é enviado ou gerado.
+Abra [fiap-x.html](../../prototipos/fiap-x.html) no navegador a partir da cópia local. O GitHub exibe o código. A tela começa na conta de demonstração do plano Essencial. “Baixar vídeo” abre 20 exemplos fictícios pesquisáveis. Na aplicação, o seletor dará acesso ao arquivo da pessoa. A frequência de captura é editável. O FPS vem do vídeo.
+
+O pedido avança sozinho em cerca de 14 s quando há vaga. Fechar a janela de status não interrompe o trabalho. Os pedidos permanecem ao recarregar a mesma aba se o navegador permitir armazenamento de sessão. Não há autenticação real, envio de arquivo, processamento de vídeo, e-mail ou cobrança. “Baixar ZIP” cria localmente um ZIP de miniaturas ilustrativas com o número do quadro de origem em cada PNG. A previsão usa 1,5 MB por imagem para representar o vídeo em resolução normal. O arquivo de demonstração tem outro tamanho.
 
 | Experimente | Resultado visível |
 |---|---|
-| Abra a tela com o vídeo inteiro e `1/3`. | 2.400 PNGs, cerca de 3,6 GB. |
-| Selecione “1 por segundo”. | 7.200 PNGs, cerca de 10,8 GB. O aviso oferece “Usar 1/3 img/s”. A escolha continua em `1` até você mudar. |
-| Selecione “Trecho de 15 s” e “Máx. 60/s”. | De 01:00:00 até 01:00:15, 900 PNGs e cerca de 1,35 GB. “1 no meio” escolhe 01:00:07,5. |
-| No mesmo trecho, clique em “Máx. 60/s” e troque o vídeo de exemplo para 15 FPS. | O máximo acompanha a fonte e a previsão cai para 225 PNGs. Digite `16` no campo de taxa. Corrija o erro antes de simular o pedido. |
-| Abra “Ver planos Pro e Max”, escolha “Conhecer o Pro” e volte. Repita com Max e use o botão Voltar do navegador. | Cada botão abre “Em breve” com o nome correto. O trecho, a frequência e a estimativa permanecem na mesma aba. |
-| Clique em “Simular extração”, “Simular queda” e “Retomar envio”. Avance até a conferência do ZIP. | A transferência continua em 50%. Ao chegar a 95% do processamento, escolha um dos dois tamanhos finais. Repita com o outro para conferir sucesso e falha com a mesma estimativa. |
+| Abra “Voo sobre a serra.mp4” com o vídeo inteiro e `1/3`. | 2.400 PNGs e cerca de 3,6 GB. “Plano atual · Essencial” abre a comparação. O convite para ampliar limites fica oculto. |
+| Selecione “1 por segundo”. | 7.200 PNGs e cerca de 10,8 GB. Surgem “Precisa de limites maiores?” e a sugestão de usar `1/3`. Só mudar a seleção após ação da pessoa. |
+| Compare Pro e Max, clique nos dois planos e volte. Aceite a sugestão. | “Em breve” identifica cada plano. Ao voltar, a escolha foi mantida. Após reduzir a frequência, o convite desaparece. |
+| Selecione “Trecho de 15 s” e “Máx. 60/s”. Depois abra “Baixar vídeo” e selecione “Barcos na enseada.mov”. | O primeiro trecho gera 900 imagens. A segunda fonte dura 15 s e tem 15 FPS. “Todos os quadros” passa a 225 PNGs. Digitar `16` impede o envio. |
+| Escolha “Pinheiros no outono.mp4”, use 1 imagem/s e clique em “Extrair imagens”. Feche o status e volte por “Meus pedidos”. | “Ver status” acompanha envio, confirmação, fila, extração e preparação do ZIP. Ao concluir, “Baixar ZIP” entrega três PNGs com marcas 0, 30 e 60. |
+| Inicie três pedidos em sequência. Escolha “Metrô de madrugada.mp4” em um deles. | O envio desse vídeo se reconecta sozinho. Com duas extrações simultâneas, o terceiro pedido espera na fila. O progresso de cada pedido continua ao consultar outro. |
+| Filtre as falhas e abra o pedido FX-0102. Clique em “Ajustar extração”. | O formulário recupera o vídeo, o trecho e a taxa do pedido original. Reduzir a taxa e reenviar cria outro ID. A falha original continua no histórico. |
+| Abra os pedidos FX-0103 e FX-0101. | O primeiro oferece o ZIP por 24 h após a conclusão. O segundo mostra “Concluído · Expirado” sem download. |
+
+A referência visual é a [PosTech da FIAP](https://postech.fiap.com.br/), consultada em 30/12/2026. A interface usa o magenta `#ED145B`, fundos escuros e cinzas azulados. Prioriza Gotham HTF e Roboto quando disponíveis no dispositivo e funciona sem carregar fontes externas. O botão de tema alterna entre claro e escuro.
 
 ## Entregas testáveis
 
@@ -25,10 +31,10 @@ A entrega 0 permite revisar o fluxo agora. Nas seguintes, cada demonstração us
 
 | Entrega | O que a pessoa já consegue fazer | Como demonstrar e decidir se passou |
 |---|---|---|
-| **0 · Protótipo local** | Ajustar trecho e frequência, consultar planos e simular interrupção, sucesso e falha. | Repetir a tabela acima, inclusive com teclado e tela estreita. A navegação entre planos não dispara transferência. |
+| **0 · Protótipo local** | Escolher exemplos, ajustar a extração, comparar planos, acompanhar pedidos e baixar miniaturas. | Repetir a tabela acima, inclusive com teclado e tela estreita. A navegação entre planos não dispara transferência. |
 | **1 · Primeiro ZIP real** | Entrar, enviar um MP4 curto na taxa de 1 imagem/s e baixar o ZIP pelo histórico. | Numere os quadros do clipe A de 3 s a 30 FPS conforme o [CA-05](cenarios-de-aceite.md#ca-05--amostrar-pelo-tempo-de-reprodução). Confira o ID e as marcas dos quadros 0, 30 e 60 nos três PNGs. Reabrir a página recupera o pedido. A conta B não consegue listar nem baixar o resultado. Um arquivo inválido falha sem link. CA-01, CA-02, CA-06 a CA-08. |
 | **2 · Trecho, frequência e previsão** | Ver os dados do próprio vídeo e ajustar a captura antes de confirmar. | Em um vídeo numerado, escolher de 5 s até 15 s a `1/3`. Tela, histórico e ZIP indicam quatro imagens nos instantes 5, 8, 11 e 14 s. Conferir 900 quadros distintos em 15 s a 60 FPS. Validar os casos de taxa e repetição abaixo. CA-05, CA-11 e CA-18. |
-| **3 · Planos na aplicação** | Abrir a comparação pelo cabeçalho ou resumo e voltar ao rascunho real. | Executar CA-21 com os dois planos, inclusive com a estimativa em excesso. Nenhuma nova transferência, contratação ou mudança de limite. |
+| **3 · Planos na aplicação** | Comparar pelo plano no cabeçalho ou pelo convite no resumo quando a estimativa exceder o limite. Voltar ao rascunho real. | Executar CA-21 com os dois planos, inclusive com a estimativa em excesso. Nenhuma nova transferência, contratação ou mudança de limite. |
 | **4 · Envio e processamento recuperáveis** | Retomar transferência, acompanhar pedidos simultâneos e receber aviso de falha definitiva. | Interromper o envio na metade e depois derrubar o processamento de um pedido já aceito. Conferir um ID e um único desfecho por referência. Testar a fila, o isolamento entre contas e os 20 envios de CA-10. CA-09 a CA-14, CA-16 e CA-20. |
 | **5 · Vídeos longos e limites reais** | Processar até 2 h nas condições do Essencial e baixar o resultado completo dentro da validade. | Rodar dois vídeos distintos de 2 h em paralelo a `1/3`, com saída que caiba no limite. Conferir 2.400 imagens por ZIP, marcas, tempos e pico de espaço. Testar os limites exatos, o excesso, os sete formatos, a expiração e a escala. CA-03, CA-04, CA-15, CA-17 e CA-19 atualizado. |
 
@@ -54,9 +60,9 @@ Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para
 | Pro | 6 h | 15 GB | 12 GB | Em breve, valores ilustrativos |
 | Max | 12 h | 30 GB | 24 GB | Em breve, valores ilustrativos |
 
-**RF-015 · Consultar planos.** Oferecer o link mesmo quando o resultado cabe no Essencial. Mostrar o plano atual, as três diferenças e a disponibilidade antes do clique. “Conhecer o Pro” e “Conhecer o Max” levam a “Em breve” com o nome do plano e opções de voltar à seleção ou comparar novamente. Não solicitar contato, cobrar, reservar vaga, alterar a conta ou ampliar a capacidade.
+**RF-015 · Consultar planos.** Manter o plano atual identificado no cabeçalho e permitir consultar os planos por ali. Mostrar “Precisa de limites maiores?” e “Comparar Pro e Max” no resumo somente quando a estimativa ultrapassar o limite do plano atual. Mostrar o plano atual, as três diferenças e a disponibilidade antes do clique. “Conhecer o Pro” e “Conhecer o Max” levam a “Em breve” com o nome do plano e opções de voltar à seleção ou comparar novamente. Não solicitar contato, cobrar, reservar vaga, alterar a conta ou ampliar a capacidade.
 
-**CA-21 · Voltar sem perder a seleção.** Na mesma aba e sessão, testar ambos os links e os dois botões com mouse e teclado. Voltar pelo navegador e pelos links internos. Conferir arquivo, trecho, modo, taxa, previsão e aviso. A navegação não cria pedido, não envia arquivo e não modifica trabalhos em andamento. Encerrar ou trocar a conta limpa o rascunho. O botão Voltar não pode revelar dados do titular anterior.
+**CA-21 · Voltar sem perder a seleção.** Testar estimativas abaixo, iguais e acima de 4 GB. O convite só aparece no último caso e desaparece ao reduzir a previsão. Na mesma aba e sessão, testar as duas entradas da comparação e os dois planos com mouse e teclado. Voltar pelo navegador e pelos links internos. Conferir arquivo, trecho, modo, taxa, previsão e aviso. A navegação não cria pedido, não envia arquivo e não modifica trabalhos em andamento. Encerrar ou trocar a conta limpa o rascunho. O botão Voltar não pode revelar dados do titular anterior.
 
 **CA-19 atualizado · Tamanho real.** Usar GB decimais. Validar cada limite isoladamente. Manter Full HD, até 1.920 pixels no lado maior e 1.080 no menor, inclusive vertical. Preservar os [sete formatos da RN-001](especificacao-funcional.md#rn-001--entrada-e-compatibilidade).
 
@@ -68,6 +74,8 @@ Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para
 | Estimativa abaixo do limite, ZIP com 4.000.000.001 bytes | Interromper assim que o excesso for certo. Registrar falha, orientar ajuste e avisar o titular. Nenhum download parcial ou segundo volume. |
 
 ## Envio, fila e resultado
+
+“Extrair imagens” abre o status do novo envio e o adiciona a “Meus pedidos”. Exibir os três últimos na tela inicial. Manter no histórico filtros de andamento, conclusão e falha. “Ver status” mostra a etapa, o vídeo, o trecho, a taxa e a contagem do pedido selecionado. A tela avança conforme os eventos do serviço e preserva os demais pedidos. Na demonstração local, o relógio do navegador substitui esses eventos.
 
 - Enviando. O percentual mede os bytes confirmados. Após queda de conexão ou fechamento da página, permitir retomar o mesmo arquivo na mesma conta e referência. Testar retomada aos 4 min 59 s. Cinco minutos sem novos bytes encerram a janela. A desistência explícita do envio a encerra imediatamente. Em ambos os casos, permitir reinício seguro e limpar resíduos em até uma hora após o abandono, conforme RN-008. Aos 100% do envio, aguardar confirmação. Se a resposta se perder, consultar a referência antes de repetir.
 - Recebido. Mostrar o identificador somente após o aceite. Ensaiar até dois trabalhos em processamento por conta. Com dois ativos, o terceiro fica na fila, sem consumir tentativa. Testar duas contas e respostas fora de ordem.

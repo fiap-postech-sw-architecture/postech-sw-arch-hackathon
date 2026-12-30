@@ -4,6 +4,7 @@
 
 ## Recent decisions
 
+- 2026-12-30 - O [catálogo da demonstração](docs/requisitos/fase5/design-funcional.md#teste-local-da-interface) substitui o seletor manual de FPS. “Extrair imagens” abre o status automático por pedido. O plano aparece no cabeçalho. Exibir o convite de upgrade somente acima do limite estimado. O ZIP local contém miniaturas de exemplo.
 - 2026-12-30 - Seguir o [design por entregas](docs/requisitos/fase5/design-funcional.md) para a seleção de trecho e frequência. Vídeo inteiro por padrão. A captura central é distinta de uma única captura por taxa periódica. O [protótipo](docs/prototipos/fiap-x.html) simula o envio e a comparação de planos. Pro e Max levam a “Em breve”, sem ativação.
 - 2026-12-30 - Ensaiar o original de até 2 h, 5 GB e Full HD. Substituir a hipótese de 240 PNGs por um ZIP de até 4 GB decimais. A previsão orienta a escolha. O tamanho real determina a publicação.
 - 2026-12-30 - O Hackathon FIAP X é a fase 5. Os documentos públicos estão em [Requisitos](docs/requisitos/README.md). O enunciado está em Markdown. PDFs, apostilas, fichamentos de aula e o ZIP do protótipo ficam fora do repositório público.
@@ -26,5 +27,6 @@
 
 ## Review lessons
 
+- 2026-12-30 - Acompanhar dois downloads com o status alternando entre pedidos para detectar mensagens trocadas. Em 60 FPS, com taxa `400000001/10000000`, o terceiro PNG deve exibir o quadro 2. Uma tolerância decimal antes da divisão inteira pode antecipar o quadro 3.
 - 2026-12-30 - Testar colagem de frações longas antes da simplificação, clique direto com campo inválido e retorno pelo histórico do navegador. Comparar ZIP acima e abaixo do limite com a mesma estimativa.
 - 2026-12-27 - Distinguir nova solicitação de repetição e testar o retorno tardio de uma tentativa substituída. No [teste de concorrência](docs/requisitos/fase5/cenarios-de-aceite.md#ca-09--processar-em-paralelo-sem-misturar-vídeos), conferir origem e instante de cada imagem. A contagem sozinha pode ocultar trocas.

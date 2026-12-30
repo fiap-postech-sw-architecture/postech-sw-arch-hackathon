@@ -6,7 +6,7 @@ O usuário envia um vídeo, escolhe o trecho e a taxa de extração e acompanha 
 
 **Status** · O [design funcional](docs/requisitos/fase5/design-funcional.md) já tem uma demonstração local. A arquitetura e a implementação da aplicação continuam em aberto.
 
-Abra o [protótipo interativo](docs/prototipos/fiap-x.html) no navegador a partir da cópia local. Experimente **Trecho de 15 s** e **Máx. 60/s**. A previsão deve mostrar 900 imagens. Visite os planos Pro e Max e volte à seleção. O vídeo e o processamento são simulados.
+Abra o [protótipo interativo](docs/prototipos/fiap-x.html) no navegador a partir da cópia local. Em **Baixar vídeo**, escolha um dos 20 exemplos. Clique em **Extrair imagens** e acompanhe a evolução em **Meus pedidos**. A demonstração gera um ZIP de miniaturas ilustradas. O [roteiro de validação](docs/requisitos/fase5/design-funcional.md#teste-local-da-interface) inclui fila, retomada, falha e expiração.
 
 ## Documentação da fase 5
 
