@@ -4,6 +4,13 @@
 
 ## Recent decisions
 
+- 2026-12-31 - [Corte aprovado](docs/planejamento/fase5/roadmap.md). F1 entrega o fluxo curto, paralelismo, pico, recuperação, aviso e CI/CD. F2 completa a experiência e provas de capacidade. Opcionais em ordem de prioridade, reuso por adesão, mapa, biblioteca. A execução e o detalhamento aguardam revisão.
+- 2026-12-31 - [P-02 a P-06 aprovadas](docs/requisitos/fase5/refinamento.md). Retomar a mesma intenção até 24 h após a análise. Previsão incerta exige confirmação e excesso bloqueia. Ajustar requer nova escolha do arquivo. Análise em até 2 h. Numeração uniforme e ZIP64 se necessário.
+- 2026-12-31 - Seguir o [levantamento no modelo da fase 1](docs/requisitos/README.md#descoberta-e-refinamento). Investidores e entrevistas são fictícios. Validar as histórias editáveis no Egon e manter os SVGs legíveis. Os [testes de jornadas](tests/e2e_ui/jornadas.md) cobrem a demonstração local.
+
+- 2026-12-31 - [P-01 aprovada](docs/requisitos/fase5/refinamento.md#p-01). Salvar o mesmo quadro de origem uma só vez e avisar quantas capturas foram puladas na prévia e no pedido, sem pedir confirmação. Preservar quadros distintos de aparência idêntica. P-02 a P-06 seguem em avaliação.
+
+- 2026-12-30 - O [planejamento](docs/planejamento/fase5/README.md) parte da entrega 0 aprovada no PR 3. Três serviços no mesmo repositório são uma proposta. Conferir P-01 a P-06 antes de mudar o comportamento da interface. Entrevistas e vídeos de controle são sintéticos.
 - 2026-12-30 - O cabeçalho identifica a equipe PytStop entre “Meus pedidos” e o seletor de tema. A engrenagem e as duas serpentes das fases anteriores usam o rosa e os tons neutros do FIAPX Frames.
 - 2026-12-30 - Essencial é gratuito. Na [comparação de planos](docs/requisitos/fase5/design-funcional.md#planos-e-limites), as mensalidades de Pro (R$ 29,90) e Max (R$ 59,90) são ilustrativas. Ambos permanecem em “Em breve”, sem cobrança.
 - 2026-12-30 - O produto se chama FIAPX Frames. Preservar “FIAP X” nas referências à empresa do enunciado e ao projeto-base. Na assinatura da interface, o [ícone](docs/prototipos/fiapx-frames.svg) vem à esquerda de FIAPX, com o X em destaque e Frames à direita.
@@ -31,6 +38,12 @@
 
 ## Review lessons
 
+- 2026-12-31 - Testar um trecho variável com máximo abaixo de 1/s. Consultar o teto por leitura sem sobrescrever a seleção ou alterar a revisão. Na expiração do histórico, bloquear candidatos antigos ainda abertos para evitar recriação de pedido.
+
+- 2026-12-31 - Conferir a grade de instantes separadamente dos PNGs. No [exemplo variável](docs/prototipos/fiap-x.html#variavel) a 2/s, quatro instantes selecionam os quadros 0, 0, 0 e 2. A estimativa usa dois PNGs. O segundo arquivo recebe o quadro 2 mesmo após duas omissões.
+
+- 2026-12-30 - Em [mídia](docs/planejamento/fase5/midia.md), 65.536 entradas exigiram ZIP64 em apenas 12,5 MB. Em CA-17, usar ao menos duas contas para comparar dois e quatro extratores com teto de dois por conta.
+- 2026-12-30 - Medir bytes inéditos mesmo dentro de uma parte lenta. Conferir vigência da execução sob trava em toda operação, inclusive entre duas varreduras do supervisor.
 - 2026-12-30 - Acompanhar dois downloads com o status alternando entre pedidos para detectar mensagens trocadas. Em 60 FPS, com taxa `400000001/10000000`, o terceiro PNG deve exibir o quadro 2. Uma tolerância decimal antes da divisão inteira pode antecipar o quadro 3.
 - 2026-12-30 - Testar colagem de frações longas antes da simplificação, clique direto com campo inválido e retorno pelo histórico do navegador. Comparar ZIP acima e abaixo do limite com a mesma estimativa.
 - 2026-12-27 - Distinguir nova solicitação de repetição e testar o retorno tardio de uma tentativa substituída. No [teste de concorrência](docs/requisitos/fase5/cenarios-de-aceite.md#ca-09--processar-em-paralelo-sem-misturar-vídeos), conferir origem e instante de cada imagem. A contagem sozinha pode ocultar trocas.

@@ -1,0 +1,446 @@
+{
+  "domain": {
+    "name": "default",
+    "actors": {
+      "Person": "<svg viewBox=\"0 0 24 26\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 5.9c1.16 0 2.1.94 2.1 2.1s-.94 2.1-2.1 2.1S9.9 9.16 9.9 8s.94-2.1 2.1-2.1m0 9c2.97 0 6.1 1.46 6.1 2.1v1.1H5.9V17c0-.64 3.13-2.1 6.1-2.1M12 4C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 9c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z\"/><path d=\"M0 0h24v24H0z\" fill=\"none\"/></svg>",
+      "System": "<svg viewBox=\"0 0 24 26\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M20,18c1.1,0,2-0.9,2-2V6c0-1.1-0.9-2-2-2H4C2.9,4,2,4.9,2,6v10c0,1.1,0.9,2,2,2H0v2h24v-2H20z M4,6h16v10H4V6z\"/></svg>"
+    },
+    "workObjects": {
+      "Document": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 26\"><path fill=\"none\" d=\"M0 0h24v24H0V0z\"/><path d=\"M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z\"/></svg>",
+      "Folder": "<svg viewBox=\"0 0 24 26\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"none\" d=\"M0,0h24v24H0V0z\"/><path d=\"M9.17,6l2,2H20v10L4,18V6H9.17 M10,4H4C2.9,4,2.01,4.9,2.01,6L2,18c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V8c0-1.1-0.9-2-2-2 h-8L10,4L10,4z\"/></svg>",
+      "Info": "<svg height=\"48\" viewBox=\"0 0 24 26\" width=\"24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z\"/></svg>"
+    }
+  },
+  "dst": [
+    {
+      "type": "domainStory:activity",
+      "name": "demonstra",
+      "id": "connection_6100",
+      "pickedColor": "#B20C4F",
+      "number": 1,
+      "waypoints": [
+        {
+          "original": {
+            "x": 100,
+            "y": 175
+          },
+          "x": 151,
+          "y": 164
+        },
+        {
+          "original": {
+            "x": 535,
+            "y": 80
+          },
+          "x": 471,
+          "y": 94
+        }
+      ],
+      "source": "shape_eva",
+      "target": "shape_item0",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "a",
+      "id": "connection_6101",
+      "pickedColor": "#B20C4F",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 535,
+            "y": 80
+          },
+          "x": 603,
+          "y": 95
+        },
+        {
+          "original": {
+            "x": 970,
+            "y": 175
+          },
+          "x": 923,
+          "y": 165
+        }
+      ],
+      "source": "shape_item0",
+      "target": "shape_joana",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "envia",
+      "id": "connection_6102",
+      "pickedColor": "#B20C4F",
+      "number": 2,
+      "waypoints": [
+        {
+          "original": {
+            "x": 970,
+            "y": 175
+          },
+          "x": 997,
+          "y": 220
+        },
+        {
+          "original": {
+            "x": 1140,
+            "y": 460
+          },
+          "x": 1107,
+          "y": 404
+        }
+      ],
+      "source": "shape_joana",
+      "target": "shape_item1",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "ao",
+      "id": "connection_6103",
+      "pickedColor": "#B20C4F",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 1140,
+            "y": 460
+          },
+          "x": 1105,
+          "y": 521
+        },
+        {
+          "original": {
+            "x": 970,
+            "y": 755
+          },
+          "x": 994,
+          "y": 713
+        }
+      ],
+      "source": "shape_item1",
+      "target": "shape_frames",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "entrega",
+      "id": "connection_6104",
+      "pickedColor": "#144866",
+      "number": 3,
+      "waypoints": [
+        {
+          "original": {
+            "x": 970,
+            "y": 755
+          },
+          "x": 944,
+          "y": 710
+        },
+        {
+          "original": {
+            "x": 800,
+            "y": 460
+          },
+          "x": 832,
+          "y": 516
+        }
+      ],
+      "source": "shape_frames",
+      "target": "shape_item2",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "a",
+      "id": "connection_6105",
+      "pickedColor": "#144866",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 800,
+            "y": 460
+          },
+          "x": 836,
+          "y": 400
+        },
+        {
+          "original": {
+            "x": 970,
+            "y": 175
+          },
+          "x": 945,
+          "y": 216
+        }
+      ],
+      "source": "shape_item2",
+      "target": "shape_joana",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "entrega",
+      "id": "connection_6106",
+      "pickedColor": "#B20C4F",
+      "number": 4,
+      "waypoints": [
+        {
+          "original": {
+            "x": 100,
+            "y": 755
+          },
+          "x": 152,
+          "y": 755
+        },
+        {
+          "original": {
+            "x": 323,
+            "y": 755
+          },
+          "x": 258,
+          "y": 755
+        }
+      ],
+      "source": "shape_davi",
+      "target": "shape_item3",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "a",
+      "id": "connection_6107",
+      "pickedColor": "#B20C4F",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 323,
+            "y": 755
+          },
+          "x": 393,
+          "y": 755
+        },
+        {
+          "original": {
+            "x": 555,
+            "y": 755
+          },
+          "x": 507,
+          "y": 755
+        }
+      ],
+      "source": "shape_item3",
+      "target": "shape_miguel",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "revisa",
+      "id": "connection_6108",
+      "pickedColor": "#B20C4F",
+      "number": 5,
+      "waypoints": [
+        {
+          "original": {
+            "x": 555,
+            "y": 755
+          },
+          "x": 551,
+          "y": 703
+        },
+        {
+          "original": {
+            "x": 535,
+            "y": 480
+          },
+          "x": 540,
+          "y": 545
+        }
+      ],
+      "source": "shape_miguel",
+      "target": "shape_item4",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "com",
+      "id": "connection_6109",
+      "pickedColor": "#B20C4F",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 535,
+            "y": 480
+          },
+          "x": 592,
+          "y": 440
+        },
+        {
+          "original": {
+            "x": 970,
+            "y": 175
+          },
+          "x": 931,
+          "y": 203
+        }
+      ],
+      "source": "shape_item4",
+      "target": "shape_joana",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "encaminha",
+      "id": "connection_6110",
+      "pickedColor": "#B20C4F",
+      "number": 6,
+      "waypoints": [
+        {
+          "original": {
+            "x": 970,
+            "y": 175
+          },
+          "x": 921,
+          "y": 192
+        },
+        {
+          "original": {
+            "x": 535,
+            "y": 325
+          },
+          "x": 596,
+          "y": 304
+        }
+      ],
+      "source": "shape_joana",
+      "target": "shape_item5",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "a",
+      "id": "connection_6111",
+      "pickedColor": "#B20C4F",
+      "number": null,
+      "waypoints": [
+        {
+          "original": {
+            "x": 535,
+            "y": 325
+          },
+          "x": 469,
+          "y": 302
+        },
+        {
+          "original": {
+            "x": 100,
+            "y": 175
+          },
+          "x": 145,
+          "y": 191
+        }
+      ],
+      "source": "shape_item5",
+      "target": "shape_eva",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:actorPerson",
+      "id": "shape_eva",
+      "x": 62,
+      "y": 137,
+      "name": "Eva",
+      "pickedColor": "#B20C4F"
+    },
+    {
+      "type": "domainStory:actorPerson",
+      "id": "shape_joana",
+      "x": 932,
+      "y": 137,
+      "name": "Joana",
+      "pickedColor": "#B20C4F"
+    },
+    {
+      "type": "domainStory:actorPerson",
+      "id": "shape_davi",
+      "x": 62,
+      "y": 717,
+      "name": "Davi",
+      "pickedColor": "#B20C4F"
+    },
+    {
+      "type": "domainStory:actorPerson",
+      "id": "shape_miguel",
+      "x": 517,
+      "y": 717,
+      "name": "Miguel",
+      "pickedColor": "#B20C4F"
+    },
+    {
+      "type": "domainStory:actorSystem",
+      "id": "shape_frames",
+      "x": 932,
+      "y": 717,
+      "name": "FIAPX Frames",
+      "pickedColor": "#144866"
+    },
+    {
+      "type": "domainStory:workObjectInfo",
+      "id": "shape_item0",
+      "x": 497,
+      "y": 42,
+      "name": "processamento concorrente",
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectDocument",
+      "id": "shape_item1",
+      "x": 1102,
+      "y": 422,
+      "name": "dois clipes sintéticos",
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectFolder",
+      "id": "shape_item2",
+      "x": 762,
+      "y": 422,
+      "name": "dois ZIPs privados",
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectDocument",
+      "id": "shape_item3",
+      "x": 285,
+      "y": 717,
+      "name": "relatório agregado",
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectDocument",
+      "id": "shape_item4",
+      "x": 497,
+      "y": 442,
+      "name": "mesmo relatório",
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectInfo",
+      "id": "shape_item5",
+      "x": 497,
+      "y": 287,
+      "name": "decisão sobre o piloto",
+      "pickedColor": "#273142"
+    },
+    {
+      "info": "HD-06 · A decisão sobre o piloto\nOs clipes ficam na conta de Joana. As medições agregadas de pico, recuperação e custo sustentam um piloto?"
+    },
+    {
+      "version": "3.1.0"
+    }
+  ]
+}

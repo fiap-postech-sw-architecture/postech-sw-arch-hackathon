@@ -230,7 +230,9 @@ footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
 #fx-trecho .fx-dur{margin-left:auto;color:var(--ink);font-size:13px;font-weight:600}
 #fx-trecho .fx-track{margin:17px 9px 15px;height:88px;position:relative;isolation:isolate}
 #fx-trecho .fx-film{position:absolute;inset:0;overflow:hidden;border-radius:8px;background:var(--fill);display:flex;gap:2px}
-#fx-trecho .fx-shot{flex:1 1 0}
+#fx-trecho .fx-shot{flex:1 1 0;min-width:0}
+#fx-trecho .fx-film.variable .fx-shot{display:block;position:relative}
+#fx-trecho .fx-film.variable .fx-shot::after{content:attr(data-frame);position:absolute;top:8px;left:50%;transform:translateX(-50%);color:#fff;background:#0a0c0dd9;padding:1px 4px;border-radius:4px;font-size:11px}
 #fx-trecho .fx-shot svg{width:100%;height:100%;display:block}
 #fx-trecho .fx-region{position:absolute;inset:0 var(--end) 0 var(--start);box-shadow:0 0 0 800px #1717229c;min-width:1px;border-block:3px solid var(--thumb)}
 #fx-trecho .fx-marker{position:absolute;top:1px;bottom:1px;width:2px;background:var(--thumb)}
@@ -327,6 +329,9 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
 #timeline .past::before {content:"✓ ";font-weight:650}
 #timeline .now {font-weight:700;color:var(--ink)}
 #outcome {font-size:14px;margin:18px 0 10px}
+.skipped {margin-top:12px;border-left:3px solid var(--accent);padding:2px 0 2px 11px;font-size:13px;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.skipped strong {display:block;margin-bottom:2px;color:var(--accent)}
+#fx-trecho .fx-report .skipped strong {font-size:14px;letter-spacing:0}
 #order-details div {display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
   border-bottom:1px solid var(--edge);font-size:13px;padding:8px 0}
 #order-details dt {color:var(--mut)}
@@ -476,6 +481,9 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
             <span id="fx-status"></span>
             <button type="button" id="fx-adjust" hidden></button>
           </div>
+          <div class="skipped" id="fx-skipped" hidden>
+            <strong></strong>Quando o mesmo quadro aparece em vários instantes, ele entra uma vez no ZIP.
+          </div>
         </div>
         <div class="zip-rule"><span>Limite por ZIP</span><b>4 GB</b></div>
         <div class="zip-rule"><span>Vídeo original</span><b>Até 2 h e 5 GB</b></div>
@@ -577,6 +585,9 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
     </ol>
   </div>
   <p id="outcome"></p>
+  <div class="skipped" id="order-skipped" hidden>
+    <strong></strong>Quando o mesmo quadro aparece em vários instantes, ele entra uma vez no ZIP.
+  </div>
   <dl id="order-details"></dl>
   <p id="download-note" hidden></p>
   <div class="spread controls">
@@ -635,8 +646,9 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
     ['Regata de domingo.avi',540,60,'1920 × 1080','721 MB','sail','#283c71','#b9dbed'],
     ['Pinheiros no outono.mp4',3,30,'1280 × 720','3 MB','forest','#ae4950','#ffc46e'],
     ['Luzes da orla.webm',2700,25,'1920 × 1080','1,8 GB','city','#14335c','#478aae'],
-    ['Viagem de trem.mp4',7200,24,'1920 × 1080','5 GB','rail','#705397','#fa9466']
-  ].map(([name,duration,fps,resolution,size,scene,sky,horizon])=>({name,duration,fps,resolution,size,scene,sky,horizon}));
+    ['Viagem de trem.mp4',7200,24,'1920 × 1080','5 GB','rail','#705397','#fa9466'],
+    ['Celular na praça.mp4',2,2,'1080 × 1920','1 MB','city','#245384','#ee958c',[0,1200,1500,1800]]
+  ].map(([name,duration,fps,resolution,size,scene,sky,horizon,startsMs])=>({name,duration,fps,resolution,size,scene,sky,horizon,startsMs}));
   let current=videos[0];
   const strip=q('.fx-film');
   function landscape(video,u,id){
@@ -688,10 +700,16 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   }
   function drawFrames(){
     strip.querySelectorAll('.fx-shot').forEach(shot=>shot.remove());
-    for(let i=0;i<6;i++){
+    const starts=current.startsMs;
+    strip.classList.toggle('variable',!!starts);
+    for(let i=0;i<(starts?.length??6);i++){
       const shot=document.createElement('div');
       shot.className='fx-shot';
-      shot.innerHTML=landscape(current,i/5,'frame-'+i);
+      if(starts){
+        shot.style.flexGrow=String((starts[i+1]??current.duration*1000)-starts[i]);
+        shot.dataset.frame=String.fromCharCode(65+i);
+      }
+      shot.innerHTML=landscape(current,starts?starts[i]/(current.duration*1000):i/5,'frame-'+i);
       strip.insertBefore(shot,region);
     }
     el('cover').innerHTML=landscape(current,.45,'cover');
@@ -702,7 +720,13 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   let dur=current.duration, fps=current.fps;
   const limit=4000;
   const clipStart=()=>Math.min(Math.floor(dur/2),dur-15);
-  const sourceRate=(v=current)=>Number.isInteger(v.fps)?[v.fps,1]:[30000,1001];
+  let begin=0, end=dur;
+  function sourceRate(v=current,a=begin,b=end){
+    if(!v.startsMs) return Number.isInteger(v.fps)?[v.fps,1]:[30000,1001];
+    // Inclui o quadro em exibição no início e os que começam antes do fim exclusivo.
+    const visible=1+v.startsMs.filter(ms=>ms>a*1000&&ms<b*1000).length;
+    return normal(visible,b-a);
+  }
   function exceedsSource(n,d){
     const [p,q]=sourceRate();
     return n*q>p*d;
@@ -725,14 +749,34 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   const presets=[[0,1],...[3600,1800,1200,900,600,300,120,60,30,20,15,10,6,5,4,3,2].map(v=>[1,v]),[2,3],[1,1],[3,2],[2,1],[7,3],[5,2],[3,1],[4,1],[5,1],[6,1],[8,1],[10,1],[12,1],[15,1],[20,1],[24,1],[25,1],[30,1],[40,1],[48,1],[50,1],[60,1]];
   const supported=()=>[...presets.filter(([p,d])=>p/d<fps),sourceRate()];
   let base=supported();
-  let begin=0, end=dur, chosen=[1,3], stops=base, suggestion=[1,3];
-  function imageCount(){
-    const [p,d]=chosen;
+  let chosen=[1,3], stops=base, suggestion=[1,3];
+  function sample(video,a,b,[p,d]){
     // O início pertence ao trecho. O instante final já fica fora da amostra.
-    return p?Math.ceil((end-begin)*p/d):1;
+    const total=p?Math.ceil((b-a)*p/d):1;
+    const ticks=i=>p?a*p+i*d:a+b;
+    const scale=p||2;
+    if(!video.startsMs){
+      // Com taxa constante e frequência válida, cada instante seleciona outro quadro.
+      const [num,den]=sourceRate(video).map(BigInt);
+      return {count:total,skipped:0,frameAt:i=>Number(BigInt(ticks(i))*num/(BigInt(scale)*den))};
+    }
+    // Os exemplos variáveis usam tempos inteiros em ms, em ordem de apresentação.
+    const frames=[];
+    let frame=0;
+    for(let i=0;i<total;i++){
+      while(frame+1<video.startsMs.length&&video.startsMs[frame+1]*scale<=ticks(i)*1000) frame++;
+      if(frames.at(-1)!==frame) frames.push(frame);
+    }
+    return {count:frames.length,skipped:total-frames.length,frameAt:i=>frames[i]};
   }
+  function showSkipped(element,skipped){
+    element.hidden=skipped===0;
+    const title=skipped===0?'':skipped===1?'1 captura pulada':display(skipped)+' capturas puladas';
+    textAt(element.querySelector('strong'),title);
+  }
+  const preview=()=>sample(current,begin,end,chosen);
   function canExtract(){
-    return !invalidField()&&imageCount()*settings.mb<=limit;
+    return !invalidField()&&!exceedsSource(...chosen)&&preview().count*settings.mb<=limit;
   }
   function showError(key,msg){
     const z=el(key+'-err');z.textContent=msg;z.hidden=!msg;
@@ -742,7 +786,9 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   function refresh(editing=null){
     const length=end-begin;
     const [p,d]=chosen;
-    const count=imageCount();
+    const {count,skipped}=preview();
+    showSkipped(el('skipped'),skipped);
+    byId('submit').setAttribute('aria-describedby','fx-status fx-time-err fx-rate-err'+(skipped?' fx-skipped':''));
     const mb=count*settings.mb;
     const high=mb>limit;
     const first=clock(p?begin:(begin+end)/2);
@@ -761,7 +807,12 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
     el('clip15').setAttribute('aria-pressed',String(begin===clipStart()&&end===begin+15));
     el('duration').textContent='Duração · '+(length<60?length+' s':clock(length));
     el('every').textContent='Máx. '+display(fps)+'/s';
-    const text=!p?'Imagem central · '+first:p===1&&d>1?'1 imagem a cada '+(d%60===0?d/60+' min':d+' s'):p/d===fps?'Todos os quadros':d!==1?p+' imagens a cada '+d+' s':p===1?'1 imagem por segundo':p+' imagens por segundo';
+    const [num,den]=sourceRate();
+    const allFrames=!current.startsMs&&count===Math.ceil(end*num/den)-Math.floor(begin*num/den);
+    const text=!p?'Imagem central · '+first:
+      p*den===num*d?(allFrames?'Todos os quadros':'Máximo do trecho · '+toText(chosen)+' img/s'):
+      p===1&&d>1?'1 imagem a cada '+(d%60===0?d/60+' min':d+' s'):
+      d!==1?p+' imagens a cada '+d+' s':p===1?'1 imagem por segundo':p+' imagens por segundo';
     el('description').textContent=text;
     if(el('rate-err').hidden&&editing!==ratio) ratio.value=p?toText(chosen):'';
     ratio.placeholder='—';
@@ -776,23 +827,39 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
     el('adjust').hidden=!high;
     el('upgrade').hidden=!high;
     if(high){
-      suggestion=base.filter(([n,k])=>n&&Math.ceil(length*n/k)*settings.mb<=limit).at(-1);
+      suggestion=base.filter(pair=>pair[0]&&sample(current,begin,end,pair).count*settings.mb<=limit).at(-1);
       el('status').textContent='A previsão supera os 4 GB do Essencial. Reduza a frequência ou encurte o trecho para liberar a extração.';
       el('adjust').textContent='Usar '+toText(suggestion)+' img/s';
     }else{
       el('status').textContent=(mb/limit<0.01?'Menos de 1':display(100*mb/limit,1))+'% do limite · '+(p?'Início em ':'Centro em ')+first;
     }
   }
+  function refreshStops(){
+    const preset=base.some(v=>toText(v)===toText(chosen));
+    stops=preset?base:[...base,chosen].sort(([a,b],[c,d])=>a/b-c/d);
+  }
   function pick(value,fromSlider=false,editing=null){
     chosen=normal(...value);
-    if(!fromSlider){
-      const preset=base.some(v=>toText(v)===toText(chosen));
-      stops=preset?base:[...base,chosen].sort(([a,b],[c,d])=>a/b-c/d);
-    }
+    if(!fromSlider) refreshStops();
     showError('rate','');refresh(editing);
   }
   function range(a,b,editing=null){
-    begin=a;end=b;showError('time','');refresh(editing);
+    begin=a;end=b;
+    if(current.startsMs){
+      const [n,d]=sourceRate();
+      fps=n/d;
+      base=supported();
+      if(exceedsSource(...chosen)){
+        const input=ratio.value;
+        pick([n,d]);
+        ratio.value=input;
+        showError('rate','A taxa supera '+toText([n,d])+' img/s neste trecho. A previsão usa o máximo. Clique em Máx. ou escolha outra taxa.');
+      }else{
+        refreshStops();
+        if(!el('rate-err').hidden) readRate();
+      }
+    }
+    showError('time','');refresh(editing);
   }
   el('all').onclick=()=>range(0,dur);
   el('clip15').onclick=()=>{if(dur>15) range(clipStart(),clipStart()+15)};
@@ -810,8 +877,9 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   }
   for(const field of [from,to,ratio])field.onkeydown=e=>{if(e.key==='Enter') field.blur()};
   ratio.onfocus=()=>ratio.select();
-  ratio.oninput=ratio.onchange=event=>{
-    const editing=event.type==='input'?ratio:null;
+  ratio.oninput=()=>readRate(ratio);
+  ratio.onchange=()=>readRate();
+  function readRate(editing=null){
     if(!ratio.value.trim()){pick([1,1],false,editing);return}
     const m=/^(\d{1,9})(?:\/(\d{1,9}))?$/.exec(ratio.value.trim());
     const n=m?Number(m[1]):0,d=m?Number(m[2]??1):1;
@@ -820,14 +888,14 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
       return;
     }
     pick([n,d],false,editing);
-  };
+  }
   rate.oninput=()=>pick(stops[+rate.value],true);
   el('adjust').onclick=()=>pick(suggestion);
   for(const [id,p,d] of [['middle',0,1],['third',1,3],['one',1,1]])el(id).onclick=()=>pick([p,d]);
   el('every').onclick=()=>pick(sourceRate());
   const library=byId('library'), list=byId('videos'), search=byId('search');
   const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-  const details=v=>display(v.fps)+' FPS · '+v.resolution+' · '+v.size;
+  const details=v=>display(v.fps)+(v.startsMs?' FPS em média · FPS variável':' FPS')+' · '+v.resolution+' · '+v.size;
   function selectVideo(video){
     const [n,d]=chosen;
     const atMax=n/d===fps;
@@ -835,9 +903,9 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
     current=video;
     dur=video.duration;
     fps=video.fps;
-    base=supported();
     begin=0;
     end=dur;
+    base=supported();
     for(const slider of [el('start'),el('finish')]) slider.max=String(dur);
     showError('time','');
     el('title').textContent=video.name;
@@ -901,8 +969,8 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   const day=86400000, storageKey='fiap-x-pedidos-demo-v1';
   const now=Date.now();
   let selected=null, pending=null, filter='all', lastNotice;
-  const countOf=job=>job.p?Math.ceil((job.end-job.begin)*job.p/job.q):1;
   const videoOf=job=>videos[job.video];
+  const sampleOf=job=>sample(videoOf(job),job.begin,job.end,[job.p,job.q]);
   const numberOf=job=>'FX-'+String(job.id).padStart(4,'0');
   const formatTime=t=>new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   const rateText=job=>job.p?toText([job.p,job.q])+' img/s':'1 no meio';
@@ -917,13 +985,17 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   };
 
   // Só os identificadores dos exemplos, as escolhas e os tempos ficam na aba.
+  function validRate(job){
+    const [p,d]=sourceRate(videoOf(job),job.begin,job.end);
+    return job.p*d<=p*job.q;
+  }
   function readJobs(){
     try{
       const saved=JSON.parse(sessionStorage.getItem(storageKey));
       if(Array.isArray(saved)) return saved.filter(job=>job&&videoOf(job)&&
         ['id','video','begin','end','p','q','sent','start','finish'].every(k=>Number.isSafeInteger(job[k]))&&
         job.begin>=0&&job.end>job.begin&&job.end<=videoOf(job).duration&&job.p>=0&&job.q>0&&
-        job.p/job.q<=videoOf(job).fps&&job.finish>now-7*day);
+        job.p<=999999999&&job.q<=999999999&&validRate(job)&&job.finish>now-7*day);
     }catch{/* O protótipo também funciona quando o navegador restringe armazenamento local. */}
     return [
       {id:103,video:1,begin:0,end:15,p:15,q:1,sent:now-613000,start:now-608000,finish:now-600000},
@@ -958,7 +1030,7 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   }
   function stateOf(job,t){
     const elapsed=t-job.sent;
-    const count=countOf(job);
+    const {count}=sampleOf(job);
     // Os volumes do produto são ilustrativos. O arquivo de demonstração usa miniaturas.
     const mb=count*(job.video%2===0?1.4:1.6);
     const accepted=elapsed>=acceptance;
@@ -1057,6 +1129,10 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
     byId('detail-cover').innerHTML=landscape(videoOf(job),.45,'details');
     byId('detail-title').textContent=videoOf(job).name;
     byId('detail-meta').textContent=details(videoOf(job));
+    const {skipped}=sampleOf(job);
+    showSkipped(byId('order-skipped'),skipped);
+    if(skipped) status.setAttribute('aria-describedby','order-skipped');
+    else status.removeAttribute('aria-describedby');
     drawStatus(job,stateOf(job,Date.now()));
     status.showModal();
   }
@@ -1152,14 +1228,12 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
     canvas.width=vertical?100:160;
     canvas.height=vertical?160:100;
     const ctx=canvas.getContext('2d');
-    const count=countOf(job), parts=[], index=[];
-    const [num,den]=sourceRate(video).map(BigInt);
+    const {count,frameAt}=sampleOf(job), parts=[], index=[];
     let offset=0;
     for(let i=0;i<count;i++){
-      const instant=job.p?job.begin+i*job.q/job.p:(job.begin+job.end)/2;
       // Manter a fração exata até escolher o quadro no instante de captura.
-      const ticks=job.p?job.begin*job.p+i*job.q:job.begin+job.end;
-      const frame=BigInt(ticks)*num/(BigInt(job.p||2)*den);
+      const frame=frameAt(i);
+      const instant=video.startsMs?video.startsMs[frame]/1000:frame/video.fps;
       const art=frames[Math.min(11,Math.floor(12*instant/video.duration))];
       if(vertical) ctx.drawImage(art,49,0,62,100,0,0,100,160);
       else ctx.drawImage(art,0,0);
@@ -1232,6 +1306,12 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   function navigate(){
     if(library.open) library.close();
     const hash=location.hash.slice(1);
+    const example=/^variavel(?:\/(centro|1\/2|2))?$/.exec(hash);
+    if(example){
+      selectVideo(videos.find(v=>v.startsMs));
+      pick(({centro:[0,1],'1/2':[1,2],'2':[2,1]})[example[1]]??[1,1]);
+      history.replaceState(null,'','#extracao');
+    }
     const plan=hash==='em-breve/pro'?'Pro':hash==='em-breve/max'?'Max':null;
     const target=plan?'breve':['planos','pedidos'].includes(hash)?hash:'extracao';
     if(status.open) status.close();

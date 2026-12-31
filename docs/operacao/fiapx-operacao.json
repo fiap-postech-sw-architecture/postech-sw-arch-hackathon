@@ -1,0 +1,301 @@
+{
+  "uid": "fiapx-operacao",
+  "title": "FIAPX Frames · Operação · Controle e mídia",
+  "description": "Proposta para homologação com a fonte fiapx-prometheus. Semântica e ações em docs/operacao/README.md.",
+  "tags": [
+    "fiapx",
+    "operacao"
+  ],
+  "timezone": "utc",
+  "refresh": "30s",
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Erros do controle em 5 min",
+      "description": "Na borda, contar falha técnica ou timeout. Excluir recusa funcional, cancelamento do cliente e fluxo de bytes. Conferir disponibilidade da série.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "(sum(rate(fiapx_controle_total{resultado=\"erro\"}[5m])) / sum(rate(fiapx_controle_total[5m]))) and on() (sum(rate(fiapx_controle_total[5m])) > 0)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Consulta de status · p95 em 5 min",
+      "description": "Estimativa do histograma, só a partir de cerca de 100 consultas. Abaixo disso, investigar as medições individuais do ensaio.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(fiapx_status_seconds_bucket[5m]))) and on() (sum(increase(fiapx_status_seconds_count[5m])) >= 100)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Trabalho pendente e em execução",
+      "description": "Segundos estimados de ocupação, com grupos de inspeção e extração separados. Conferir a quantidade de vagas liberadas pelas contas.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (grupo, fase) (fiapx_trabalho_seconds)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Maior espera elegível",
+      "description": "Atraso desde a elegibilidade. Exclui o tempo de espera pela cota da conta. Confrontar com a fila total no banco.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (grupo) (fiapx_fila_idade_seconds)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Publicação de mensagens pendente",
+      "description": "Maior idade de registro pronto e sem publicação confirmada. Investigar publicador, roteamento e alarmes do broker.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (servico) (fiapx_outbox_idade_seconds)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Execuções próximas da substituição",
+      "description": "Maior silêncio útil em execução vigente. O limite é 60 s. O reconciliador decide a substituição.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max(fiapx_silencio_util_seconds)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Mensagens em quarentena",
+      "description": "Quantidade observada por fila lógica. Não republicar lotes antes de conferir a causa e a geração.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (fila) (fiapx_quarentena)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Atraso do descarte",
+      "description": "Tempo além do prazo de remoção física. Qualquer valor positivo pede intervenção, inclusive para partes de uploads.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (tipo) (fiapx_expurgo_atraso_seconds)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    }
+  ]
+}
