@@ -6,6 +6,8 @@
 
 | Se a dúvida for… | Começar por… |
 |---|---|
+| Quais episódios motivaram as regras? | [Cenário e investidores](../requisitos/cenario-e-entrevistas.md), [seis histórias editáveis no Egon](domain-storytelling/README.md) e [oficina de Event Storming](event-storming/workshop-event-storming.md) |
+| Como prever as fases opcionais? | [Limites do núcleo, dados necessários e extensões sob demanda](../planejamento/fase5/roadmap.md#como-preparar-o-design) |
 | Quem chama quem e onde os dados passam? | [C4 de contexto, contêineres, componentes e implantação](c4/README.md) |
 | Como um pedido sobrevive a uma queda? | [RFC-005, sequências de sucesso e recuperação](rfc/fase5/rfc-005-frames.md) |
 | Qual linguagem a equipe usa? | [Glossário](../../ddd/glossario.md), [Event Storming](event-storming/README.md) e [contextos](mapa-contextos.md) |

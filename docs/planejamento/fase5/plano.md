@@ -29,12 +29,23 @@ A equipe escolhe pessoas e disponibilidade no início do ciclo. Produto responde
 
 ## Carteira de trabalho
 
-A sequência mantém as [entregas 0 a 5](../../requisitos/fase5/design-funcional.md#entregas-testáveis). Cada linha é uma unidade de planejamento a subdividir em PRs revisáveis. Os tamanhos P, M e G indicam incerteza relativa. P tem exemplo e contrato definidos, M cruza duas fronteiras e G exige experimento ou divisão antes de começar. Não expressam datas. Os prefixos E0 a E5 identificam as entregas. A prova de um componente permite integrar o cartão seguinte. Somente a verificação da jornada completa encerra o cenário.
+Aplicar os [critérios de entrada e saída](../../requisitos/dor-dod.md) a cada [história de produto](../../requisitos/prd.md). Usar o [refinamento técnico](../../requisitos/refinamento-tecnico.md) para preparar os ensaios.
+
+A divisão em grupos mantém as [entregas 0 a 5](../../requisitos/fase5/design-funcional.md#entregas-testáveis). Cada linha é uma unidade de planejamento a subdividir em PRs revisáveis. Os tamanhos P, M e G indicam incerteza relativa. P tem exemplo e contrato definidos, M cruza duas fronteiras e G exige experimento ou divisão antes de começar. Não expressam datas. Os prefixos E0 a E5 identificam as entregas. A prova de um componente permite integrar o cartão seguinte. Somente a verificação da jornada completa encerra o cenário.
+
+**Ordem para execução.** A numeração preserva a origem de cada cartão. O sufixo “a” antecipa a parte necessária ao MVP. O sufixo “b” completa a mesma entrega. Planejar a proteção e a limpeza junto com o primeiro upload em E1.4 e comprová-las em E5.2a.
+
+| Marco | Cartões a concluir | Condição de passagem |
+|---|---|---|
+| Preparação | E0.1 e E0.2 | Roteiro do protótipo revisado, escolhas registradas e plano detalhado aprovado antes de iniciar a aplicação |
+| [F1](roadmap.md#f1) | E1.1 a E1.4, E4.1a, E4.2, E4.3, E4.4a, E5.2a | Perfil curto com os cinco essenciais, prazos, testes e CI/CD. Repetir o pico com aviso |
+| [F2](roadmap.md#f2) | E2.1, E2.2, E3.1, E4.1b, E4.4b, E5.1, E5.2b, E5.3 | Regressão de F1, 21 cenários, cinco RNFs e material de banca |
+| [Opções](roadmap.md#como-escolher-os-opcionais) | UC-12, UC-13, UC-14, uma decisão por vez | Cada opção tem condição de entrada, prova e recuo. Parar com a última revisão comprovada |
 
 | ID e porte | Trabalho e responsável inicial | Depende de | Prova para aceitar |
 |---|---|---|---|
 | E0.1 · P | Produto conduz as cinco jornadas e registra divergências | HTML aprovado | Repetir o roteiro do design, teclado e tela estreita, sem envio real |
-| E0.2 · M | Produto e mídia registram P-01 e decidem P-02 a P-06 por etapa | E0.1 | Caderno de decisão com alternativa, exemplo e responsável. Sem converter fala fictícia em aceite real |
+| E0.2 · M | Produto e mídia conferem P-01 a P-06 aprovadas contra a especificação e os exemplos | E0.1 | Caderno de decisão com alternativa, exemplo e responsável. Sem converter fala fictícia em aceite real |
 | E1.1 · M | Plataforma cria esqueleto, imagens, migrações, objetos, broker e automação mínima | Contratos iniciais | Subir do zero, reaplicar, recusar acesso público e reproduzir o teste em CI |
 | E1.2 · M | Pedidos e experiência ligam duas contas, sessão e histórico | E1.1 | Testar componentes de CA-01 e CA-08 com dados sintéticos. Trocar conta e provar isolamento de listagem |
 | E1.3 · G | Mídia prova o MP4 curto, leitura por versão, falha tardia e ZIP | E1.1 | Testar o componente de mídia de CA-02/05/06 com marcação 0, 30 e 60. Injetar PNG ausente. Confrontar bytes antes da publicação |
@@ -42,13 +53,16 @@ A sequência mantém as [entregas 0 a 5](../../requisitos/fase5/design-funcional
 | E2.1 · M | Mídia e produto modelam tempo racional, centro, VFR e teto | E1.3 e P-01 aprovada | CA-05/18. Conferir marcas, capturas puladas, aviso e fim exclusivo com oráculo independente |
 | E2.2 · M | Experiência liga seleção, previsão e correção de divergências | E1.4, E2.1, P-02/03/05 | CA-11/18/19. Sugerir redução com excesso. Preservar taxa e revalidar origem |
 | E3.1 · P | Produto liga planos e rascunho à sessão real | E2.2 | RF-015 e CA-21. Dois caminhos de comparação, nenhuma cobrança, sem disparar transferência |
-| E4.1 · G | Pedidos implementa retomada, expiração de parte e reconciliação | E1.4 | CA-03/11/16/20. Queda em parte lenta e depois do commit. Nova aba recupera protocolo |
+| E4.1a · M | Pedidos reconcilia a referência e protege a cópia, inclusive durante abandono e confirmação incerta | E1.4 | Perder a resposta após o aceite, recuperar o mesmo protocolo. Vencer transferência incompleta, análise e escolha em relógio controlado. CA-03/11/16/20 no perfil curto |
+| E4.1b · G | Pedidos e experiência integram retomada por partes e tela de envios pendentes | E4.1a e E2.2 | CA-03/11/16/20 completos. Retomar aos 4 min 59 s. Voltar em outra sessão da mesma conta antes das 24 h. Descartar sem pedido |
 | E4.2 · G | Plataforma e mídia validam vagas, gerações, silêncio útil e retomada | E1.4 | Etapas de processamento de CA-09/10/13. Observar sobreposição, 20 aceites, consumidor tardio e três tentativas |
 | E4.3 · M | Avisos integra inbox, caixa de teste e reenvio de falha | E1.4 | Etapas de aviso de CA-12/14. Derrubar canal, restaurar, vencer histórico e provar ausência de envio indevido |
-| E4.4 · M | Experiência integra progresso, três últimos, filtros e ajuste após falha | E4.1 a E4.3, E2.2 e P-04 | Fechar CA-07/09/10/12/13/14/20, inclusive 19 ZIPs e um aviso na rodada mista, sessão trocada e correção com nova referência |
+| E4.4a · M | Experiência apresenta estado por protocolo e permite consultar após reabrir a sessão | E4.1a, E4.2 e E4.3 | Distinguir envio de pedido, provar 20 resultados recuperados e depois 19 ZIPs e um aviso na rodada mista. Cobrir troca de conta, erro e validade |
+| E4.4b · M | Experiência integra progresso por etapa, três últimos, filtros e ajustes | E4.4a, E4.1b, E2.2 e P-04 | Fechar CA-07/09/10/12/13/14/20, inclusive resposta tardia e ajuste com nova referência |
 | E5.1 · G | Mídia mede recursos, sete formatos, ZIP64 e duas entradas longas | E2.2, E4.2 e P-06 | CA-04/05/19. Duas fontes de 2 h em paralelo a `1/3`, 2.400 PNGs por ZIP. Medir excesso na última escrita |
-| E5.2 · M | Plataforma testa escala, descarte, restauração e privacidade | E4.1 a E4.4 | CA-15/16/17. Comparar duas e quatro réplicas, cronômetros de 24 h e sete dias e recuperação de cópia |
-| E5.3 · M | Integração fecha prova do Hackathon | E3.1, E5.1 e E5.2 | Evidências dos 21 casos, script em ambiente vazio, CD, apresentação de até 10 min e ligações sem credenciais |
+| E5.2a · M | Plataforma implanta retenção e fecha a validação de F1 | E4.4a e E1.1 | CA-15/16 no perfil curto, proteção e limpeza desde o primeiro arquivo. Repetir migração e implantação, provar bloqueio de CI/CD e jornada de sucesso e falha |
+| E5.2b · G | Plataforma testa escala, descarte sob carga, restauração e privacidade | E5.2a, E4.4b e E5.1 | CA-15/16/17. Comparar duas e quatro réplicas, relógios de 24 h e sete dias e recuperação de cópia |
+| E5.3 · M | Integração fecha prova do Hackathon | E3.1, E5.1 e E5.2b | Evidências dos 21 casos, script em ambiente vazio, CD, apresentação de até 10 min e ligações sem credenciais |
 
 ## Sequência e custo do atraso
 

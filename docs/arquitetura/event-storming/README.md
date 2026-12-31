@@ -2,7 +2,17 @@
 
 [Arquitetura](../README.md) · [Entrevistas simuladas](../../planejamento/fase5/descoberta.md) · [Casos de uso](../../planejamento/fase5/casos-de-uso.md)
 
-Quadro proposto para oficina. Nenhum encontro com usuários é presumido. Usar as cinco histórias fictícias para iniciar, pedir contraexemplos reais e registrar divergências por regra. O objeto em discussão é o compromisso assumido pela FIAP X ao aceitar o envio.
+Quadro proposto para oficina. Nenhum encontro com usuários é presumido. Usar as cinco histórias de uso e a rodada fictícia de investimento para iniciar, pedir contraexemplos reais e registrar divergências por regra. O objeto em discussão é o compromisso assumido pela FIAP X ao aceitar o envio.
+
+## Material da oficina
+
+| Percurso | O que acompanhar |
+|---|---|
+| [Workshop simulado em dez passos](workshop-event-storming.md) | Das perguntas dos usuários e investidores aos comandos, políticas, agregados e limites dos serviços. Inclui a [legenda dos cartões](workshop-event-storming.md#legenda). |
+| [Fluxo 1 · Ciclo do pedido](fluxo-1-ciclo-pedido.md) | Quando nasce o pedido, como a escolha muda a amostra e quando o ZIP fica disponível. |
+| [Fluxo 2 · Recuperação e descarte](fluxo-2-recuperacao-e-descarte.md) | Resposta perdida, duas execuções concorrentes, notificação de falha, prazos e destino do original. |
+
+As [histórias de domínio](../domain-storytelling/README.md), as [jornadas](../../requisitos/levantamento-de-requisitos.md) e o [cenário de investimento](../../requisitos/cenario-e-entrevistas.md) dão contexto aos cartões. Os fluxos descrevem o produto pretendido em F1 e F2. As alternativas de F3 a F5 aparecem separadas como exercícios de extensão.
 
 ## Oficina de 75 minutos
 
@@ -21,31 +31,31 @@ Azul indica comando, laranja indica fato, roxo indica política e verde indica c
 
 ```mermaid
 flowchart TB
-    C1["Comando · transferir original"] --> E1["Fato · original recebido"]
-    E1 --> P1["Política · inspecionar sem aceitar"]
-    P1 --> E2["Fato · seleção avaliada"]
-    E2 --> V1["Consulta · prévia e impedimentos"]
+    C1["Comando · transferir original"] --> Ev1["Fato · original recebido"]
+    Ev1 --> P1["Política · inspecionar sem aceitar"]
+    P1 --> Ev2["Fato · seleção avaliada"]
+    Ev2 --> V1["Consulta · prévia e impedimentos"]
     V1 --> C2["Comando · confirmar seleção"]
-    C2 --> E3["Fato · pedido aceito"]
-    E3 --> P2["Política · respeitar a vez da conta"]
+    C2 --> Ev3["Fato · pedido aceito"]
+    Ev3 --> P2["Política · respeitar a vez da conta"]
     P2 --> C3["Comando · extrair imagens"]
-    C3 --> E4["Fato · tentativa iniciada"]
-    E4 --> E5["Fato · ZIP verificado"]
-    E5 --> E6["Fato · pedido concluído"]
-    E4 --> P3["Política · recuperar ou encerrar"]
+    C3 --> Ev4["Fato · tentativa iniciada"]
+    Ev4 --> Ev5["Fato · ZIP verificado"]
+    Ev5 --> Ev6["Fato · pedido concluído"]
+    Ev4 --> P3["Política · recuperar ou encerrar"]
     P3 -->|"Outra tentativa"| P2
-    P3 --> E7["Fato · pedido falhou"]
-    E7 --> C4["Comando · enviar aviso"]
-    C4 --> E8["Fato · canal confirmou o aviso"]
-    E6 --> V2["Consulta · meus pedidos"]
-    E7 --> V2
-    E8 --> V2
+    P3 --> Ev7["Fato · pedido falhou"]
+    Ev7 --> C4["Comando · enviar aviso"]
+    C4 --> Ev8["Fato · canal confirmou o aviso"]
+    Ev6 --> V2["Consulta · meus pedidos"]
+    Ev7 --> V2
+    Ev8 --> V2
     classDef cmd fill:#dbeafe,color:#15264c,stroke:#2651a8
     classDef fato fill:#ffedd5,color:#542408,stroke:#ba5318
     classDef politica fill:#f3e8ff,color:#42125b,stroke:#7e22ce
     classDef vista fill:#dcfce7,color:#103c25,stroke:#15803d
     class C1,C2,C3,C4 cmd
-    class E1,E2,E3,E4,E5,E6,E7,E8 fato
+    class Ev1,Ev2,Ev3,Ev4,Ev5,Ev6,Ev7,Ev8 fato
     class P1,P2,P3 politica
     class V1,V2 vista
 ```
@@ -69,11 +79,12 @@ flowchart TB
 | Titular, UC-08 e UC-09 | Consultar e baixar | Leitura autorizada | Sem transição de processamento. Novo download não renova a validade. |
 | Relógio, UC-11 | Vencer e descartar | Vigência encerrada e remoção verificada | Bloquear no prazo mesmo se a tarefa de remoção atrasar. |
 
-## Pontos de tensão para a equipe decidir
+## Pontos de tensão para testar
 
 - HD-01 e HD-02 demandam poucos PNGs numa aula e todos os quadros num lance. O controle precisa lidar com extremos sem prometer detecção de cenas.
 - HD-03 distingue repetir um quadro de fotografar duas posições de uma cena imóvel. Pedir que a pessoa compare o resultado previsto nos dois vídeos de mesma média.
 - HD-04 opõe o desejo de tentar novamente ao risco de duplicar o pedido. Usar dois cartões diferentes para referência e protocolo e encenar a resposta perdida.
 - HD-05 pede repetir o corte da tentativa anterior. Reusar a configuração e pedir nova seleção preserva a política de descarte.
+- HD-06 pergunta se o serviço suporta o pico com custo previsível por ZIP correto. Comparar a rodada íntegra e a interrompida em um relatório sem dados pessoais.
 
-Registrar as respostas no [quadro de decisões de produto](../../requisitos/fase5/refinamento.md). Reabrir a regra e o caso de aceite quando uma resposta mudar o desenho.
+As [decisões P-01 a P-06](../../requisitos/fase5/refinamento.md) orientam a primeira rodada de testes. Registrar evidências contrárias e reabrir a regra e o caso de aceite quando uma resposta mudar o desenho.

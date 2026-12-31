@@ -1,0 +1,347 @@
+{
+  "domain": {
+    "name": "default",
+    "actors": {
+      "Person": "<svg viewBox=\"0 0 24 26\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 5.9c1.16 0 2.1.94 2.1 2.1s-.94 2.1-2.1 2.1S9.9 9.16 9.9 8s.94-2.1 2.1-2.1m0 9c2.97 0 6.1 1.46 6.1 2.1v1.1H5.9V17c0-.64 3.13-2.1 6.1-2.1M12 4C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 9c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4z\"/><path d=\"M0 0h24v24H0z\" fill=\"none\"/></svg>",
+      "System": "<svg viewBox=\"0 0 24 26\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M20,18c1.1,0,2-0.9,2-2V6c0-1.1-0.9-2-2-2H4C2.9,4,2,4.9,2,6v10c0,1.1,0.9,2,2,2H0v2h24v-2H20z M4,6h16v10H4V6z\"/></svg>"
+    },
+    "workObjects": {
+      "Document": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 26\"><path fill=\"none\" d=\"M0 0h24v24H0V0z\"/><path d=\"M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z\"/></svg>",
+      "Folder": "<svg viewBox=\"0 0 24 26\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"none\" d=\"M0,0h24v24H0V0z\"/><path d=\"M9.17,6l2,2H20v10L4,18V6H9.17 M10,4H4C2.9,4,2.01,4.9,2.01,6L2,18c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V8c0-1.1-0.9-2-2-2 h-8L10,4L10,4z\"/></svg>",
+      "Info": "<svg height=\"48\" viewBox=\"0 0 24 26\" width=\"24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z\"/></svg>",
+      "Alarm": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 26\"><path fill=\"none\" d=\"M0 0h24v24H0V0z\"/><path d=\"M12.5 8H11v6l4.75 2.85.75-1.23-4-2.37zm4.837-6.19l4.607 3.845-1.28 1.535-4.61-3.843zm-10.674 0l1.282 1.536L3.337 7.19l-1.28-1.536zM12 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z\"/></svg>"
+    }
+  },
+  "dst": [
+    {
+      "type": "domainStory:activity",
+      "name": "seleciona",
+      "id": "connection_1100",
+      "pickedColor": "#B20C4F",
+      "number": 1,
+      "waypoints": [
+        {
+          "original": {
+            "x": 80,
+            "y": 490
+          },
+          "x": 94,
+          "y": 431
+        },
+        {
+          "x": 111,
+          "y": 355
+        },
+        {
+          "x": 255,
+          "y": 100
+        },
+        {
+          "original": {
+            "x": 500,
+            "y": 100
+          },
+          "x": 439,
+          "y": 100
+        }
+      ],
+      "source": "shape_1001",
+      "target": "shape_1003",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "experimenta",
+      "id": "connection_1101",
+      "pickedColor": "#B20C4F",
+      "number": 2,
+      "waypoints": [
+        {
+          "original": {
+            "x": 80,
+            "y": 490
+          },
+          "x": 118,
+          "y": 442
+        },
+        {
+          "x": 166,
+          "y": 382
+        },
+        {
+          "x": 255,
+          "y": 230
+        },
+        {
+          "original": {
+            "x": 500,
+            "y": 230
+          },
+          "x": 439,
+          "y": 230
+        }
+      ],
+      "source": "shape_1001",
+      "target": "shape_1004",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "prevê um ZIP de",
+      "id": "connection_1102",
+      "pickedColor": "#144866",
+      "number": 3,
+      "waypoints": [
+        {
+          "original": {
+            "x": 920,
+            "y": 490
+          },
+          "x": 865,
+          "y": 464
+        },
+        {
+          "x": 796,
+          "y": 430
+        },
+        {
+          "x": 745,
+          "y": 360
+        },
+        {
+          "original": {
+            "x": 500,
+            "y": 360
+          },
+          "x": 561,
+          "y": 360
+        }
+      ],
+      "source": "shape_1002",
+      "target": "shape_1005",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "consulta e fecha",
+      "id": "connection_1103",
+      "pickedColor": "#B20C4F",
+      "number": 4,
+      "waypoints": [
+        {
+          "original": {
+            "x": 80,
+            "y": 490
+          },
+          "x": 141,
+          "y": 490
+        },
+        {
+          "x": 218,
+          "y": 490
+        },
+        {
+          "x": 255,
+          "y": 490
+        },
+        {
+          "original": {
+            "x": 500,
+            "y": 490
+          },
+          "x": 439,
+          "y": 490
+        }
+      ],
+      "source": "shape_1001",
+      "target": "shape_1006",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "reduz a taxa para",
+      "id": "connection_1104",
+      "pickedColor": "#B20C4F",
+      "number": 5,
+      "waypoints": [
+        {
+          "original": {
+            "x": 80,
+            "y": 490
+          },
+          "x": 135,
+          "y": 516
+        },
+        {
+          "x": 204,
+          "y": 550
+        },
+        {
+          "x": 255,
+          "y": 620
+        },
+        {
+          "original": {
+            "x": 500,
+            "y": 620
+          },
+          "x": 439,
+          "y": 620
+        }
+      ],
+      "source": "shape_1001",
+      "target": "shape_1007",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "estima para 2.400 PNGs",
+      "id": "connection_1105",
+      "pickedColor": "#144866",
+      "number": 6,
+      "waypoints": [
+        {
+          "original": {
+            "x": 920,
+            "y": 490
+          },
+          "x": 882,
+          "y": 538
+        },
+        {
+          "x": 834,
+          "y": 598
+        },
+        {
+          "x": 745,
+          "y": 750
+        },
+        {
+          "original": {
+            "x": 500,
+            "y": 750
+          },
+          "x": 561,
+          "y": 750
+        }
+      ],
+      "source": "shape_1002",
+      "target": "shape_1008",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:activity",
+      "name": "confirma",
+      "id": "connection_1106",
+      "pickedColor": "#B20C4F",
+      "number": 7,
+      "waypoints": [
+        {
+          "original": {
+            "x": 80,
+            "y": 490
+          },
+          "x": 94,
+          "y": 549
+        },
+        {
+          "x": 111,
+          "y": 625
+        },
+        {
+          "x": 255,
+          "y": 880
+        },
+        {
+          "original": {
+            "x": 500,
+            "y": 880
+          },
+          "x": 439,
+          "y": 880
+        }
+      ],
+      "source": "shape_1001",
+      "target": "shape_1009",
+      "multipleNumberAllowed": false
+    },
+    {
+      "type": "domainStory:actorPerson",
+      "name": "Lia",
+      "id": "shape_1001",
+      "x": 42,
+      "y": 452,
+      "pickedColor": "#B20C4F"
+    },
+    {
+      "type": "domainStory:actorSystem",
+      "name": "FIAPX Frames",
+      "id": "shape_1002",
+      "x": 882,
+      "y": 452,
+      "pickedColor": "#144866"
+    },
+    {
+      "type": "domainStory:workObjectDocument",
+      "name": "aula de 2 h",
+      "id": "shape_1003",
+      "x": 462,
+      "y": 62,
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectAlarm",
+      "name": "1 imagem/s",
+      "id": "shape_1004",
+      "x": 462,
+      "y": 192,
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectFolder",
+      "name": "10,8 GB",
+      "id": "shape_1005",
+      "x": 462,
+      "y": 322,
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectInfo",
+      "name": "planos",
+      "id": "shape_1006",
+      "x": 462,
+      "y": 452,
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectAlarm",
+      "name": "1 imagem a cada 3 s",
+      "id": "shape_1007",
+      "x": 462,
+      "y": 582,
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectFolder",
+      "name": "3,6 GB",
+      "id": "shape_1008",
+      "x": 462,
+      "y": 712,
+      "pickedColor": "#273142"
+    },
+    {
+      "type": "domainStory:workObjectDocument",
+      "name": "vídeo inteiro",
+      "id": "shape_1009",
+      "x": 462,
+      "y": 842,
+      "pickedColor": "#273142"
+    },
+    {
+      "info": "HD-01 · A aula de duas horas\nO Essencial permite um ZIP de até 4 GB. Como Lia pode manter a aula inteira?"
+    },
+    {
+      "version": "3.1.0"
+    }
+  ]
+}

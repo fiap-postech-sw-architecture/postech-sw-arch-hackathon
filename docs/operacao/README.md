@@ -23,6 +23,10 @@ Exemplo aritmético. Se 2 pedidos/min ocuparem um extrator por 42 s em média, a
 
 Para dimensionar armazenamento, somar `bytes × horas de permanência` de originais, cópias temporárias, saídas, índices, versões e partes não removidas e dividir pelas horas do mês. Converter para a unidade do fornecedor. Como exemplo, com 100 pedidos/dia, cada original de 2 GB mantido por 3 h e cada ZIP de 1 GB por 24 h, a ocupação média seria `100 × (2 × 3 + 1 × 24) / 24 = 125 GB` antes de versões e resíduos. Com 1,5 download completo por ZIP, seriam 150 GB/dia de tráfego ao titular. Medir à parte as leituras de inspeção, extração, verificação e tráfego entre zonas. Uploads e downloads do titular atravessam a borda autenticada. A Extração acessa os objetos diretamente na rede privada.
 
+Dimensionar à parte as cópias de [P-02](../requisitos/fase5/refinamento.md#p-02). Com 100 originais adicionais de 2 GB por dia aguardando confirmação até expirar, 24 h de espera ocupam em média 200 GB, ante 4,17 GB em 30 min. O cálculo isola apenas a espera. Medir abandonos, tempo real até a confirmação e atraso de limpeza antes de ajustar o orçamento.
+
+No laboratório, reservar os bytes declarados na abertura do envio em uma só transação com os controles de capacidade global e por conta. Conferir o volume recebido, reservar margem para saídas e temporários e liberar espaço ocupado só após confirmar a remoção. Se faltar espaço, recusar novas aberturas com 429 e proteger os pedidos aceitos. Ensaiar duas aberturas concorrentes disputando a última reserva. Dimensionar o perfil de CA-10 para admitir os 20 envios. As duas vagas por conta limitam extrações simultâneas. As cotas comerciais pertencem ao [roadmap](../planejamento/fase5/roadmap.md).
+
 ### Escala e drenagem
 
 Pedidos mede a carga no PostgreSQL. Uma mensagem confirmada no início do processamento deixa a fila do RabbitMQ sem liberar a vaga. Um comando aguardando publicação na outbox pode não ter chegado ao broker. Consultar somente a fila omite ambos.

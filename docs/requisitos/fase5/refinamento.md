@@ -2,11 +2,11 @@
 
 [Índice da fase](../../planejamento/fase5/README.md) · [Design vigente](design-funcional.md) · [Casos de uso](../../planejamento/fase5/casos-de-uso.md) · [Mídia](../../planejamento/fase5/midia.md)
 
-A decisão P-01 já está no [exemplo de captura](../../prototipos/fiap-x.html#variavel) e no [estudo interativo de FPS variável](../../prototipos/quadros-variaveis.html). As demais propostas aguardam validação.
+**P-01 a P-06 aprovadas em 31/12/2026.** O [exemplo de captura](../../prototipos/fiap-x.html#variavel) e o [estudo de FPS variável](../../prototipos/quadros-variaveis.html) ilustram P-01. Aplicar as seis decisões onde couber em [F1 e F2](../../planejamento/fase5/roadmap.md). A aprovação de escopo não comprova a capacidade.
 
 ## Ordem de leitura
 
-O enunciado fixa o mínimo da FIAP. Aplicar a decisão P-01 e a [tabela de mudanças](design-funcional.md#mudanças-na-v03) sobre a v0.3. Os demais cenários e regras continuam como base de validação. As propostas P-02 a P-06 ainda dependem de aceite da equipe. Uma entrevista simulada indica uma hipótese, sem alterar a prioridade do enunciado.
+O enunciado fixa o mínimo da FIAP. A [especificação consolidada](especificacao-funcional.md) e os [cenários de aceite](cenarios-de-aceite.md) incorporam as mudanças da v0.3. Uma entrevista fictícia serve para levantar hipóteses e contraexemplos. O [cenário do piloto](../cenario-e-entrevistas.md) não cria obrigações comerciais.
 
 | O que vale para planejar | Onde a v0.3 precisa ser lida com o design |
 |---|---|
@@ -35,23 +35,25 @@ Na [comparação](../../prototipos/quadros-variaveis.html), os dois vídeos têm
 
 ## P-02
 
-**Dar prazo para confirmar o original já analisado.** RF-002/004/014, RN-008, CA-16/21, UC-02 e UC-05. A regra de cinco minutos cobre transferências incompletas. Propor 30 min após análise completa enquanto se aguarda escolha ou correção. Exibir a hora de vencimento. Aos 29 min 59 s aceitar confirmação válida. A partir de 30 min impedir aceite e remover a cópia em até uma hora após o vencimento. Abrir planos não renova o prazo. A confirmação e a coleta disputam a mesma versão. Medir abandono e custo antes de ampliar a janela.
+**Dar prazo para confirmar o original já analisado.** RF-002/004/014, RN-008, CA-16/20/21, UC-02, UC-05 e UC-06. O titular dispõe de 24 h desde o término da análise remota para continuar o mesmo envio em “Meus pedidos” ou descartá-lo. Exibir o vencimento com fuso. Aos 23 h 59 min 59 s aceitar a confirmação válida. A partir de 24 h impedir o primeiro aceite. Descartar os bytes em até 1 h após vencer ou desistir. Resolver confirmação e coleta sob a mesma trava, preservando um aceite anterior. Sair limpa o navegador. Nova sessão da mesma conta recupera a pendência sem renovar o prazo.
+
+Uma interrupção durante uma aula ultrapassa facilmente a alternativa de meia hora. A escolha de um dia evita o reenvio nessa volta, ao custo de [mais disco](../../operacao/README.md). Os 5 min sem novos bytes valem para transferências incompletas. O [reuso para outro pedido](../../planejamento/fase5/roadmap.md#f3) é opcional.
 
 ## P-03
 
-**Distinguir estimativa indisponível de excesso conhecido.** RF-002/003/006/015, CA-19/21, UC-03. Sem dados suficientes para validar a fonte, pedir autorização para analisar o original. Com fonte e seleção validadas mas previsão incerta, mostrar “Ainda não sabemos se o ZIP caberá em 4 GB. Se ultrapassar, a extração terminará sem arquivo.” Propor liberação apenas após confirmação explícita. Se a previsão conhecida exceder o teto, manter o bloqueio sem opção de ignorar. Sem previsão não exibir upgrade. Testar desconhecido, igualdade e excesso na mesma escolha. O tamanho real decide publicação.
+**Distinguir estimativa indisponível de excesso conhecido.** RF-002/003/006/015, CA-19/21, UC-03. Sem dados suficientes para validar a fonte, pedir autorização para analisar o original. Com fonte e seleção validadas mas previsão incerta, mostrar “Ainda não sabemos se o ZIP caberá em 4 GB. Se ultrapassar, a extração terminará sem arquivo.” Exigir confirmação explícita. Se mudar arquivo, intervalo, modo ou taxa, invalidar o aceite do risco e reavaliar. Se a previsão conhecida exceder o teto, manter o bloqueio sem opção de ignorar. Sem previsão não exibir upgrade. Testar desconhecido, igualdade e excesso na mesma escolha. O tamanho real decide publicação.
 
 ## P-04
 
-**Ajustar uma falha sem prometer retenção do original.** RF-004/010/014, CA-12/16, UC-10. Recuperar trecho, modo e taxa. Na aplicação pedir que a pessoa selecione novamente o arquivo e validar tudo contra a nova mídia. Emitir outra referência ao iniciar o novo envio e outro protocolo somente no novo aceite. Demonstrar após excluir o original. O exemplo FX-0102 recupera um item de catálogo, conveniência restrita ao protótipo.
+**Ajustar após falha ou vencimento do ZIP sem prometer retenção do original.** RF-004/010/014, CA-12/15/16, UC-09 e UC-10. Recuperar trecho, modo e taxa. Na aplicação pedir que a pessoa selecione novamente o arquivo e validar tudo contra a nova mídia. Emitir outra referência ao iniciar o novo envio e outro protocolo somente no novo aceite. Demonstrar após excluir o original. O exemplo FX-0102 recupera um item de catálogo, conveniência restrita ao protótipo.
 
 ## P-05
 
-**Limitar análise sem resposta.** RF-003/004/014, CA-16/20, UC-02 e UC-06. A espera entre o final da transferência e a análise concluída está descoberta. Propor prazo absoluto de 2 h desde a finalização durável do original para obter o parecer, independente da duração do vídeo. Ao completar o prazo sem análise, encerrar a prévia e orientar nova transferência após reconciliação. Sem pedido nem aviso de falha. Rejeitar retorno tardio e coletar em até 1 h. Não aplicar a pedido aceito. Testar instantes imediatamente antes e depois do limite e revisar o valor com dados de fila. A alternativa é conservar o original até decisão explícita do usuário, com custo de retenção indefinida.
+**Limitar análise sem resposta.** RF-003/004/014, CA-16/20, UC-02 e UC-06. Contar 2 h desde a finalização durável do original, incluindo fila e inspeção. Aos 1 h 59 min 59 s uma análise válida pode concluir. Ao completar 2 h, reconciliar a referência sob trava. Se ainda estiver analisando, encerrar sem pedido nem aviso e orientar outro envio. Rejeitar resultado tardio, limpar em até 1 h e preservar qualquer pedido já aceito. O limite evita a retenção indefinida. Medir a espera real para avaliar a janela. A duração máxima do vídeo é outra regra.
 
 ## P-06
 
-**Manter ordenação e compatibilidade em arquivos com muitas entradas.** RF-006/008, RN-005, CA-06/19, UC-07 e UC-09. A largura proposta é o maior entre quatro e a quantidade de algarismos da contagem total. Um ZIP com 10.000 imagens começa em `frame_00001.png`. Testar fronteiras de 9.999/10.000 e 65.535/65.536. Exigir ZIP64 quando necessário e abrir nos descompactadores escolhidos para a avaliação. O [ensaio em memória](../../planejamento/fase5/midia.md#prova-local-de-duas-decisões) confirma que a quantidade pode exigir ZIP64 mesmo em arquivos pequenos. Validar com os consumidores que esperam quatro dígitos antes de fixar o contrato.
+**Manter ordenação e compatibilidade em arquivos com muitas entradas.** RF-006/008, RN-005, CA-06/19, UC-07 e UC-09. Usar o maior valor entre quatro e a quantidade de algarismos da contagem de PNGs após as omissões. Larguras mistas prejudicam a ordenação por nome. Um ZIP com 10.000 imagens começa em `frame_00001.png`. Testar fronteiras de 9.999/10.000 e 65.535/65.536. Exigir ZIP64 quando necessário e abrir nos descompactadores escolhidos para a avaliação. O [ensaio em memória](../../planejamento/fase5/midia.md#prova-local-de-duas-decisões) confirma que a quantidade pode exigir ZIP64 mesmo em arquivos pequenos. Testar com consumidores que esperam quatro dígitos.
 
 ## Como mudar uma decisão
 

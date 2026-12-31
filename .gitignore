@@ -10,3 +10,6 @@
 /docs/superpowers/plans/
 *.[pP][dD][fF]
 /projeto-fiapx.zip
+
+# Capturas locais do roteiro de jornadas
+/tests/e2e_ui/screenshots/*.png

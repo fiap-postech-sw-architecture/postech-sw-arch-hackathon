@@ -4,6 +4,10 @@
 
 ## Recent decisions
 
+- 2026-12-31 - [Corte aprovado](docs/planejamento/fase5/roadmap.md). F1 entrega o fluxo curto, paralelismo, pico, recuperação, aviso e CI/CD. F2 completa a experiência e provas de capacidade. Opcionais em ordem de prioridade, reuso por adesão, mapa, biblioteca. A execução e o detalhamento aguardam revisão.
+- 2026-12-31 - [P-02 a P-06 aprovadas](docs/requisitos/fase5/refinamento.md). Retomar a mesma intenção até 24 h após a análise. Previsão incerta exige confirmação e excesso bloqueia. Ajustar requer nova escolha do arquivo. Análise em até 2 h. Numeração uniforme e ZIP64 se necessário.
+- 2026-12-31 - Seguir o [levantamento no modelo da fase 1](docs/requisitos/README.md#descoberta-e-refinamento). Investidores e entrevistas são fictícios. Validar as histórias editáveis no Egon e manter os SVGs legíveis. Os [testes de jornadas](tests/e2e_ui/jornadas.md) cobrem a demonstração local.
+
 - 2026-12-31 - [P-01 aprovada](docs/requisitos/fase5/refinamento.md#p-01). Salvar o mesmo quadro de origem uma só vez e avisar quantas capturas foram puladas na prévia e no pedido, sem pedir confirmação. Preservar quadros distintos de aparência idêntica. P-02 a P-06 seguem em avaliação.
 
 - 2026-12-30 - O [planejamento](docs/planejamento/fase5/README.md) parte da entrega 0 aprovada no PR 3. Três serviços no mesmo repositório são uma proposta. Conferir P-01 a P-06 antes de mudar o comportamento da interface. Entrevistas e vídeos de controle são sintéticos.
@@ -33,6 +37,8 @@
 - 2026-12-30 - Validar o [quadro de decisões](docs/requisitos/fase5/especificacao-funcional.md#decisões-para-validar-antes-do-planejamento) antes de fechar o escopo.
 
 ## Review lessons
+
+- 2026-12-31 - Testar um trecho variável com máximo abaixo de 1/s. Consultar o teto por leitura sem sobrescrever a seleção ou alterar a revisão. Na expiração do histórico, bloquear candidatos antigos ainda abertos para evitar recriação de pedido.
 
 - 2026-12-31 - Conferir a grade de instantes separadamente dos PNGs. No [exemplo variável](docs/prototipos/fiap-x.html#variavel) a 2/s, quatro instantes selecionam os quadros 0, 0, 0 e 2. A estimativa usa dois PNGs. O segundo arquivo recebe o quadro 2 mesmo após duas omissões.
 

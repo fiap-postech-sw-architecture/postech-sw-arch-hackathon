@@ -4,7 +4,7 @@
 
 31/12/2026 · Desenho funcional para validação. A pessoa escolhe uma parte do vídeo ou o vídeo inteiro, ajusta a frequência e vê quanto pode ocupar o ZIP antes de enviar. Se precisar de mais espaço, pode comparar os planos e voltar sem perder a escolha.
 
-Este documento atualiza a [v0.3](especificacao-funcional.md) nos pontos da [tabela de mudanças](#mudanças-na-v03). As demais regras continuam em validação. Os limites e os planos são decisões de produto para o Hackathon. O [enunciado da FIAP](desafio-tech-fase-5.md) exige processamento simultâneo, preservação dos pedidos, acesso por conta, histórico e aviso de erro. Os dez minutos se aplicam à apresentação da equipe.
+A [especificação consolidada](especificacao-funcional.md) incorpora a [tabela de mudanças](#mudanças-na-v03) e as [decisões P-01 a P-06](refinamento.md) aprovadas. Os limites e os planos são decisões de produto para o Hackathon. O [enunciado da FIAP](desafio-tech-fase-5.md) exige processamento simultâneo, preservação dos pedidos, acesso por conta, histórico e aviso de erro. Os dez minutos se aplicam à apresentação da equipe.
 
 ## Teste local da interface
 
@@ -28,7 +28,7 @@ A referência visual é a [PosTech da FIAP](https://postech.fiap.com.br/), consu
 
 ## Entregas testáveis
 
-A entrega 0 permite revisar o fluxo agora. Nas seguintes, cada demonstração usa a aplicação e dados sintéticos verificáveis. A equipe mantém os testes anteriores a cada entrega e registra revisão, entrada, resultado observado e evidência. Os [clipes A e B](cenarios-de-aceite.md#dados-de-referência) identificam a origem de cada imagem.
+O [roadmap](../../planejamento/fase5/roadmap.md) define a ordem das fases. Os números E0 a E5 identificam grupos técnicos. F1 traz de E4 a recuperação, o pico e o aviso e de E5 a proteção dos dados desde o primeiro pedido. F2 completa os controles, a retomada e a capacidade. A entrega 0 permite revisar o fluxo agora. Nas seguintes, cada demonstração usa a aplicação e dados sintéticos verificáveis. A equipe mantém os testes anteriores a cada entrega e registra revisão, entrada, resultado observado e evidência. Os [clipes A e B](cenarios-de-aceite.md#dados-de-referência) identificam a origem de cada imagem.
 
 | Entrega | O que a pessoa já consegue fazer | Como demonstrar e decidir se passou |
 |---|---|---|
@@ -74,6 +74,20 @@ Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para
 | Previsão de 3.999 MB e de 4.000,5 MB no protótipo | A 1,5 MB por PNG, permitir 2.666 imagens e bloquear 2.667. Comparar antes do arredondamento. Com trecho ou taxa inválidos, manter o bloqueio até corrigir todos os campos. |
 | Estimativa dentro do limite, ZIP com 4.000.000.000 bytes | Publicar o ZIP íntegro, inclusive com o índice final conferido. |
 | Estimativa abaixo do limite, ZIP com 4.000.000.001 bytes | Interromper assim que o excesso for certo. Registrar falha, orientar ajuste e avisar o titular. Nenhum download parcial ou segundo volume. |
+
+Para vídeo de cadência variável, recalcular o teto a cada trecho pela quantidade de quadros com tempo positivo de exibição dentro do trecho dividida por sua duração. Se só um quadro ocupar os primeiros 1,2 s, nesse recorte o máximo periódico é `5/6` de imagem/s. Enquanto o teto estiver pendente, preservar a escolha e aguardar. Se a taxa anterior exceder o máximo, manter o valor visível no campo para correção e bloquear a extração. A [consulta do teto](../../api/README.md#quando-faltam-dados-ou-a-escolha-muda) não autoriza trocar para o modo central.
+
+## Da análise até a confirmação
+
+| Condição na aplicação | Comportamento visível |
+|---|---|
+| Falta informação da fonte | Oferecer “Analisar vídeo” com autorização para transferência. Contar 2 h desde o fechamento durável, inclusive fila. Ao vencer sem análise, reconciliar a referência antes de pedir novo envio. |
+| Análise exige escolha | Em “Meus pedidos”, exibir “Aguardando configuração” separado dos pedidos, com referência e data de vencimento com fuso. “Continuar” reabre o envio e “Descartar” encerra a espera. Sem protocolo, totais de pedidos ou e-mail. A mesma conta pode voltar antes de 24 h após análise. |
+| Seleção válida, previsão incerta | Avisar “Ainda não sabemos se o ZIP caberá em 4 GB. Se ultrapassar, a extração terminará sem arquivo.” Exigir confirmação explícita antes de liberar a extração. Uma alteração da seleção exige nova verificação. Sem convite de upgrade. |
+| Previsão conhecida acima do limite | Bloquear na tela e no servidor, oferecer ajuste e comparação de planos. A confirmação de risco não libera o excesso. |
+| Falha ou ZIP vencido | “Ajustar extração” ou “Nova extração” recupera os parâmetros. Solicitar nova escolha do arquivo e revalidar tudo. Manter o pedido anterior. A recuperação do próprio vídeo FX-0102 é exclusiva do catálogo de demonstração. |
+
+Contar após omissões e numerar cada PNG com largura uniforme de pelo menos quatro algarismos. Usar ZIP64 quando necessário. Os [casos de uso](../../planejamento/fase5/casos-de-uso.md) distinguem essa entrega obrigatória das opções de reuso e guarda.
 
 ## Envio, fila e resultado
 

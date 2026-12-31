@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: FIAPX Frames · API do navegador
-  version: 1.0.0-proposta.2
+  version: 1.0.0-proposta.3
   description: >-
     Contrato proposto para o BFF de Pedidos. Apenas a sessão determina o titular.
     Todas as operações exigem HTTPS. As respostas usam Cache-Control private, no-store.
@@ -309,6 +309,47 @@ paths:
         '400': {$ref: '#/components/responses/Invalida'}
         '401': {$ref: '#/components/responses/NaoAutenticado'}
         '403': {$ref: '#/components/responses/OrigemInvalida'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '409': {$ref: '#/components/responses/Conflito'}
+        '410': {$ref: '#/components/responses/Expirado'}
+        '422': {$ref: '#/components/responses/Incompativel'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /envios/{envio_id}/limite:
+    parameters:
+      - {$ref: '#/components/parameters/EnvioId'}
+    get:
+      tags: [Envios]
+      operationId: consultarLimiteDoTrecho
+      summary: Consultar o teto de captura de um trecho sem alterar a seleção
+      description: >-
+        Apenas o titular de um envio em AguardandoEscolha pode consultar o índice
+        da fonte. Exigir início menor que fim, dentro da duração analisada.
+        Devolver a revisão vigente sem alterá-la, criar pedido ou renovar o prazo.
+      parameters:
+        - name: inicio
+          in: query
+          required: true
+          schema: {$ref: '#/components/schemas/Tempo'}
+        - name: fim
+          in: query
+          required: true
+          schema: {$ref: '#/components/schemas/Tempo'}
+      responses:
+        '200':
+          description: Intervalo consultado e razão máxima exata de imagens por segundo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [inicio, fim, revisao, taxa_maxima]
+                properties:
+                  inicio: {$ref: '#/components/schemas/Tempo'}
+                  fim: {$ref: '#/components/schemas/Tempo'}
+                  revisao: {$ref: '#/components/schemas/Versao'}
+                  taxa_maxima: {$ref: '#/components/schemas/RazaoPositiva'}
+              example: {inicio: '0', fim: '6/5', revisao: 1, taxa_maxima: '5/6'}
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
         '404': {$ref: '#/components/responses/NaoEncontrado'}
         '409': {$ref: '#/components/responses/Conflito'}
         '410': {$ref: '#/components/responses/Expirado'}

@@ -4,7 +4,7 @@
 
 O objetivo do titular é baixar as imagens correspondentes à seleção feita em um vídeo seu. O aceite é o ponto a partir do qual o serviço tem de recuperar o trabalho sozinho. Antes dele, a referência permite descobrir o que ocorreu com o envio. Depois dele, o pedido tem identificador e desfecho próprio.
 
-O [design mais recente](../../requisitos/fase5/design-funcional.md#mudanças-na-v03) prevalece sobre os valores antigos da v0.3. CA-19 atualizado, CA-21 e RF-015 estão em [Planos e limites](../../requisitos/fase5/design-funcional.md#planos-e-limites). P-01 foi aprovada. P-02 a P-04 remetem às [propostas das entrevistas](descoberta.md#decisões-a-validar). P-05 e P-06 são propostas técnicas do [refinamento](../../requisitos/fase5/refinamento.md). Os exemplos em Gherkin são critérios de planejamento. A execução na aplicação depende das entregas indicadas.
+Os 11 casos obrigatórios detalham os [critérios de produto](../../requisitos/prd.md) e as [seis decisões aprovadas](../../requisitos/fase5/refinamento.md). Os casos [UC-12 a UC-14](#opcionais) são opções para o Hackathon. O [plano](plano.md#carteira-de-trabalho) distribui cada grupo técnico entre F1 e F2. O Gherkin descreve o comportamento esperado.
 
 | Caso | Objetivo | Primeiro ensaio proposto |
 |---|---|---|
@@ -21,6 +21,24 @@ O [design mais recente](../../requisitos/fase5/design-funcional.md#mudanças-na-
 | [UC-11](#uc-11) | Expirar resultados e descartar dados | Entrega 4, abandono. Entrega 5, prazos completos |
 
 Os perfis de [E1 a E5](descoberta.md#método) têm os mesmos direitos. Toda ação protegida exige sessão válida e vínculo com a conta. UC-07 e UC-11 documentam processos automáticos que o titular precisa poder verificar. Os ensaios usam os [clipes e contas A e B](../../requisitos/fase5/cenarios-de-aceite.md#dados-de-referência), relógio controlado nos limites de tempo e uma caixa de teste para cada conta.
+
+## Condições e extensões
+
+As [jornadas J-01 a J-05](../../requisitos/levantamento-de-requisitos.md) e a [J-06 dos investidores](../../requisitos/cenario-e-entrevistas.md#j-06) indicam onde observar cada caso. Uma investidora que usa o produto tem os mesmos direitos de qualquer titular. Nenhum novo papel técnico decorre de uma entrevista.
+
+| História e jornada de referência | Fase inicial | Pré-condição e gatilho | Garantia de saída e exceção |
+|---|---|---|---|
+| [US-001](../../requisitos/prd.md#us-001) · J-05, J-06 | F1 | Conta provisionada, entrada ou saída solicitada | Só a sessão vigente opera. Resposta tardia da anterior é descartada |
+| [US-002](../../requisitos/prd.md#us-002) · J-01 | F1 | Sessão aberta, original escolhido | Fonte identificada ou motivo para correção. Sem pedido por mera análise |
+| [US-003](../../requisitos/prd.md#us-003) · J-02, J-03 | F2 | Fonte conhecida, titular ajusta a escolha | Seleção válida e estimada ou bloqueio explicado. Falta de dados volta a UC-02 |
+| [US-004](../../requisitos/prd.md#us-004) · J-01 | F2 | Sessão válida, pessoa abre planos | Mesmo rascunho na mesma sessão, nenhuma contratação |
+| [US-005](../../requisitos/prd.md#us-005) · J-04, J-06 | F1 | Transferência autorizada, titular solicita análise ou extração | Envio identificável, protocolo só no aceite. Dúvida chama UC-06 |
+| [US-006](../../requisitos/prd.md#us-006) · J-04 | F1 | Referência existente, conexão ou resposta perdida | F1 recupera o aceite. F2 também retoma partes e escolhas. Vencimento chama UC-11 |
+| [US-007](../../requisitos/prd.md#us-007) · J-02, J-03, J-06 | F1 | Pedido aceito e capacidade disponível | ZIP completo da execução vigente ou falha tratada em UC-10 |
+| [US-008](../../requisitos/prd.md#us-008) · J-04, J-05 | F1 | Titular consulta mesmo se a lista estiver vazia | Estado coerente por pedido. Erro de consulta não apaga pedidos |
+| [US-009](../../requisitos/prd.md#us-009) · J-02, J-05, J-06 | F1 | Titular pede o ZIP de um sucesso vigente | Mesma versão privada até vencer. Link alheio é inútil |
+| [US-010](../../requisitos/prd.md#us-010) · J-05 | F1 | Falha definitiva de um pedido aceito | Aviso recuperável. F2 estende com ajuste sem sobrescrever o histórico |
+| [US-011](../../requisitos/prd.md#us-011) · J-01, J-05 | F1 | Relógio ou descarte inicia expurgo | Acesso cessa no prazo, trabalhos protegidos sobrevivem a falhas de coleta |
 
 ## UC-01
 
@@ -64,7 +82,7 @@ Arquivo ausente, vazio, múltiplo ou incompatível impede o aceite. Conferir MP4
 
 O Essencial prevê até 5.000.000.000 bytes e 7.200 s no original. A matriz decodificada admite até 1.920 pixels no lado maior e 1.080 no menor. Aplicar cada teto separadamente antes de qualquer ajuste de apresentação.
 
-Resultado esperado · Seleção disponível para revisão ou recusa explicada, sem pedido. P-02 propõe mostrar o vencimento da cópia completa aguardando a escolha, 30 min após terminar a análise. Esse prazo é absoluto. Ao vencer, pedir novo envio e aplicar UC-11. P-05 trata outra situação. Se a análise ainda não terminou em 2 h, encerrar o envio, orientar novo envio e aplicar a limpeza sem gerar aviso de falha.
+Resultado esperado · Seleção disponível para revisão ou recusa explicada, sem pedido. Se a cópia completa aguardar escolha, P-02 exige vencimento visível 24 h após o fim da análise. É possível continuar ou descartar. Ao vencer, pedir novo envio e aplicar UC-11. Se ainda não há análise concluída ao completar 2 h desde o fechamento durável, aplicar P-05. Reconciliar antes de encerrar, sem gerar aviso de falha.
 
 ```gherkin
 Cenário: Trecho curto de uma entrada fora do limite
@@ -93,7 +111,7 @@ Uma taxa de 16 imagens/s em 15 FPS, ou de 30 em `30000/1001` FPS, impede a confi
 Regras de prévia e confirmação.
 
 - P-01 aprovada · Em fonte com FPS variável, propor como teto a razão entre os quadros exibidos por tempo positivo no trecho e a duração dele. Ao encontrar outra ocorrência do mesmo quadro, pular a captura sem deslocar a grade. Exibir a contagem de PNGs mantidos e calcular a previsão com ela. Quando houver capturas puladas, exibir o total e o motivo sem pedir confirmação.
-- P-03 · Se o servidor já validou os metadados, mas o tamanho é incerto, explicar que o ZIP poderá exceder o limite e pedir confirmação do risco. Não apresentar a incerteza como zero nem sugerir upgrade sem previsão de excesso. Se faltarem metadados essenciais, voltar a UC-02.
+- P-03 · Se o servidor já validou os metadados, mas o tamanho é incerto, explicar que o ZIP poderá exceder o limite e pedir confirmação do risco. Não apresentar a incerteza como zero nem sugerir upgrade sem previsão de excesso. Uma alteração da seleção invalida a confirmação do risco. Se faltarem metadados essenciais, voltar a UC-02.
 - Uma nova análise ou alteração da escolha exige reavaliar os avisos e obter novamente as confirmações pertinentes. O aviso de incerteza não permite ignorar um excesso conhecido.
 
 Resultado esperado · O titular tem uma seleção válida para enviar ou sabe por que precisa alterá-la. A previsão não garante a publicação. UC-07 verifica o tamanho real.
@@ -126,7 +144,7 @@ RF-015 · CA-21
 2. Ao escolher Pro ou Max, mostrar “Em breve” e o nome correspondente. Informar o caráter ilustrativo dos valores.
 3. Voltar pelos controles da página ou do navegador. Manter arquivo, trecho, modo, taxa, previsão e mensagens na mesma aba e sessão, respeitando o vencimento da cópia de análise.
 
-Encerrar ou trocar a conta remove o rascunho. Se a janela de P-02 vencer enquanto a pessoa compara planos, explicar o vencimento ao voltar. Não renovar o prazo por navegação.
+Encerrar ou trocar a conta remove o rascunho local e mantém a pendência remota exclusivamente para o titular. Se a janela de P-02 vencer enquanto a pessoa compara planos, explicar o vencimento ao voltar. Não renovar o prazo por navegação.
 
 Resultado esperado · Sem contratação, cobrança, solicitação de contato, alteração de capacidade, pedido ou transferência adicional. Os trabalhos em andamento continuam.
 
@@ -172,10 +190,10 @@ Cenário: Pico durante uma pausa no processamento
 
 RF-004, RF-009, RF-013 · RN-003, RN-006, RN-008 · CA-03, CA-10, CA-11, CA-16, CA-20
 
-**Ator e início.** A conexão caiu, a aba fechou ou a resposta se perdeu. O titular recupera a referência na mesma conta e no mesmo navegador.
+**Ator e início.** A conexão caiu, a aba fechou ou a resposta se perdeu. O titular recupera a referência na mesma conta. Em nova sessão, consultar o servidor. Para retransmitir partes faltantes pode ser necessário selecionar o arquivo local outra vez.
 
 1. Consultar primeiro a referência. Se já houve aceite, recuperar o identificador sem retransmitir o vídeo.
-2. Se a transferência estiver incompleta e a janela ainda aberta, confirmar o mesmo arquivo e continuar dos bytes reconhecidos. Cinco minutos consecutivos sem novos bytes ou desistência explícita encerram a janela. Uma desconexão por si só permite retomada.
+2. Se a transferência estiver incompleta e a janela ainda aberta, confirmar o mesmo arquivo e continuar dos bytes reconhecidos. Após sair, reinformar parâmetros que ficaram apenas no navegador e revisar antes de finalizar. Se a revisão já estiver no servidor, recuperá-la. Cinco minutos consecutivos sem novos bytes ou desistência explícita encerram a janela. Uma desconexão por si só permite retomada.
 3. Com o original completo, reconciliar uma confirmação ainda incerta ou voltar à seleção pendente dentro de P-02. Repetir a confirmação com a mesma referência quando aplicável. A ausência momentânea de pedido não prova recusa.
 4. Na mesma conta e referência, comparar bytes do original, intervalo, modo e taxa efetiva. Frações equivalentes convergem para o mesmo identificador. Confirmações concorrentes incompatíveis preservam o primeiro aceite e informam conflito à outra parte.
 
@@ -206,7 +224,7 @@ RF-005, RF-006, RF-010, RF-012, RF-013 · RN-001, RN-002, RN-004, RN-005, RN-006
 3. Montar um único ZIP privado. Conferir integridade, índice final, total de bytes, quantidade, sequência, nomes únicos e legibilidade dos PNGs na raiz. Excluir originais, áudio, diretórios, imagens externas e diagnósticos.
 4. Somente a tentativa vigente pode publicar o conjunto íntegro e registrar “Concluído”. Informar 100% do processamento, contagem real, prazo e link. Acompanhar em UC-08 e baixar em UC-09.
 
-Se o ZIP real, incluindo o índice, superar 4.000.000.000 bytes, interromper assim que o excesso for certo. Registrar falha em UC-10. Nunca truncar o trecho, alterar a taxa ou publicar parte do resultado. O [processamento de mídia](midia.md) detalha a proposta P-06 para muitos arquivos, com numeração uniforme além de quatro dígitos e ZIP64 quando necessário.
+Se o ZIP real, incluindo o índice, superar 4.000.000.000 bytes, interromper assim que o excesso for certo. Registrar falha em UC-10. Nunca truncar o trecho, alterar a taxa ou publicar parte do resultado. O [processamento de mídia](midia.md) detalha a regra P-06 para muitos arquivos, com numeração uniforme além de quatro dígitos e ZIP64 quando necessário.
 
 Se houver interrupção transitória, retomar o mesmo pedido com o original preservado. Ensaiar até três tentativas totais e considerar travamento após 60 s sem avanço efetivo com o serviço disponível. Leitura, validação e compactação podem progredir sem novo PNG. A espera por disponibilidade não conta. Nenhuma conclusão ou falha tardia de tentativa substituída muda o pedido, o ZIP ou o aviso.
 
@@ -229,7 +247,7 @@ RF-007, RF-009, RF-010, RF-014 · RN-003, RN-006, RN-007, RN-008 · RNF-001 · C
 
 **Ator e início.** Ao entrar, voltar à aba ou abrir “Meus pedidos”, o titular quer saber qual pedido avançou e quais ZIPs pode baixar.
 
-1. Carregar os pedidos da conta em ordem de aceite mais recente. Mostrar os três últimos na tela inicial. Diferenciar envios sem aceite, identificados pela referência, dos pedidos registrados.
+1. Carregar os pedidos da conta em ordem de aceite mais recente. Mostrar os três últimos na tela inicial. Separar os envios sem aceite, identificados pela referência, dos pedidos registrados. Não incluí-los nos totais, filtros ou três pedidos mais recentes. Para “Aguardando configuração”, mostrar prazo, “Continuar” e “Descartar”.
 2. Mostrar totais em andamento e ZIPs vigentes. Filtrar por andamento, conclusão ou falha. Incluir expirados entre os concluídos, fora do total de ZIPs vigentes.
 3. Em “Ver status”, associar identificador, referência, nome original como texto, horários, intervalo, modo, frequência quando aplicável, etapa e contagem ao pedido escolhido. Indicar se os números são previstos ou apurados. Em caso de capturas puladas, explicar o motivo e a quantidade, inclusive após a conclusão.
 4. Atualizar por pedido, permitir atualização manual e preservar os demais itens ao abrir ou fechar o status. Percentuais precisam indicar a etapa medida. Na fila, mostrar a espera. Se o desfecho já existir na primeira consulta, exibi-lo imediatamente.
@@ -259,7 +277,7 @@ RF-006, RF-008, RF-009, RF-014 · RN-005, RN-008 · CA-02, CA-06, CA-08, CA-09, 
 2. A cada tentativa, o serviço verifica sessão, titularidade, publicação e prazo. Em caso de sucesso, entrega o ZIP daquele pedido.
 3. Se a conexão cair, permitir iniciar outro download dentro da validade. Uma consulta ou outro download não dispara extração nem estende o prazo.
 
-Antes da publicação, nenhum link libera um arquivo em construção. Indisponibilidade temporária informa como tentar novamente e conserva o resultado e a contagem. Para quem consulta, um pedido alheio e um inexistente produzem respostas indistinguíveis. Após o vencimento, o titular vê a expiração em UC-11.
+Antes da publicação, nenhum link libera um arquivo em construção. Indisponibilidade temporária informa como tentar novamente e conserva o resultado e a contagem. Para quem consulta, um pedido alheio e um inexistente produzem respostas indistinguíveis. Após o vencimento, o titular vê a expiração em UC-11. Em F2, “Nova extração” recupera parâmetros e exige nova escolha do arquivo conforme P-04.
 
 Resultado esperado · O titular pode baixar novamente o mesmo resultado íntegro durante as 24 h a partir da conclusão.
 
@@ -282,7 +300,7 @@ RF-002, RF-004, RF-010, RF-011 · RN-003, RN-006, RN-007, RN-008 · RNF-001 · C
 1. Registrar “Falhou”, a causa compreensível e a orientação de correção. Retirar qualquer acesso a resultados incompletos. Preservar um único aviso lógico para o pedido.
 2. Enviar ao e-mail associado à conta o identificador, a categoria da falha e a orientação para consultar o histórico após autenticação. Omitir nome do vídeo, conteúdo, anexos, credenciais, links públicos, caminhos e mensagens internas.
 3. Exibir aviso pendente ou envio confirmado pelo canal. O histórico continua consultável independentemente da entrega do aviso.
-4. Em “Ajustar extração”, a proposta P-04 recupera os parâmetros e solicita nova escolha do arquivo. Revalidar o trecho e a frequência contra a fonte escolhida. Um novo envio usa outra referência e recebe outro ID se aceito. O registro anterior continua falho.
+4. Em “Ajustar extração”, a regra P-04 recupera os parâmetros e solicita nova escolha do arquivo. Revalidar o trecho e a frequência contra a fonte escolhida. Um novo envio usa outra referência e recebe outro ID se aceito. O registro anterior continua falho.
 
 Canal indisponível mantém o aviso pendente até recuperação ou fim do histórico. Repetir o envio do aviso não reprocessa o vídeo. A confirmação do canal não comprova leitura. Recusa antes do aceite, recuperação transitória, visita aos planos e sucesso não geram esse aviso.
 
@@ -313,8 +331,8 @@ RF-011, RF-014 · RN-003, RN-007, RN-008 · CA-14, CA-15, CA-16, CA-20
 | Objeto | Marco que inicia a contagem | Resultado esperado |
 |---|---|---|
 | Transferência incompleta | Desistência expressa ou 5 min desde o último byte novo | Encerrar a retomada e limpar os resíduos em até 1 h |
-| Análise incompleta, proposta P-05 | Início da janela de análise | Após 2 h sem conclusão, encerrar sem aceite e limpar a cópia em até 1 h |
-| Cópia completa em espera, proposta P-02 | Fim da análise sem confirmação do titular | Após 30 min encerrar a janela e remover a cópia em até 1 h depois |
+| Análise incompleta, P-05 | Finalização durável da transferência completa | Ao completar 2 h sem parecer, contando a fila, encerrar sem aceite. Rejeitar análise tardia e limpar em até 1 h |
+| Cópia completa em espera, P-02 | Fim da análise sem confirmação do titular | Às 24 h ou no descarte expresso, encerrar a janela e remover a cópia em até 1 h. Proteger qualquer aceite anterior |
 | Cópia recusada, repetida ou conflitante | Encerramento daquela operação | Limpar em até 1 h sem renovar prazos do pedido ou excluir o original em uso |
 | Original aceito e temporários | Conclusão ou falha definitiva | Remover em até 1 h |
 | ZIP publicado | Conclusão | Bloquear novos downloads ao completar 24 h e remover em até 1 h depois |
@@ -330,6 +348,77 @@ Cenário: Prazos independentes de um pedido concluído
   E o link antigo de A não inicia outro download
   E o original de B permanece recuperável
   E aos 7 dias da conclusão de A o pedido de A sai do histórico
+```
+
+```gherkin
+Cenário: A titular volta a uma análise pendente em outra sessão
+  Dado que a escolha do envio de A aguarda confirmação há 23 h 59 min 59 s
+  Quando A entra de novo e abre Meus pedidos
+  Então pode continuar ou descartar sem transferir o original novamente
+  E o envio não aparece entre os pedidos aceitos
+  Mas ao completar 24 h sem aceite o servidor impede a primeira confirmação
+  E se o aceite já ocorreu antes do prazo a referência recupera o protocolo
+```
+
+## Opcionais
+
+Estes casos têm critérios condicionais próprios. Não ampliam os 21 cenários obrigatórios. Exigem decisão de execução segundo o [roadmap](roadmap.md#como-escolher-os-opcionais).
+
+## UC-12
+
+### Reutilizar o original em uma nova extração
+
+[US-012](../../requisitos/prd.md#us-012) · J-01, J-04 · [F3](roadmap.md#f3)
+
+1. Antes da análise o titular autoriza separadamente o reuso. Mostrar o prazo quando a análise terminar. Sem adesão, seguir UC-11.
+2. Após o primeiro aceite, oferecer “Usar este vídeo de novo”. Recuperar a versão privada, revalidar trecho e taxa e reservar capacidade para outra saída. Criar nova referência por intenção.
+3. Recuperar eventual aceite prévio antes de decidir sobre expiração ou revogação. Só aceitar um novo pedido se a janela ainda estiver aberta. Havendo recusa, preservar os pedidos existentes e permitir nova seleção do arquivo.
+
+```gherkin
+Cenário: Duas extrações e um prazo
+  Dado que a primeira análise terminou há 23 h 59 min e há autorização
+  E o primeiro pedido ainda está processando
+  Quando a nova intenção é aceita mas sua resposta se perde
+  Então às 24 h 01 min a repetição recupera o segundo protocolo
+  E uma terceira intenção não reutiliza o original
+  E os dois processamentos podem terminar
+```
+
+## UC-13
+
+### Reconciliar instantes com os PNGs
+
+[US-013](../../requisitos/prd.md#us-013) · J-03 · [F4](roadmap.md#f4)
+
+1. Titular abre “Ver instantes” de um pedido concluído com mapa disponível. Exibir em páginas os instantes na ordem da seleção, quadros de origem e arquivo de destino.
+2. Mostrar cada omissão na linha de seu instante e apontar ao primeiro arquivo daquele quadro. Conservar o ZIP com apenas PNGs.
+3. Quando o ZIP vencer, manter o mapa até o fim do histórico. Na ausência do mapa, conservar o aviso básico. Nunca reconstruir a partir de uma cópia já descartada.
+
+```gherkin
+Cenário: Contagens iguais com explicações diferentes
+  Dado que A,A,A,C e A,A,C,C resultam em dois arquivos e duas omissões cada
+  Quando a titular consulta o terceiro instante, inclusive na página seguinte
+  Então a primeira sequência aponta ao arquivo 1 e a segunda ao arquivo 2
+  E outra conta não consegue consultar nenhum dos mapas
+```
+
+## UC-14
+
+### Administrar uma biblioteca de originais
+
+[US-014](../../requisitos/prd.md#us-014) · J-01, J-05 · [F5](roadmap.md#f5)
+
+1. Com uma versão ainda disponível, o titular opta por guardá-la sem vencimento automático. Reservar a cota atomicamente. Confirmar a guarda só com a versão íntegra. Em falha devolver a reserva uma vez.
+2. Em “Meu armazenamento”, ver uso, reservas e espaço livre. Selecionar um original para uma nova extração, mesmo após o fim do histórico daquele pedido. Aplicar os limites individuais e a capacidade por pedido.
+3. Excluir o original, bloquear novos usos e reconciliar a cota. Preservar apenas os usos protegidos até o último desfecho e comprovar a remoção física. Não apagar ZIPs vigentes por consequência.
+
+```gherkin
+Cenário: Duas solicitações disputam o espaço restante
+  Dado que a conta usa 10 GB de 15 GB e não há reservas
+  Quando dois originais distintos de 5 GB disputam o saldo
+  Então apenas um pode ser reservado
+  E repetir a mesma reserva não ocupa outros 5 GB
+  E excluir a versão durante uma extração impede novos usos sem perder o pedido
 ```
 
 ## Pontos de revisão antes da implementação

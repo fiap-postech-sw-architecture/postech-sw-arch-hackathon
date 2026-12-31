@@ -9,7 +9,8 @@ Vocabulário proposto para conversas, interface, contratos e código. Termos de 
 | Conta | `Conta` | Vínculo entre emissor e sujeito autenticado. Dois cadastros que compartilham um e-mail não passam a compartilhar pedidos. |
 | Titular da conta | `Titular` | Pessoa autorizada a operar uma conta. Uma pessoa filmada pode ser titular de dados pessoais sem ter conta. |
 | Sessão | `Sessao` | Acesso revogável no navegador. Encerrar sessão não cancela trabalho aceito. |
-| Rascunho | `Rascunho` | Arquivo e escolhas da aba. Comparar planos preserva esses valores e trocar de conta os elimina. |
+| Rascunho | `Rascunho` | Arquivo e escolhas locais da aba. Comparar planos preserva esses valores e trocar de conta os elimina. A limpeza da tela mantém o envio pendente no servidor para o titular. |
+| Aguardando configuração | `AguardandoEscolha` | Envio já analisado no servidor que ainda depende da pessoa. Aparece em “Meus pedidos” com o vencimento. O titular pode continuar sem transmitir os bytes outra vez. Não entra nos totais de pedidos. |
 | Referência de envio | `ReferenciaEnvio` | Intenção recuperável na conta, antes de existir pedido. Reenviar deliberadamente requer outra referência. |
 | Envio | `Envio` | Transferência de um original. Pode terminar recusada, abandonada ou usada por um pedido. Uma referência pode ter transferências concorrentes. |
 | Parte | `Parte` | Faixa de bytes com número, tamanho e integridade conferida. Repeti-la não duplica o progresso. |

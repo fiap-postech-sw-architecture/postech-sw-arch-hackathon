@@ -108,10 +108,10 @@ Separar o contador exibido de partes duráveis do relógio de inatividade. Duran
 ## Aceite e repetição concorrente
 
 1. Antes da transação, verificar a versão protegida no armazenamento, tamanho, digest recalculado a partir dos bytes originais e análise correspondente. ETag multipart não substitui digest do conteúdo. Um novo nome não altera a identidade. Não confiar no hash enviado pelo navegador.
-2. Em uma transação PostgreSQL, travar a linha do envio, revalidar titular, estado, prazo no relógio da base e revisão. A coleta só marca para exclusão depois de obter a mesma trava. Uma versão marcada não pode ser adotada. Fechar a corrida entre verificação externa e transferência de custódia.
+2. Em uma transação PostgreSQL, serializar por conta e referência antes de travar a linha do envio, revalidar titular, estado, prazo no relógio da base e revisão. A coleta só marca para exclusão depois de obter a mesma trava. Uma versão marcada não pode ser adotada. Fechar a corrida entre verificação externa e transferência de custódia.
 3. Tentar `INSERT ... ON CONFLICT (conta_id, referencia) DO NOTHING RETURNING id`. A operação vencedora grava o pedido, marca o envio vinculado e grava trabalho durável. Registrar o aceite como fato local. A outbox AMQP recebe `ExtrairImagens` quando o agendador reserva a vaga. Um rollback não emite mensagem.
 4. Sem linha inserida, ler o vencedor numa nova instrução em `READ COMMITTED`. Comparar digest + comprimento, início, fim, modo e taxa reduzida. Reaplicar a política congelada do vencedor. Mesmo conteúdo devolve o pedido, inclusive após excluir o original. Divergência devolve conflito. A consulta simples da referência não exige reenviar os bytes. Limpar somente a cópia excedente.
-5. Ao vencer o histórico, a referência antiga perde utilidade. A interface pede nova intenção. Para não recriar uma solicitação a partir de uma repetição atrasada, emitir referências opacas, exigir vínculo ativo no servidor para abrir outra cópia e exigir candidato válido para primeiro aceite. Nunca ressuscitar sessões vencidas. A consulta de um vínculo existente tem precedência sobre o vencimento de criação.
+5. Ao vencer o histórico, a referência antiga perde utilidade. A interface pede nova intenção. Para não recriar uma solicitação a partir de uma repetição atrasada, emitir referências opacas, exigir vínculo ativo no servidor para abrir outra cópia e exigir candidato válido para primeiro aceite. Abertura de cópia, aceite e expurgo usam a mesma trava transacional por conta e referência, seguida das linhas de envio em ordem de ID. Revalidar existência e vigência sob a trava, inclusive se o coletor atrasou. Invalidar todos os candidatos do vínculo antes de remover a chave única. Encaminhar cópias sem uso à limpeza. Uma análise tardia não pode restabelecer a vigência. Nunca ressuscitar sessões vencidas. A consulta de um vínculo existente tem precedência sobre o vencimento de criação.
 
 ## Tabela de transições e guardas
 
@@ -120,13 +120,14 @@ Cada comando valida a origem antes de mutar, aplica a alteração completa e reg
 | Origem | Estímulo e guarda | Destino | Efeito autorizado |
 |---|---|---|---|
 | Sem envio | Registrar candidato válido | Transferindo | Reservar chave e referência |
-| Transferindo | Nova parte verificada | Transferindo | Atualizar progresso uma vez por parte |
+| Transferindo | Byte inédito da geração vigente, antes do vencimento | Transferindo | Renovar inatividade sem alterar o total confirmado |
+| Transferindo | Nova parte verificada sob posse válida | Transferindo | Somar os bytes confirmados uma vez por parte |
 | Transferindo | Todas as partes e versão completa | Analisando | Solicitar inspeção |
 | Transferindo | Desistência ou 5 min sem bytes novos | Abandonado | Abortar, coletar e oferecer reinício |
 | Transferindo, Analisando ou AguardandoEscolha | Entrada definitivamente inválida ou candidato conflitante | Recusado | Explicar e coletar a cópia sem aviso |
-| Analisando | Análise pronta | AguardandoEscolha | Aceitar imediatamente se já autorizado e sem mudança, senão mostrar pendência |
+| Analisando | Parecer da geração vigente antes do prazo | AguardandoEscolha | Aceitar imediatamente se já autorizado e sem mudança, senão mostrar pendência |
 | AguardandoEscolha | Correção de parâmetro ou alerta sem resposta | AguardandoEscolha | Renovar revisão da seleção, sem prorrogar a janela |
-| Analisando ou AguardandoEscolha | Desistência ou fim da janela aplicável | Abandonado | Coletar sem criar pedido |
+| Analisando ou AguardandoEscolha | Desistência ou fim da janela aplicável, após reconciliação | Abandonado | Invalidar a geração e coletar somente a cópia sem uso |
 | AguardandoEscolha | Confirmação válida, revisão vigente e primeira inserção | Vinculado e pedido Recebido | Adotar o original e agendar |
 | AguardandoEscolha | Mesmo vínculo e conteúdo equivalente | Encerrar cópia como Abandonado | Retornar ID existente e coletar apenas a cópia |
 | Recebido ou Processando | Reserva válida, executor pronto e orçamento disponível | Processando | Iniciar tentativa ou retomar geração sem gastar vaga dupla |
@@ -139,7 +140,9 @@ Cada comando valida a origem antes de mutar, aplica a alteração completa e reg
 | Pendente | Aceite do canal dentro do prazo | Confirmado | Emitir confirmação por ID |
 | Pendente | Fim do histórico | Expirado | Suprimir envio e descartar dados |
 
-A análise aguarda infraestrutura sem consumir tentativa de processamento. Propor vencimento operacional após duas horas sem concluir a análise, com explicação na tela, retomada mediante novo envio e sem e-mail. Esse limite adicional exige validação em [P-05](../requisitos/fase5/refinamento.md#p-05). O relógio da escolha começa quando a análise termina. Problemas de taxa corrigíveis deixam o envio aberto.
+Segundo o [refinamento](../requisitos/fase5/refinamento.md), P-05 limita a análise a 2 h desde o fechamento durável, inclusive a espera na fila. A espera não consome tentativa de extração. P-02 dá 24 h a partir da análise concluída para confirmar uma escolha pendente, inclusive após correção de taxa. Para registrar o parecer ou confirmar a escolha, reler o estado sob trava e exigir `agora < vence_em` no relógio da base. Na expiração, reconciliar o envio e a referência antes de encerrar. Se a base estiver indisponível, adiar o descarte. Nenhum desses prazos cancela um pedido aceito.
+
+Se o [roadmap](../planejamento/fase5/roadmap.md) avançar para reuso, preservar `unique(envio_id)`. Cada nova intenção terá envio e referência próprios, vinculados à versão imutável do mesmo titular. Antes de liberar essa opção, a coleta deverá conferir todos os vínculos sob trava. O contrato atual permite retomar o mesmo envio.
 
 ## Exclusão mútua e publicação
 

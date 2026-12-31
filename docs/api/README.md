@@ -2,7 +2,7 @@
 
 [Planejamento](../planejamento/fase5/README.md) · [OpenAPI 3.1](openapi.yaml) · [Mensageria e API privada](mensageria.md) · [RFC-005](../arquitetura/rfc/fase5/rfc-005-frames.md) · [Segurança](../seguranca/README.md)
 
-Contrato proposto para a aplicação. O [protótipo local](../prototipos/fiap-x.html) simula o fluxo. A API ainda precisa ser implementada e ensaiada. Os caminhos abaixo são relativos a `/api/v1`, na mesma origem HTTPS da interface. Os exemplos usam um clipe sintético e identificadores fictícios.
+Contrato proposto para a aplicação. O [refinamento](../requisitos/fase5/refinamento.md) registra a situação de P-01 a P-06 e o [roadmap](../planejamento/fase5/roadmap.md) delimita as entregas. O [protótipo local](../prototipos/fiap-x.html) simula o fluxo. A API ainda precisa ser implementada e ensaiada. Os caminhos abaixo são relativos a `/api/v1`, na mesma origem HTTPS da interface. Os exemplos usam um clipe sintético e identificadores fictícios.
 
 A resposta mais importante é a da consulta por referência. Se a comunicação cair após o envio, o titular precisa saber se já tem um pedido. Receber todos os bytes, enfileirar a análise e registrar o aceite são compromissos diferentes.
 
@@ -12,7 +12,7 @@ A resposta mais importante é a da consulta por referência. Se a comunicação 
 2. Em `GET /auth/retorno`, validar correlação, uso único e emissor esperado. Trocar o código no servidor usando o verificador. Verificar assinatura, emissor, audiência, expiração e `nonce` do token de identidade. Traduzir emissor e sujeito para a conta. Em sucesso, descartar o cookie temporário, criar uma sessão nova e responder 303 para `/`. Em erro, destruir a transação e nunca ecoar parâmetros do provedor. Omitir a consulta do callback dos logs e usar `Referrer-Policy: no-referrer`.
 3. Os dois cookies são opacos, com `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/` e sem `Domain`. O cookie de sessão é `__Host-fiapx`. O armazenamento de sessão é compartilhado pelas réplicas. Tokens do provedor permanecem no BFF. A declaração `apiKey` no OpenAPI descreve o transporte por cookie ou cabeçalho. Não há chave de API distribuída à pessoa.
 4. `GET /sessao` devolve plano, expiração e, no cabeçalho `X-CSRF-Token`, o valor vinculado à sessão. Guardá-lo em memória e incluí-lo em POST, PUT e DELETE, inclusive nos uploads binários. Verificar a origem exata e o token antes de ler os bytes. Uma sessão ausente ou revogada retorna 401. Falha na proteção contra requisições forjadas retorna 403.
-5. Em `DELETE /sessao`, revogar primeiro a sessão local e expirar o cookie. Depois do 204, a interface navega ao logout HTTPS pré-configurado no Keycloak com identificador público do cliente e destino de retorno fixo cadastrado, sem tokens na URL. Se o provedor estiver indisponível, a revogação local permanece. Exigir autenticação nova após a saída com `prompt=login` no próximo fluxo. Invalidar requisições pendentes, rascunhos e respostas da sessão anterior em todas as abas. Revalidar a sessão ao voltar pelo histórico. O processamento já aceito continua.
+5. Em `DELETE /sessao`, revogar primeiro a sessão local e expirar o cookie. Depois do 204, a interface navega ao logout HTTPS pré-configurado no Keycloak com identificador público do cliente e destino de retorno fixo cadastrado, sem tokens na URL. Se o provedor estiver indisponível, a revogação local permanece. Exigir autenticação nova após a saída com `prompt=login` no próximo fluxo. Invalidar requisições pendentes, rascunhos locais e respostas da sessão anterior em todas as abas. A saída não descarta o envio pendente no servidor. Revalidar a sessão ao voltar pelo histórico. O processamento já aceito continua.
 
 O Kong publica somente as rotas externas. O BFF filtra consulta, contagem, vínculo, transferência e download pelo titular da sessão. Um ID de outra conta e um ID inexistente devolvem o mesmo 404 sem metadados. Não aceitar um titular enviado pelo navegador. Aplicar `Cache-Control: private, no-store` às respostas e excluir arquivos, cookies, parâmetros de login, tokens e dados da conta da telemetria. O nome original aparece como texto apenas ao titular. Nunca usá-lo em um caminho ou cabeçalho de download.
 
@@ -50,7 +50,7 @@ Resposta 201, com `Location` para a consulta desse envio.
 {"numero":1,"bytes_confirmados":65536,"versao":2,"vence_em":"2026-12-30T18:05:12Z"}
 ```
 
-Serializar a gravação da mesma posição. Repetir bytes idênticos confirma o estado sem duplicar o avanço. Bytes diferentes na mesma posição retornam 409 `ParteDivergente` e preservam o conteúdo confirmado. Nunca sobrescrever uma parte adotada por uma operação concorrente. Uma escrita incerta no armazenamento exige reconciliação antes de contar progresso.
+Serializar a gravação da mesma posição. Repetir bytes idênticos confirma o estado sem duplicar o avanço. Bytes diferentes na mesma posição retornam 409 `ParteDivergente` e preservam o conteúdo confirmado. Nunca sobrescrever uma parte adotada por uma operação concorrente. Durante uma parte lenta, bytes inéditos renovam a janela de inatividade. Somar a parte a `bytes_confirmados` só após persistência verificada. Reconciliar uma escrita incerta antes de somá-la.
 
 ### Conferir o arquivo local sem reenviar os trechos já recebidos
 
@@ -88,11 +88,15 @@ Com a seleção compatível e autorizada, a aplicação confirma após a anális
 
 Se a pessoa autorizou apenas análise remota, concluir as partes com `{"acao":"Analisar","versao":2}`. Obter `AguardandoEscolha`, os dados da fonte, a revisão e o prazo pelo mesmo `GET /envios/{envio_id}`. Uma incompatibilidade corrigível mantém o envio aberto. Para recalcular, fazer `PUT /envios/{envio_id}/selecao` com a revisão atual. O pedido ainda não existe.
 
+**Teto desconhecido em fonte variável.** Para um envio em `AguardandoEscolha`, usar `GET /envios/{envio_id}/limite?inicio=0&fim=6%2F5`. Consultar apenas o índice da análise para esse trecho. Se apenas A ocupa os primeiros 1,2 s, a resposta traz `{"inicio":"0","fim":"6/5","revisao":1,"taxa_maxima":"5/6"}`. A consulta não grava seleção, não altera revisão, não renova prazo nem confirma pedido. Recalcular o teto quando o trecho mudar. Ignorar respostas de outra sessão, envio, trecho ou revisão. Manter a taxa incompatível visível e pedir ajuste. Só enviar `PUT` com uma seleção efetivamente escolhida.
+
+Exemplo de alteração intencional da seleção em uma fonte de 3 s.
+
 ```json
 {"revisao":1,"selecao":{"inicio":"0","fim":"3","modo":"Periodico","taxa":"1"}}
 ```
 
-Exemplo de 200 com a revisão que passa a valer. `versao` ordena atualizações deste envio. `revisao` identifica a combinação de análise e seleção sujeita a confirmação.
+Exemplo de 200. A análise terminou em `2026-12-30T18:00:16Z`. A janela de escolha de 24 h termina no mesmo horário do dia seguinte. `versao` ordena atualizações deste envio. `revisao` identifica a combinação de análise e seleção sujeita a confirmação.
 
 ```json
 {
@@ -105,7 +109,7 @@ Exemplo de 200 com a revisão que passa a valer. `versao` ordena atualizações 
   "bytes_confirmados": 65536,
   "fonte": {"duracao":"3","largura":320,"altura":180,"cadencia":"Constante","fps":"30"},
   "revisao": 2,
-  "vence_em": "2026-12-30T18:30:16Z",
+  "vence_em": "2026-12-31T18:00:16Z",
   "previa": {
     "selecao": {"inicio":"0","fim":"3","modo":"Periodico","taxa":"1"},
     "taxa_maxima": "30",
@@ -118,7 +122,7 @@ Exemplo de 200 com a revisão que passa a valer. `versao` ordena atualizações 
 }
 ```
 
-Uma repetição da última alteração, com a revisão de origem e a mesma seleção, pode devolver a prévia já calculada. Uma revisão antiga com seleção incompatível gera 409 `RevisaoObsoleta`. Recarregar a prévia antes de pedir confirmação. O [refinamento funcional](../requisitos/fase5/refinamento.md) registra a decisão P-01 e as propostas ainda em avaliação.
+Uma repetição da última alteração, com a revisão de origem e a mesma seleção, pode devolver a prévia já calculada. Uma revisão antiga com seleção incompatível gera 409 `RevisaoObsoleta`. Recarregar a prévia antes de pedir confirmação.
 
 | Condição | Resposta esperada |
 |---|---|
@@ -185,27 +189,29 @@ Ao retomar na mesma conta, chamar `GET /referencias/{referencia}`. A consulta us
 ```
 
 - Com `pedido_id`, consultar o pedido, inclusive depois de expirar o ZIP. Sem ele, consultar o estado dos candidatos da mesma conta. A ausência momentânea do protocolo não prova recusa.
+- Se o titular saiu enquanto ainda enviava partes, pedir o mesmo arquivo, conferir o prefixo e solicitar novamente os ajustes locais ainda não transmitidos. Rever a seleção antes da finalização. Se já houver prévia persistida, recuperar a revisão da conta.
 - Antes do aceite, `DELETE /envios/{envio_id}` abandona somente aquele candidato. Se o aceite vencer a corrida, retornar 409 e recuperar o pedido. Não há cancelamento de pedido aceito nesta proposta.
 - Para transmitir outra cópia da mesma intenção, usar `POST /envios` com a referência existente da conta. Atribuir outro `envio_id` e isolar partes e origem. Dois candidatos equivalentes convergem para o mesmo pedido. O primeiro aceite gera 201. A confirmação equivalente recupera o estado atual com 200, inclusive se o pedido já terminou. Não prolongar a retenção.
 - Comparar bytes, intervalo, modo e taxa reduzida. Trocar apenas o nome ou normalizar `2/6` para `1/3` preserva identidade. Mudar de centro para periódico ou alterar os bytes gera 409 `ReferenciaDivergente`. Na confirmação automática, a consulta do candidato divergente mostra `Recusado` com esse código. O vencedor permanece consultável.
-- A referência é emitida pelo servidor, vinculada à conta e precisa de registro ativo para autorizar nova cópia. O vínculo com um pedido sobrevive enquanto houver histórico, mesmo após o descarte do vídeo. Depois da retenção, uma repetição antiga não cria trabalho. Oferecer nova intenção somente por ação explícita. Enquanto houver dúvida de aceite, alertar sobre possível duplicação.
+- A referência é emitida pelo servidor, vinculada à conta e precisa de registro ativo para autorizar nova cópia. O vínculo com um pedido sobrevive enquanto houver histórico, mesmo após o descarte do vídeo. Ao expirar o histórico, invalidar todos os candidatos da referência, inclusive os abertos minutos antes do expurgo. Depois da retenção, uma repetição antiga não cria trabalho. Oferecer nova intenção somente por ação explícita. Enquanto houver dúvida de aceite, alertar sobre possível duplicação.
 
 | Relógio de produto | Marco inicial | Efeito no contrato |
 |---|---|---|
 | Transferência | Abertura ou último avanço em bytes | Após 5 min sem bytes novos, abandonar o envio. Consultar, verificar ou repetir uma parte confirmada não renova a janela. |
-| Análise pendente, P-05 | Entrada em `Analisando` | Após 2 h sem concluir, abandonar sem criar pedido ou aviso. Prazo distinto da duração máxima do vídeo. |
-| Escolha, P-02 | Término da análise | Até 30 min para revisar e confirmar. Não prorrogar por edição ou visita aos planos. |
+| Análise pendente, P-05 | Fechamento durável do original em `Analisando` | Ao completar 2 h, bloquear parecer tardio e reconciliar. Se ainda estiver em `Analisando`, encerrar o candidato e orientar novo envio, sem e-mail. |
+| Escolha, P-02 | Análise concluída em `AguardandoEscolha` | Confirmar antes de completar 24 h. Editar, consultar planos ou entrar de novo não prorroga `vence_em`. O aceite encerra a janela. Se ela vencer, consultar a referência antes de iniciar outro envio. |
 | ZIP e histórico | Conclusão ou falha definitiva | ZIP disponível por 24 h após sucesso. Histórico e proteção de repetição por sete dias após desfecho. |
 
 Os horários são calculados no serviço. Os prazos de sessão são independentes e seguem o [ciclo de sessão](../seguranca/README.md#identidade-e-ciclo-de-sessão). Ao expirar a sessão, autenticar novamente e reconciliar na mesma conta. Os prazos de descarte físico seguem [RN-008](../requisitos/fase5/especificacao-funcional.md#rn-008--disponibilidade-e-descarte).
 
 ## Meus pedidos e download
 
-- `GET /envios` lista a atividade anterior ao aceite. Em `GET /pedidos?limite=3`, os itens são os três aceites mais recentes. Em `GET /pedidos?filtro=Concluido`, incluir também ZIPs expirados. Usar o cursor opaco da resposta com o mesmo filtro e titular. Ordenar pedidos por aceite decrescente e, em empate, ID decrescente. Totais incluem toda a conta, sem contar envios não aceitos. Uma falha de consulta não esvazia a lista.
-- `GET /pedidos/{pedido_id}` traz a etapa e, quando mensurável, seu percentual. Consultar a cada 2 s durante atividade visível, pausar em aba oculta e atualizar ao voltar. Descartar respostas de sessão antiga ou versão inferior. Não reativar um link após o prazo por uma resposta atrasada. Em `Falhou`, exibir orientação e aviso `Pendente` ou `Confirmado`. O ajuste proposto em P-04 reaproveita parâmetros e exige arquivo e referência novos.
+- `GET /envios` lista a atividade anterior ao aceite. No estado `AguardandoEscolha`, mostrar “Aguardando configuração”, a referência e o vencimento no horário local, sem protocolo. “Continuar” consulta `GET /referencias/{referencia}` e, se ainda pendente, recupera a revisão atual em `GET /envios/{envio_id}`, sem reenviar o original. “Descartar” usa `DELETE /envios/{envio_id}`. Se outra aba já confirmou, abrir o pedido vencedor.
+- Em `GET /pedidos?limite=3`, os itens são os três aceites mais recentes. Em `GET /pedidos?filtro=Concluido`, incluir também ZIPs expirados. Usar o cursor opaco da resposta com o mesmo filtro e titular. Ordenar pedidos por aceite decrescente e, em empate, ID decrescente. Totais incluem toda a conta, sem contar envios não aceitos. Uma falha de consulta não esvazia a lista.
+- `GET /pedidos/{pedido_id}` traz a etapa e, quando mensurável, seu percentual. Consultar a cada 2 s durante atividade visível, pausar em aba oculta e atualizar ao voltar. Descartar respostas de sessão antiga ou versão inferior. Não reativar um link após o prazo por uma resposta atrasada. Em `Falhou`, exibir orientação e aviso `Pendente` ou `Confirmado`. Em P-04, “Ajustar extração” recupera trecho, modo e taxa. Pedir nova seleção do arquivo, revalidar os parâmetros e abrir `POST /envios` sem referência para obter uma nova. O protocolo só nasce no novo aceite.
 - Preservar `quantidade_prevista` e `omitidas` da prévia aceita ao longo do pedido. No sucesso, `resultado.quantidade` e `resultado.omitidas` precisam coincidir com esses valores, inclusive ao reabrir o histórico. Conferir os ordinais de origem e os totais no serviço antes da publicação. Uma captura pulada por P-01 não é uma falha de leitura.
 - `GET /pedidos/{pedido_id}/zip` valida a sessão, o titular e a vigência a cada abertura. O corpo da resposta 200 é o ZIP inteiro. Um pedido de faixa como `Range: bytes=0-1023` gera 206 e `Content-Range: bytes 0-1023/50320` para o exemplo abaixo. A faixa pertence ao ZIP já verificado. Rejeitar pedidos malformados ou múltiplas faixas com 400. Para faixa insatisfazível autorizada, responder 416 com `Content-Range: bytes */50320`. A outra conta recebe 404 sem tamanho. Em 410, retirar o link, preservando o desfecho.
-- O arquivo contém somente os PNGs na raiz. A [proposta de mídia P-06](../planejamento/fase5/midia.md#uma-saída-privada-por-tentativa) amplia a largura uniforme da numeração e prevê ZIP64 quando necessário. O total inclui o diretório central e continua limitado a 4.000.000.000 bytes.
+- O arquivo contém somente os PNGs na raiz. A [regra de mídia P-06](../planejamento/fase5/midia.md#uma-saída-privada-por-tentativa) amplia a largura uniforme da numeração e prevê ZIP64 quando necessário. O total inclui o diretório central e continua limitado a 4.000.000.000 bytes.
 
 Exemplo de consulta de um pedido concluído. A prévia estimava 51.000 bytes. O tamanho real que acompanha o resultado é 50.320.
 

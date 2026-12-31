@@ -4,6 +4,8 @@
 
 Proposta de implantação e evidência. Os comandos e diretórios de aplicação abaixo são contratos de trabalho futuro. O repositório tem documentação, protótipos e contratos de desenho. Ainda não contém essa aplicação nem uma pipeline implantada.
 
+O [roadmap](roadmap.md) exige dois pontos de verificação. Para fechar F1, instalar, testar, interromper e recuperar o perfil curto incluindo o aviso por e-mail. Para fechar F2, repetir as provas na revisão completa e preservar uma versão pronta para a banca. Se entrar algum opcional, identificar a revisão substituta, refazer a regressão e manter o limite de apresentação.
+
 ## Organização da implementação
 
 ```text
@@ -31,7 +33,7 @@ Cada serviço inclui seu Dockerfile, dependências travadas, `src` com as quatro
 | `make doctor` | Verificar ferramentas, versões, recursos, portas, conectividade necessária e contexto de cluster permitido. Informar faltas sem instalar software. |
 | `make dev-up` | Criar rede de teste, volumes privados, chaves de laboratório, TLS local, dependências e serviços de aplicação por Compose. Esperar healthchecks. |
 | `make provision` | Executar script repetível de bancos, migrações por serviço, permissões, buckets privados, versão, filas, bindings, quarentenas, realm, cliente e duas contas sintéticas. Reaplicar sem apagar dados nem renovar chaves em uso. |
-| `make smoke` | Falhar com saída distinta de zero se acesso cruzado for possível, não houver três imagens corretas ou, após E4.3, o e-mail de teste falhar ou chegar à conta errada. Gerar relatório sem segredos. |
+| `make smoke` | Falhar com saída distinta de zero se acesso cruzado for possível, não houver três imagens corretas ou, a partir de E4.3 na F1, o e-mail de teste falhar ou chegar à conta errada. Gerar relatório sem segredos. |
 | `make deploy-kind` | Renderizar os manifestos fixados, aplicar em cluster de teste isolado e executar o mesmo provisionamento e smoke. Registrar imagens por digest, revisão e tempo de rollout. |
 | `make evidence` | Relacionar IDs, relatórios, resultados, ambientes e links sanitizados. Bloquear alegação de comprovação sem artefato. |
 | `make dev-down` | Parar os serviços preservando volumes. Destruição de dados exige ação separada, destino de laboratório explicitamente identificado e confirmação. |
@@ -44,7 +46,7 @@ O script de criação de banco ou de outros recursos é entregável explícito. 
 2. **Validação rápida.** Conferir links, Mermaid, referências de OpenAPI, schemas de mensagens, matriz RF/CA e vocabulário de domínio. Python com Ruff lint e format, mypy estrito, import-linter e pytest. Web com TypeScript estrito, ESLint, testes de componente e acessibilidade. Aplicar os [critérios de cobertura](../../qualidade/estrategia-testes.md#critérios-de-aprovação-da-entrega) por componente.
 3. **Integração e segurança.** Testcontainers ou perfil de CI com PostgreSQL, RabbitMQ, backend de objetos, identidade e caixa SMTP reais de laboratório. Validar contratos nas duas direções, duplicação, DLQ e relógios. Gitleaks, Bandit, pip-audit, auditoria de dependências web, Trivy de configuração e imagem, SBOM e análise estática de qualidade. Bloquear segredos, regressões e achados altos ou críticos sem exceção documentada com impacto, mitigação, dono e vencimento.
 4. **Implantação de validação.** Construir imagens do candidato, subir kind vazio, aplicar Kustomize e testar sondas, migrações e jornadas pela borda. Rodar teste negativo de política de rede. Partir de um ambiente limpo e registrar se as dependências opcionais ultrapassam os recursos do runner. Testes demorados usam ambiente dedicado de homologação e devem passar na revisão demonstrada.
-5. **Depois do squash.** Reconstruir e verificar o SHA final da `main` uma vez. Publicar em GHCR por digest imutável, gerar proveniência e inventário de componentes, implantar os mesmos digests em ambiente de demonstração isolado, aguardar rollout, testar e emitir o comprovante da entrega. Na primeira entrega, testar a mensagem segura de falha. A comprovação SMTP passa a ser obrigatória no corte de Avisos. Descartar cluster efêmero somente após exportar evidências sanitizadas. O primeiro CD é para ambiente de ensaio. Para manter demonstração acessível, promover esses mesmos digests a um ambiente persistente autorizado.
+5. **Depois do squash.** Reconstruir e verificar o SHA final da `main` uma vez. Publicar em GHCR por digest imutável, gerar proveniência e inventário de componentes, implantar os mesmos digests em ambiente de demonstração isolado, aguardar rollout, testar e emitir o comprovante da entrega. Desde o primeiro ZIP, testar a mensagem segura de falha. A comprovação SMTP é obrigatória ao fechar F1. Descartar cluster efêmero somente após exportar evidências sanitizadas. O primeiro CD é para ambiente de ensaio. Para manter demonstração acessível, promover esses mesmos digests a um ambiente persistente autorizado.
 6. **Bloqueio e retorno.** Demonstrar PR de ensaio falhando com teste de titularidade, ausência de promoção e nova revisão verde. Em homologação, simular falha de prontidão. Manter versão anterior da API, retirar tráfego da nova e reconciliar trabalhadores. Drenar a imagem anterior de mídia conservando suporte aos planos ainda congelados naquela versão. Confirmar o estado de cada protocolo antes e depois. Atualizações de banco seguem expandir, migrar, contrair em releases separadas. Não tentar desfazer perda de dados com rollback de imagem.
 
 Fixar Actions de terceiros por SHA e limitar permissões por job. Não expor segredos a PRs de forks. Proteger ambientes, separar publicação de validação e usar [OIDC do GitHub Actions](https://docs.github.com/en/actions/concepts/security/openid-connect) para acesso temporário à nuvem. Permitir a função apenas ao repositório, referência e ambiente autorizados. Validar histórico de PR em `main` também para documentação. Guardar o vínculo entre aprovação, PR, commit, execução e digest.
@@ -61,7 +63,7 @@ Configurar startup para inicialização, readiness para capacidade de atender a 
 
 ## Roteiro da banca
 
-Usar uma revisão única com dois clipes breves e vídeo inválido apenas em trecho posterior à inspeção. Deixar o portal e originais de estudo fora da gravação. Cada bloco precisa de evidência sob a revisão demonstrada. O roteiro reserva 30 s dos 10 min para transições.
+Usar uma revisão única com dois clipes breves e uma falha definitiva posterior ao aceite. Identificar a variante de CA-10 se a falha foi injetada no extrator de laboratório. Deixar o portal e originais de estudo fora da gravação. Cada bloco precisa de evidência sob a revisão demonstrada. O roteiro reserva 30 s dos 10 min para transições.
 
 | Tempo | Mostrar e explicar | Referência |
 |---|---|---|

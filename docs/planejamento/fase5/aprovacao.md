@@ -2,20 +2,21 @@
 
 [Índice](README.md) · [Arquitetura](../../arquitetura/README.md) · [Plano](plano.md)
 
-**Estado** · Proposta para avaliação. O protótipo da entrega 0 foi integrado pelo [PR 3](https://github.com/fiap-postech-sw-architecture/postech-sw-arch-hackathon/pull/3). O aceite dessa interface iniciou o planejamento. As decisões técnicas, novas hipóteses, orçamento e homologação operacional têm registros próprios abaixo.
+**Estado em 31/12/2026.** Protótipo aprovado e integrado pelo [PR 3](https://github.com/fiap-postech-sw-architecture/postech-sw-arch-hackathon/pull/3). O responsável pelo produto aprovou o corte F1 e F2, as regras P-01 a P-06 e a prioridade das opções. O [plano detalhado](roadmap.md) está em revisão. Nenhum opcional foi contratado. A [rodada simulada](../../requisitos/cenario-e-entrevistas.md) não concede orçamento nem autorização para implementar.
 
 ## Decisão solicitada
 
 A FIAP X quer transformar o experimento de gerar imagens num serviço acessível por conta, capaz de absorver picos. A equipe PytStop propõe começar com uma jornada curta em ambiente local e provar recuperação antes de ampliar o perfil de carga. A unidade de sucesso é um pedido com um único desfecho correto para o titular, inclusive quando a conexão cai.
 
-Recomenda-se autorizar a entrega 1 quando as decisões que afetam o primeiro caminho estiverem registradas. Não incluir cobrança, cadastro público, análise de conteúdo, edição ou armazenamento permanente. A alternativa de menor custo de coordenação é uma aplicação modular com fila em PostgreSQL.
+Revisar a sequência de testes, o perfil curto e as fronteiras de responsabilidade antes de começar F1. A arquitetura segue como proposta. Não incluir cobrança, cadastro público, análise de conteúdo, edição ou guarda permanente em F1 ou F2. Uma aplicação modular com fila em PostgreSQL é a alternativa de menor custo de coordenação.
 
 ## O que revisar
 
 | Responsável pela decisão | Pergunta | Evidência disponível | Estado |
 |---|---|---|---|
 | Produto | Salvar um PNG por quadro de origem e informar as capturas puladas | [Comparação interativa](../../prototipos/quadros-variaveis.html), P-01 | Aprovada em 31/12/2026 |
-| Produto e operação | Quais prazos, incerteza e reenvio são aceitáveis? | [P-02 a P-06](../../requisitos/fase5/refinamento.md), riscos de custo e privacidade | Em avaliação |
+| Produto | Prazo para retomar, estimativa incerta, ajustes, tempo de análise e integridade do ZIP | [P-02 a P-06](../../requisitos/fase5/refinamento.md) | Aprovadas em 31/12/2026 |
+| Produto | F1 e F2 obrigatórias. Depois reuso, mapa e biblioteca se couberem | [Escopo e discussão dos especialistas](roadmap.md#reunião-de-escopo) | Corte e ordem aprovados. Detalhamento e execução dos opcionais pendentes |
 | Arquitetura | O custo de três serviços se justifica pela recuperação e escala? | [Comparação](../../arquitetura/README.md#alternativas-de-arquitetura), C4, sequências, modelo ER e sete ADRs | Proposto |
 | Engenharia | A fronteira de aceite é implementável sem perda? | [Contrato HTTP](../../api/README.md), [mensagens](../../api/mensageria.md) e [modelo de dados](../../arquitetura/modelo-dominio.md) | Contratos de projeto |
 | Segurança e privacidade | Sessão, mídia, expurgo e backup permitem a demonstração com dados sintéticos? | [Ameaças, políticas e controles](../../seguranca/README.md) | Validação em ambiente pendente |
