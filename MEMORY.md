@@ -4,6 +4,8 @@
 
 ## Recent decisions
 
+- 2026-12-30 - Essencial é gratuito. Na [comparação de planos](docs/requisitos/fase5/design-funcional.md#planos-e-limites), as mensalidades de Pro (R$ 29,90) e Max (R$ 59,90) são ilustrativas. Ambos permanecem em “Em breve”, sem cobrança.
+- 2026-12-30 - O produto se chama FIAPX Frames. Preservar “FIAP X” nas referências à empresa do enunciado e ao projeto-base. Na assinatura da interface, o [ícone](docs/prototipos/fiapx-frames.svg) vem à esquerda de FIAPX, com o X em destaque e Frames à direita.
 - 2026-12-30 - No [protótipo](docs/prototipos/fiap-x.html), desabilitar “Extrair imagens” com trecho ou taxa inválidos ou previsão acima de 4 GB. Reativar após a correção de todos os impedimentos. Conferir o volume real antes de publicar o ZIP na aplicação.
 - 2026-12-30 - O [catálogo da demonstração](docs/requisitos/fase5/design-funcional.md#teste-local-da-interface) substitui o seletor manual de FPS. “Extrair imagens” abre o status automático por pedido. O plano aparece no cabeçalho. Exibir o convite de upgrade somente acima do limite estimado. O ZIP local contém miniaturas de exemplo.
 - 2026-12-30 - Seguir o [design por entregas](docs/requisitos/fase5/design-funcional.md) para a seleção de trecho e frequência. Vídeo inteiro por padrão. A captura central é distinta de uma única captura por taxa periódica. O [protótipo](docs/prototipos/fiap-x.html) simula o envio e a comparação de planos. Pro e Max levam a “Em breve”, sem ativação.

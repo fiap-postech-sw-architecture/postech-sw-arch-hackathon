@@ -1,4 +1,4 @@
-# FIAP X · Design da extração de imagens
+# FIAPX Frames · Design da extração de imagens
 
 > [Início](../../../README.md) · [Requisitos](../README.md) · [Protótipo interativo](../../prototipos/fiap-x.html) · [Cenários de aceite](cenarios-de-aceite.md)
 
@@ -54,15 +54,15 @@ Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para
 
 ## Planos e limites
 
-| Plano | Duração do original | Arquivo original | ZIP único | Disponibilidade |
-|---|---:|---:|---:|---|
-| Essencial | 2 h | 5 GB | 4 GB | Meta de ensaio do Hackathon |
-| Pro | 6 h | 15 GB | 12 GB | Em breve, valores ilustrativos |
-| Max | 12 h | 30 GB | 24 GB | Em breve, valores ilustrativos |
+| Plano | Mensalidade | Duração do original | Arquivo original | ZIP único | Disponibilidade |
+|---|---:|---:|---:|---:|---|
+| Essencial | Gratuito | 2 h | 5 GB | 4 GB | Meta de ensaio do Hackathon |
+| Pro | R$ 29,90 | 6 h | 15 GB | 12 GB | Em breve, valores ilustrativos |
+| Max | R$ 59,90 | 12 h | 30 GB | 24 GB | Em breve, valores ilustrativos |
 
-**RF-015 · Consultar planos.** Manter o plano atual identificado no cabeçalho e permitir consultar os planos por ali. Mostrar “Precisa de limites maiores?” e “Comparar Pro e Max” no resumo somente quando a estimativa ultrapassar o limite do plano atual. Mostrar o plano atual, as três diferenças e a disponibilidade antes do clique. “Conhecer o Pro” e “Conhecer o Max” levam a “Em breve” com o nome do plano e opções de voltar à seleção ou comparar novamente. Não solicitar contato, cobrar, reservar vaga, alterar a conta ou ampliar a capacidade.
+**RF-015 · Consultar planos.** Manter o plano atual identificado no cabeçalho e permitir consultar os planos por ali. Mostrar “Precisa de limites maiores?” e “Comparar Pro e Max” no resumo somente quando a estimativa ultrapassar o limite do plano atual. Exibir mensalidade, duração máxima, limites de entrada e saída e disponibilidade de cada plano. Identificar o Essencial como gratuito. Os preços de Pro e Max são exemplos para a demonstração. “Conhecer o Pro” e “Conhecer o Max” levam a “Em breve” com o nome do plano e opções de voltar à seleção ou comparar novamente. Não solicitar contato, cobrar, reservar vaga, alterar a conta ou ampliar a capacidade.
 
-**CA-21 · Voltar sem perder a seleção.** Testar estimativas abaixo, iguais e acima de 4 GB. O convite só aparece no último caso e desaparece ao reduzir a previsão. Na mesma aba e sessão, testar as duas entradas da comparação e os dois planos com mouse e teclado. Voltar pelo navegador e pelos links internos. Conferir arquivo, trecho, modo, taxa, previsão e aviso. A navegação não cria pedido, não envia arquivo e não modifica trabalhos em andamento. Encerrar ou trocar a conta limpa o rascunho. O botão Voltar não pode revelar dados do titular anterior.
+**CA-21 · Voltar sem perder a seleção.** Conferir os três preços da tabela. Testar estimativas abaixo, iguais e acima de 4 GB. O convite só aparece no último caso e desaparece ao reduzir a previsão. Na mesma aba e sessão, testar as duas entradas da comparação e os dois planos com mouse e teclado. Voltar pelo navegador e pelos links internos. Conferir arquivo, trecho, modo, taxa, previsão e aviso. A navegação não cria pedido, não envia arquivo e não modifica trabalhos em andamento. Encerrar ou trocar a conta limpa o rascunho. O botão Voltar não pode revelar dados do titular anterior.
 
 **CA-19 atualizado · Tamanho real.** Usar GB decimais. Validar cada limite isoladamente. Manter Full HD, até 1.920 pixels no lado maior e 1.080 no menor, inclusive vertical. Preservar os [sete formatos da RN-001](especificacao-funcional.md#rn-001--entrada-e-compatibilidade).
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<title>FIAP X · Extrair imagens</title>
+<title>FIAPX Frames · Extrair imagens</title>
 <style>
 :root {
   color-scheme:dark;
@@ -43,7 +43,9 @@ nav {background:var(--bg);border-bottom:1px solid var(--edge)}
 nav .wrap,.spread {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 nav .wrap {min-height:72px}
 .brand {display:inline-flex;align-items:center;gap:9px;color:var(--brand);text-decoration:none}
-.brand svg {width:112px;height:30px}
+.brand .mark {width:106px;height:29px}
+.brand span {color:var(--ink);font:600 24px/1 var(--heading);letter-spacing:-.045em}
+.brand svg:first-child {flex:none}
 .routes {display:flex;align-self:stretch;gap:28px;margin-right:auto;margin-left:38px}
 .routes a {display:flex;align-items:center;gap:7px;position:relative;text-decoration:none;font-size:14px;
   color:var(--mut);font-weight:500}
@@ -62,6 +64,7 @@ nav .wrap {min-height:72px}
 .plan-link:hover {border-color:var(--accent)}
 .plan-link svg:first-child {color:var(--accent)}
 main.wrap {padding-block:36px}
+[data-page] {scroll-margin-top:160px}
 header {margin-bottom:23px}
 header p,.muted {color:var(--mut)}
 header p {margin-top:8px}
@@ -142,6 +145,9 @@ dialog::backdrop {background:#080915aa;backdrop-filter:blur(5px)}
 .plans {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
 .plan {display:flex;flex-direction:column}
 .plan h2 {font-size:26px}
+.price {display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin-top:24px;line-height:1.18}
+.price strong {font:600 clamp(28px,2.6vw,36px)/1.2 var(--heading);letter-spacing:-.045em}
+.price small {font-size:14px;color:var(--mut)}
 .plan.pro {border-color:var(--accent)}
 .plan.max {--ink:#fff;--edge:#44545b;--mut:#cfe9f7;--fill:#26353d;color:var(--ink);background:linear-gradient(140deg,#263942,#131b20 75%)}
 .plan dt {color:var(--mut);font-size:14px}
@@ -154,16 +160,31 @@ dialog::backdrop {background:#080915aa;backdrop-filter:blur(5px)}
 .notice p {color:var(--mut);margin:10px 0 23px}
 .notice .spread {justify-content:center}
 footer {color:var(--mut);font-size:13px;text-align:center;padding:6px 18px 24px}
-@media(max-width:780px){
+@media(max-width:890px){
   nav .wrap {padding-top:12px;gap:6px}
   .routes {order:3;width:100%;margin:0;gap:24px;min-height:45px}
-  .brand svg {width:92px}
+  .brand .mark {width:88px}
+  .brand span {font-size:21px}
   .account {gap:6px}
+}
+@media(max-width:510px){
+  .brand {gap:6px}
+  .brand svg:first-child {width:34px;height:34px}
+  .brand .mark {width:78px}
+  .brand span {font-size:19px}
+  .plan-link svg:first-child {display:none}
 }
 @media(max-width:400px){
   .account {gap:2px}
   .plan-link {padding:7px;gap:6px}
-  .plan-link svg:first-child {display:none}
+}
+@media(max-width:370px){
+  .brand svg:first-child {width:28px;height:28px}
+  .brand .mark {width:62px}
+  .brand span {font-size:16px}
+  .plan-link {gap:2px;padding:6px;font-size:12px}
+  .plan-link small {font-size:10px}
+  #theme {width:28px}
 }
 @media(max-width:860px){
   .config,.plans {grid-template-columns:1fr}
@@ -323,11 +344,19 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
 <body>
 <nav aria-label="Navegação principal">
   <div class="wrap">
-    <a class="brand" href="#extracao" aria-label="FIAP X, nova extração">
-      <svg viewBox="0 0 127 30" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+    <a class="brand" href="#extracao" aria-label="FIAPX Frames, nova extração">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+        <rect width="48" height="48" rx="12" fill="#151819"/>
+        <path d="M6 24V11a5 5 0 0 1 5-5h19" fill="none" stroke="#ED145B" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M10.5 29V15.5a5 5 0 0 1 5-5H35" fill="none" stroke="#FF6899" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="14" y="14" width="29" height="27" rx="6" fill="#ED145B"/>
+        <path d="M25 21.5 35 27.5 25 33.5Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      <svg class="mark" viewBox="0 0 127 30" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
         <path d="M2 29V2H25M2 14H21M31 1V29M37 29L51 2 65 29M44 18H58M71 29V2H86C98 2 98 16 86 16H71"/>
         <path d="M103 2L124 28M124 2L103 28" stroke-width="4"/>
       </svg>
+      <span>Frames</span>
     </a>
     <div class="routes">
       <a href="#extracao" id="new-link">Nova extração</a>
@@ -450,11 +479,12 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
     <a class="back" href="#extracao">‹ Voltar à seleção</a>
     <header>
       <h1 tabindex="-1">Mais espaço para seus vídeos</h1>
-      <p>Os limites futuros são ilustrativos. Pro e Max ainda não estão disponíveis para contratação.</p>
+      <p>O Essencial é gratuito. Os preços e limites de Pro e Max são ilustrativos. A contratação ainda não está disponível.</p>
     </header>
     <div class="plans">
       <section class="panel plan">
         <div class="spread"><h2>Essencial</h2><span class="tag">Plano atual</span></div>
+        <p class="price"><strong>Gratuito</strong></p>
         <dl>
           <div><dt>Duração do vídeo</dt><dd>2 h</dd></div>
           <div><dt>Arquivo de entrada</dt><dd>5 GB</dd></div>
@@ -464,6 +494,7 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
       </section>
       <section class="panel plan pro">
         <div class="spread"><h2>Pro</h2><span class="tag">Em breve</span></div>
+        <p class="price"><strong>R$ 29,90</strong> <small>por mês</small></p>
         <dl>
           <div><dt>Duração do vídeo</dt><dd>6 h</dd></div>
           <div><dt>Arquivo de entrada</dt><dd>15 GB</dd></div>
@@ -473,6 +504,7 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
       </section>
       <section class="panel plan max">
         <div class="spread"><h2>Max</h2><span class="tag">Em breve</span></div>
+        <p class="price"><strong>R$ 59,90</strong> <small>por mês</small></p>
         <dl>
           <div><dt>Duração do vídeo</dt><dd>12 h</dd></div>
           <div><dt>Arquivo de entrada</dt><dd>30 GB</dd></div>
@@ -537,10 +569,14 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
   <div id="videos" role="group" aria-label="Vídeos de exemplo"></div>
   <p id="empty" class="muted" hidden>Nenhum vídeo encontrado. Tente outro nome ou formato.</p>
 </dialog>
-<footer>FIAP X · Ambiente de demonstração · Vídeos e pedidos fictícios, sem envio de arquivos ou cobrança.</footer>
+<footer>FIAPX Frames · Ambiente de demonstração · Vídeos e pedidos fictícios, sem envio de arquivos ou cobrança.</footer>
 <noscript>Ative o JavaScript para experimentar o protótipo.</noscript>
 <script>
 (()=>{
+  const icon=document.createElement('link');
+  icon.rel='icon';
+  icon.href='data:image/svg+xml,'+encodeURIComponent(document.querySelector('.brand svg').outerHTML);
+  document.head.append(icon);
   const host=document.getElementById('fx-trecho');
   const q=s=>host.querySelector(s), el=s=>q('#fx-'+s);
   const byId=id=>document.getElementById(id);
@@ -1097,7 +1133,7 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
       ctx.fillRect(0,canvas.height-18,canvas.width,18);
       ctx.fillStyle='#fff';
       ctx.font='bold 10px sans-serif';
-      ctx.fillText('FIAP X   #'+frame,6,canvas.height-6);
+      ctx.fillText('FIAPX Frames  #'+frame,6,canvas.height-6,canvas.width-12);
       const encoded=canvas.toDataURL('image/png').split(',')[1];
       const png=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
       const name='frame_'+String(i+1).padStart(4,'0')+'.png';
@@ -1172,11 +1208,11 @@ progress::-moz-progress-bar {background:var(--brand);border-radius:6px}
     refreshOrders();
     if(plan){
       byId('plano').textContent='Plano '+plan;
-      byId('aviso').textContent='O '+plan+' ainda não está disponível. Seu plano continua o Essencial e sua seleção foi mantida.';
+      byId('aviso').textContent='O '+plan+' ainda não está disponível. Você continua no Essencial gratuito. Sua seleção foi mantida.';
     }
     for(const page of pages) page.hidden=page.id!==target;
     const heading=byId(target).querySelector('h1');
-    document.title='FIAP X · '+heading.textContent+(plan?' · '+plan:'');
+    document.title='FIAPX Frames · '+heading.textContent+(plan?' · '+plan:'');
     heading.focus({preventScroll:true});
     window.scrollTo(0,0);
     if(pending&&target==='pedidos') openStatus(pending);

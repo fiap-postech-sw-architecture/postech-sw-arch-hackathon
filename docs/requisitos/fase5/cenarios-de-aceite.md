@@ -1,4 +1,4 @@
-# FIAP X · Cenários de aceite da especificação funcional
+# FIAPX Frames · Cenários de aceite da especificação funcional
 
 > [Requisitos](../README.md) · [Especificação funcional](especificacao-funcional.md) · [Evidências do protótipo](gap-analysis-fase-5.md)
 

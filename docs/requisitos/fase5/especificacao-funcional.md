@@ -1,4 +1,4 @@
-# FIAP X · Especificação funcional da Fase 5
+# FIAPX Frames · Especificação funcional da Fase 5
 
 > [Início](../../../README.md) · [Requisitos](../README.md) · [Engenharia reversa](gap-analysis-fase-5.md) · [Cenários de aceite](cenarios-de-aceite.md)
 
@@ -8,7 +8,7 @@
 
 ## O que o usuário deve conseguir fazer
 
-Uma pessoa entra no FIAP X, escolhe quantas imagens por segundo deseja extrair e envia um vídeo. Após receber o identificador, pode sair. Ao voltar, encontra seus envios, inclusive os que ainda estão em andamento ou falharam. Quando um pedido termina com sucesso, pode baixar um ZIP com as imagens extraídas daquele vídeo. Se o processamento falhar, encontra o motivo no histórico e pode acompanhar o envio do aviso.
+Uma pessoa entra no FIAPX Frames, escolhe quantas imagens por segundo deseja extrair e envia um vídeo. Após receber o identificador, pode sair. Ao voltar, encontra seus envios, inclusive os que ainda estão em andamento ou falharam. Quando um pedido termina com sucesso, pode baixar um ZIP com as imagens extraídas daquele vídeo. Se o processamento falhar, encontra o motivo no histórico e pode acompanhar o envio do aviso.
 
 O primeiro recorte mantém uma tela web simples em português e um arquivo por envio. Permite vários envios simultâneos, inclusive da mesma conta. Após o aceite, o usuário não precisa deixar a página aberta nem consultar uma ferramenta técnica para recuperar o resultado.
 
@@ -20,7 +20,7 @@ Para revisar o escopo em uma leitura curta, comece pelo [quadro de decisões](#d
 - **ER** identifica um comportamento observado na [análise do protótipo](gap-analysis-fase-5.md#o-que-o-protótipo-oferece). Manter uma característica do protótipo é uma escolha de compatibilidade.
 - **Decisão de produto** identifica uma escolha confirmada no levantamento. Manter as funções do protótipo e aceitar uma taxa configurável por envio, inclusive fracionária, são decisões de 27/12/2026. O PDF não especifica uma taxa e o protótipo usa `fps=1` fixo.
 - **Derivado** indica uma condição necessária para tornar o fluxo demonstrável ou coerente. **Proposta** indica uma escolha sujeita a validação. Nos itens de origem mista, os detalhes de aceite que excedem o texto do PDF são propostas para validação pela equipe.
-- O FIAP X é um produto diferente do PytStop. Os identificadores recomeçam em 001. RF designa requisito funcional, RN uma regra de negócio, RNF uma condição técnica e CA um cenário verificável.
+- O FIAPX Frames é um produto diferente do PytStop. Os identificadores recomeçam em 001. RF designa requisito funcional, RN uma regra de negócio, RNF uma condição técnica e CA um cenário verificável.
 
 ### Vocabulário e fronteiras
 
