@@ -1,6 +1,6 @@
 # <img src="docs/prototipos/fiapx-frames.svg" width="36" alt=""> FIAPX Frames — Hackathon da fase 5
 
-FIAPX Frames é a solução para o desafio de processamento de vídeos da empresa FIAP X no Hackathon da FIAP Pós Tech em Arquitetura de Software, turma 15SOAT.
+FIAPX Frames é a solução da equipe PytStop para o desafio de processamento de vídeos da empresa FIAP X no Hackathon da FIAP Pós Tech em Arquitetura de Software, turma 15SOAT.
 
 O usuário envia um vídeo, escolhe o trecho e a taxa de extração e acompanha o processamento na sua conta. Quando o vídeo fica pronto, pode baixar um ZIP com as imagens. Se ocorrer uma falha, o sistema deve avisá-lo. O desafio é processar vários vídeos em paralelo sem perder pedidos nem misturar os resultados.
 

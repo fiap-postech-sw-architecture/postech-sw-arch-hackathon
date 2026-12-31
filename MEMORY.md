@@ -4,6 +4,7 @@
 
 ## Recent decisions
 
+- 2026-12-30 - O cabeçalho identifica a equipe PytStop entre “Meus pedidos” e o seletor de tema. A engrenagem e as duas serpentes das fases anteriores usam o rosa e os tons neutros do FIAPX Frames.
 - 2026-12-30 - Essencial é gratuito. Na [comparação de planos](docs/requisitos/fase5/design-funcional.md#planos-e-limites), as mensalidades de Pro (R$ 29,90) e Max (R$ 59,90) são ilustrativas. Ambos permanecem em “Em breve”, sem cobrança.
 - 2026-12-30 - O produto se chama FIAPX Frames. Preservar “FIAP X” nas referências à empresa do enunciado e ao projeto-base. Na assinatura da interface, o [ícone](docs/prototipos/fiapx-frames.svg) vem à esquerda de FIAPX, com o X em destaque e Frames à direita.
 - 2026-12-30 - No [protótipo](docs/prototipos/fiap-x.html), desabilitar “Extrair imagens” com trecho ou taxa inválidos ou previsão acima de 4 GB. Reativar após a correção de todos os impedimentos. Conferir o volume real antes de publicar o ZIP na aplicação.
