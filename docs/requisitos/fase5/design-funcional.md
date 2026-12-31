@@ -50,7 +50,7 @@ Antes de anunciar suporte a 2 h, registrar os resultados da entrega 5. Antes da 
 
 Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para inteiros `k ≥ 0` enquanto o instante for menor que o fim. Calcular `⌈D × p/q⌉` com a fração exata. Escolher o quadro em exibição no instante. Em um vídeo de 2 s, “1 no meio” captura em 1 s e `1/3` captura em 0 s.
 
-**Ponto para a próxima validação.** Em vídeo com FPS variável, a média não revela os quadros disponíveis em cada trecho. Proposta de teste com dois vídeos de 2 s, ambos com quatro quadros. No primeiro, os quadros começam em 0, 0,5, 1 e 1,5 s. No segundo, em 0, 1,2, 1,5 e 1,8 s. A 1 imagem/s, só o segundo reutilizaria o primeiro quadro. Nesse caso, a proposta é sugerir uma taxa menor e pedir confirmação antes de repetir o quadro. Não confundir dois quadros distintos de uma cena parada com a reutilização de um quadro.
+**Ponto para a próxima validação.** Experimentar o [estudo de quadros variáveis](../../prototipos/quadros-variaveis.html) e conferir a [proposta P-01](refinamento.md#p-01). Em vídeo com FPS variável, a média não revela os quadros disponíveis em cada trecho. Proposta de teste com dois vídeos de 2 s, ambos com quatro quadros. No primeiro, os quadros começam em 0, 0,5, 1 e 1,5 s. No segundo, em 0, 1,2, 1,5 e 1,8 s. A 1 imagem/s, só o segundo reutilizaria o primeiro quadro. Nesse caso, a proposta é sugerir uma taxa menor e pedir confirmação antes de repetir o quadro. Não confundir dois quadros distintos de uma cena parada com a reutilização de um quadro.
 
 ## Planos e limites
 

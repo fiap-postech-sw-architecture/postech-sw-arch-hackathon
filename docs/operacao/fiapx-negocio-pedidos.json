@@ -1,0 +1,160 @@
+{
+  "uid": "fiapx-negocio-pedidos",
+  "title": "FIAPX Frames · Negócio · Pedidos",
+  "description": "Proposta para homologação com a fonte fiapx-prometheus. Semântica e ações em docs/operacao/README.md.",
+  "tags": [
+    "fiapx",
+    "negocio"
+  ],
+  "timezone": "utc",
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Pedidos aceitos em 24 h",
+      "description": "Protocolos únicos pelo instante de aceite, sem contar reenvios da confirmação. Comparar com recusas e com a fila.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max(fiapx_aceitos_24h)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Desfechos em 24 h",
+      "description": "Por horário de conclusão ou falha. A série pode incluir pedidos aceitos antes da janela.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (resultado) (fiapx_desfechos_24h)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Trabalho atual por estado",
+      "description": "Distinguir Recebido de Processando. Crescimento com redução nos desfechos requer análise da fila.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (estado) (fiapx_pedidos_ativos)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Recusas de envio em 24 h",
+      "description": "Recusas definitivas antes do aceite, por categoria. Cliques desabilitados e transferências inconclusivas ficam fora.",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fiapx-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "fiapx-prometheus"
+          },
+          "refId": "A",
+          "expr": "max by (motivo) (fiapx_recusas_24h)",
+          "range": true,
+          "instant": false
+        }
+      ]
+    }
+  ]
+}

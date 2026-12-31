@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIAPX Frames · Comparar quadros</title>
+<style>
+:root{color-scheme:dark;--canvas:#0a0c0d;--card:#151819;--line:#364146;--text:#f6f8f9;--sub:#b2c3cb;--pink:#ff799f;--brand:#ed145b;--alert:#331e28;--cold:#7ddad6}
+:root.claro{color-scheme:light;--canvas:#f4f7f8;--card:#fff;--line:#ccd6da;--text:#11191e;--sub:#435663;--pink:#b60c48;--alert:#ffeff4;--cold:#127875}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+main,nav{max-width:1030px;margin:auto;padding:0 24px}
+nav,.row,.choices,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{min-height:70px;padding-block:10px}
+a{color:var(--pink);text-underline-offset:4px}
+.brand{display:flex;align-items:center;gap:9px;font-size:20px;letter-spacing:-.04em;color:var(--text);text-decoration:none;font-weight:670}
+.brand svg{color:var(--brand)}
+button{padding:9px 15px;color:var(--text);background:transparent;border:1px solid var(--line);font:inherit;font-weight:600;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--pink)}
+button[aria-pressed=true]:not(#tema){background:var(--alert);color:var(--pink);border-color:var(--brand)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4.8vw,46px);letter-spacing:-.05em;line-height:1.1;margin-bottom:12px}
+h1 span{color:var(--brand)}
+.kicker{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:var(--pink);font-weight:700;margin:34px 0 10px}
+p,footer{color:var(--sub)}
+.choices{justify-content:flex-start;gap:8px;margin:26px 0 22px}
+.choices span{margin-right:8px;font-weight:600}
+section{padding:22px 26px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0}
+h2{font-size:19px;letter-spacing:-.025em}
+.meta{font-size:14px;color:var(--sub)}
+.track{display:flex;position:relative;margin:24px 0 9px;height:60px}
+.frame{display:grid;place-items:center;background:var(--tone);color:#13232b;border-right:3px solid var(--card);border-radius:8px;font-size:20px;font-weight:800}
+.frame:last-of-type{border:0}
+.tick{position:absolute;top:-10px;bottom:-6px;border-left:2px solid #151819;box-shadow:1px 0 white}
+.tick:before{content:"";width:10px;height:10px;background:var(--brand);border-radius:50%;position:absolute;left:-6px;top:-1px;box-shadow:0 0 0 2px var(--card)}
+.axis{display:flex;justify-content:space-between;color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.chip{display:flex;align-items:center;border:1px solid var(--line);border-radius:7px;padding:4px 10px 4px 4px;font-size:14px;gap:9px}
+.chip b{display:grid;place-items:center;width:28px;height:28px;border-radius:5px;background:var(--tone);color:#13232b}
+.repeat{border-color:var(--pink);color:var(--pink)}
+aside{padding:21px 26px;border-left:4px solid var(--cold);border-radius:6px 14px 14px 6px;background:var(--card);margin:18px 0}
+aside.warn{background:var(--alert);border-color:var(--brand)}
+aside p{margin:6px 0 0}
+aside .row{justify-content:flex-start;margin-top:14px}
+[hidden]{display:none!important}
+footer{padding:6px 0 36px;font-size:14px}
+@media(max-width:580px){main,nav{padding-inline:14px}section,aside{padding:16px}.choices span{width:100%}.choices button{padding:8px 10px;font-size:14px}#tema{padding:7px 10px;font-size:13px}.brand{font-size:17px;gap:6px}.brand svg{width:70px}.brand img{width:32px}.row{gap:4px}.frame{font-size:16px}}
+</style>
+</head>
+<body>
+<header><nav aria-label="Protótipo"><a class="brand" href="fiap-x.html#extracao">
+<img src="fiapx-frames.svg" alt="" width="38">
+<svg width="92" viewBox="0 0 127 30" fill="none" stroke="currentColor" stroke-width="2.2" role="img" aria-label="FIAPX">
+<path d="M2 29V2H25M2 14H21M31 1V29M37 29L51 2 65 29M44 18H58M71 29V2H86C98 2 98 16 86 16H71"/>
+<path d="M103 2L124 28M124 2L103 28" stroke-width="4"/></svg>Frames</a>
+<button id="tema" type="button" aria-pressed="false">Tema claro</button></nav></header>
+<main>
+<p class="kicker">Estudo de interação · P-01</p>
+<h1>Mesmo FPS, capturas diferentes<span>.</span></h1>
+<p>Dois vídeos de 2 segundos. Cada um tem quatro quadros e média de 2 FPS.<br>
+A largura das faixas indica quanto tempo cada quadro fica na tela. Os pontos marcam as capturas.</p>
+<div class="choices" role="group" aria-label="Frequência das capturas"><span>Capturar</span>
+<button data-rate="centro">1 no meio</button><button data-rate="1/2">1 a cada 2 s</button><button data-rate="1">1 por segundo</button><button data-rate="2">2 por segundo</button></div>
+<section aria-labelledby="constante"><div class="row"><h2 id="constante">Intervalos regulares</h2><span class="meta">Trocas em 0,5 · 1 · 1,5 s</span></div><div id="cfr"></div></section>
+<section aria-labelledby="variavel"><div class="row"><h2 id="variavel">Intervalos variáveis</h2><span class="meta">Trocas em 1,2 · 1,5 · 1,8 s</span></div><div id="vfr"></div></section>
+<aside id="aviso"><div role="status" aria-live="polite" aria-atomic="true"><strong id="resumo"></strong><p id="detalhe"></p></div>
+<div class="row" id="acoes" hidden><button id="reduzir">Usar 1 a cada 2 s</button><button id="manter">Manter as repetições</button></div></aside>
+<footer><a href="fiap-x.html#extracao">Voltar ao protótipo</a><span>Exemplos sintéticos. Nenhum pedido será enviado.</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const taxas={centro:[10],"1/2":[0],"1":[0,10],"2":[0,5,10,15]};
+const cores=["#8edcd6","#a8c8ff","#e8bcf9","#ffcf92"];
+const botoes=Array.from(document.querySelectorAll("[data-rate]"));
+function tempo(t){return (t/10).toLocaleString("pt-BR")+" s"}
+function desenhar(id,inicios,alvos){
+  const faixa=document.createElement("div"),amostras=document.createElement("div");
+  faixa.className="track";
+  faixa.setAttribute("aria-hidden","true");
+  amostras.className="chips";
+  const usados=new Set();
+  inicios.forEach((t,i)=>{
+    const bloco=document.createElement("span");
+    bloco.className="frame";
+    bloco.style.width=((inicios[i+1]??20)-t)*5+"%";
+    bloco.style.setProperty("--tone",cores[i]);
+    bloco.textContent="ABCD"[i];
+    faixa.append(bloco);
+  });
+  for(const t of alvos){
+    const i=inicios.findLastIndex(inicio=>inicio<=t);
+    const ponto=document.createElement("span");
+    ponto.className="tick";ponto.style.left=t*5+"%";faixa.append(ponto);
+    const chip=document.createElement("span"),letra=document.createElement("b");
+    chip.className=usados.has(i)?"chip repeat":"chip";
+    letra.textContent="ABCD"[i];letra.style.setProperty("--tone",cores[i]);
+    chip.append(letra,tempo(t)+(usados.has(i)?" · repetido":""));
+    amostras.append(chip);usados.add(i);
+  }
+  const eixo=document.createElement("div");
+  eixo.className="axis";eixo.setAttribute("aria-hidden","true");
+  for(const t of [0,5,10,15,20]){const label=document.createElement("span");label.textContent=tempo(t);eixo.append(label)}
+  el(id).replaceChildren(faixa,eixo,amostras);
+  return alvos.length-usados.size;
+}
+function escolher(taxa){
+  const alvos=taxas[taxa];
+  for(const btn of botoes)btn.setAttribute("aria-pressed",String(btn.dataset.rate===taxa));
+  desenhar("cfr",[0,5,10,15],alvos);
+  const repetidos=desenhar("vfr",[0,12,15,18],alvos);
+  el("aviso").classList.toggle("warn",repetidos>0);
+  el("resumo").textContent=repetidos?"O quadro A aparece "+(repetidos+1)+" vezes no segundo vídeo.":"Nenhum quadro foi reutilizado.";
+  el("detalhe").textContent=repetidos?"Escolha uma captura no início para evitar repetições ou mantenha os instantes escolhidos. Cada captura gera um PNG.":taxa==="centro"?"No meio dos vídeos, em 1 s, você verá C no primeiro e A no segundo.":"A única captura ocorre no início dos dois vídeos, em 0 s.";
+  el("acoes").hidden=!repetidos;
+}
+for(const btn of botoes)btn.onclick=()=>escolher(btn.dataset.rate);
+el("reduzir").onclick=()=>{escolher("1/2");document.querySelector('[data-rate="1/2"]').focus()};
+el("manter").onclick=()=>{
+  el("resumo").textContent="Repetição confirmada para esta seleção.";
+  el("detalhe").textContent="Os instantes serão preservados. Alterar a frequência pede nova confirmação se houver reuso.";
+  el("acoes").hidden=true;
+  document.querySelector('[data-rate][aria-pressed="true"]').focus();
+};
+el("tema").onclick=()=>{
+  const claro=document.documentElement.classList.toggle("claro");
+  el("tema").setAttribute("aria-pressed",String(claro));el("tema").textContent=claro?"Tema escuro":"Tema claro";
+};
+escolher("1");
+</script>
+</body>
+</html>

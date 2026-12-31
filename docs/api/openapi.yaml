@@ -1,0 +1,956 @@
+openapi: 3.1.0
+info:
+  title: FIAPX Frames · API do navegador
+  version: 1.0.0-proposta.1
+  description: >-
+    Contrato proposto para o BFF de Pedidos. Apenas a sessão determina o titular.
+    Todas as operações exigem HTTPS. As respostas usam Cache-Control private, no-store.
+    Datas em UTC. Bytes em unidades inteiras. A versão do objeto, a chave e o digest são privados.
+servers:
+  - url: /api/v1
+security:
+  - Sessao: []
+tags:
+  - name: Identidade
+  - name: Envios
+  - name: Pedidos
+paths:
+  /auth/entrar:
+    get:
+      tags: [Identidade]
+      operationId: iniciarLogin
+      summary: Iniciar login por navegação na mesma origem
+      security: []
+      responses:
+        '302':
+          description: Iniciar uma transação de login de uso único. O navegador segue para o Keycloak.
+          headers:
+            Location: {required: true, schema: {type: string, format: uri}}
+            Set-Cookie: {required: true, description: Cookie temporário de correlação OIDC., schema: {type: string}}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /auth/retorno:
+    get:
+      tags: [Identidade]
+      operationId: finalizarLogin
+      summary: Validar a transação OIDC e trocar o código no servidor
+      security:
+        - TransacaoOidc: []
+      description: >-
+        Exigir state e exatamente um entre code e error.
+        Em erro ou divergência, encerrar a transação e não criar sessão.
+      parameters:
+        - {in: query, name: state, required: true, schema: {type: string, minLength: 1}}
+        - {in: query, name: code, schema: {type: string, minLength: 1}}
+        - {in: query, name: error, schema: {type: string, minLength: 1}}
+        - {in: query, name: iss, schema: {type: string, format: uri}}
+      responses:
+        '303':
+          description: Sessão criada. Limpar a correlação e navegar ao início da aplicação.
+          headers:
+            Location: {required: true, schema: {type: string, const: '/'}}
+            Set-Cookie: {required: true, description: Cookie opaco de sessão., schema: {type: string}}
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /sessao:
+    get:
+      tags: [Identidade]
+      operationId: consultarSessao
+      summary: Recuperar o plano e a proteção da sessão atual
+      responses:
+        '200':
+          description: O valor de X-CSRF-Token serve apenas à sessão que o emitiu.
+          headers:
+            X-CSRF-Token: {required: true, schema: {type: string, minLength: 1}}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [plano, expira_em]
+                properties:
+                  plano: {const: Essencial, type: string}
+                  expira_em: {$ref: '#/components/schemas/Instante'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+    delete:
+      tags: [Identidade]
+      operationId: encerrarSessao
+      summary: Revogar a sessão local e retirar o cookie sem cancelar pedidos
+      security:
+        - Sessao: []
+          Csrf: []
+      responses:
+        '204':
+          description: >-
+            Sessão local revogada. O navegador deve navegar ao logout pré-configurado
+            do provedor. Exigir novo login mesmo se o provedor estiver indisponível.
+          headers:
+            Set-Cookie: {required: true, description: Cookie da sessão com Max-Age=0., schema: {type: string}}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '403': {$ref: '#/components/responses/OrigemInvalida'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /planos:
+    get:
+      tags: [Pedidos]
+      operationId: compararPlanos
+      summary: Exibir limites e preços ilustrativos, sem contratação
+      responses:
+        '200':
+          description: O Essencial é o único plano disponível.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Plano'}
+              example:
+                - {nome: Essencial, disponivel: true, centavos_por_mes: 0, segundos: 7200, entrada_bytes: 5000000000, zip_bytes: 4000000000}
+                - {nome: Pro, disponivel: false, centavos_por_mes: 2990, segundos: 21600, entrada_bytes: 15000000000, zip_bytes: 12000000000}
+                - {nome: Max, disponivel: false, centavos_por_mes: 5990, segundos: 43200, entrada_bytes: 30000000000, zip_bytes: 24000000000}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /envios:
+    post:
+      tags: [Envios]
+      operationId: abrirEnvio
+      summary: Criar um candidato e reservar a referência antes dos bytes
+      description: >-
+        Sem referência, emitir uma nova. Com a referência vigente da mesma conta,
+        criar outro candidato independente, sujeito à comparação no aceite.
+        Consultar a referência antes de repetir uma confirmação incerta.
+      security:
+        - Sessao: []
+          Csrf: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NovoEnvio'}
+            example: {nome_original: amostra.mp4, bytes: 65536}
+      responses:
+        '201':
+          description: Referência emitida ou reaproveitada. Este ID é do envio.
+          headers:
+            Location: {$ref: '#/components/headers/Local'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Envio'}
+              example:
+                envio_id: 52ac4681-e826-4caf-a9c4-87247fd651a1
+                referencia: 6a017859-0991-4970-98f2-f934a0d21688
+                estado: Transferindo
+                versao: 1
+                nome_original: amostra.mp4
+                bytes: 65536
+                bytes_confirmados: 0
+                partes_confirmadas: []
+                vence_em: '2026-12-30T18:05:00Z'
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '403': {$ref: '#/components/responses/OrigemInvalida'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '409': {$ref: '#/components/responses/Conflito'}
+        '413': {$ref: '#/components/responses/Excesso'}
+        '422': {$ref: '#/components/responses/Incompativel'}
+        '429': {$ref: '#/components/responses/SemCapacidade'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+    get:
+      tags: [Envios]
+      operationId: listarEnvios
+      summary: Recuperar transferências e análises pendentes da conta
+      parameters:
+        - {$ref: '#/components/parameters/Limite'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200':
+          description: Envios ainda ativos, do mais recente ao mais antigo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [itens]
+                properties:
+                  itens:
+                    type: array
+                    items: {$ref: '#/components/schemas/Envio'}
+                  proximo_cursor: {$ref: '#/components/schemas/Cursor'}
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /envios/{envio_id}:
+    parameters:
+      - {$ref: '#/components/parameters/EnvioId'}
+    get:
+      tags: [Envios]
+      operationId: consultarEnvio
+      summary: Verificar partes, prazo, análise e eventual vínculo
+      responses:
+        '200': {$ref: '#/components/responses/EstadoEnvio'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+    delete:
+      tags: [Envios]
+      operationId: abandonarEnvio
+      summary: Desistir deste candidato antes do aceite
+      security:
+        - Sessao: []
+          Csrf: []
+      responses:
+        '204': {description: Candidato abandonado. Limpar a cópia privada sem afetar outros candidatos.}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '403': {$ref: '#/components/responses/OrigemInvalida'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '409': {$ref: '#/components/responses/Conflito'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /envios/{envio_id}/partes/{numero}:
+    parameters:
+      - {$ref: '#/components/parameters/EnvioId'}
+      - in: path
+        name: numero
+        required: true
+        description: Posição a partir de 1. Até 597 partes no Essencial.
+        schema: {type: integer, minimum: 1, maximum: 597}
+    put:
+      tags: [Envios]
+      operationId: enviarParte
+      summary: Confirmar uma parte ou repetir exatamente os mesmos bytes
+      description: >-
+        Partes de 8.388.608 bytes, exceto a última, de 1 a 8.388.608 bytes.
+        A posição determina o deslocamento. Uma duplicata não renova o prazo.
+      security:
+        - Sessao: []
+          Csrf: []
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        '200':
+          description: Contagem efetiva após persistência da parte.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [numero, bytes_confirmados, versao, vence_em]
+                properties:
+                  numero: {type: integer, minimum: 1, maximum: 597}
+                  bytes_confirmados: {$ref: '#/components/schemas/BytesEntrada'}
+                  versao: {$ref: '#/components/schemas/Versao'}
+                  vence_em: {$ref: '#/components/schemas/Instante'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '403': {$ref: '#/components/responses/OrigemInvalida'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '409': {$ref: '#/components/responses/Conflito'}
+        '410': {$ref: '#/components/responses/Expirado'}
+        '413': {$ref: '#/components/responses/Excesso'}
+        '415': {$ref: '#/components/responses/MidiaInvalida'}
+        '422': {$ref: '#/components/responses/Incompativel'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /envios/{envio_id}/verificacoes:
+    parameters:
+      - {$ref: '#/components/parameters/EnvioId'}
+    post:
+      tags: [Envios]
+      operationId: verificarPartes
+      summary: Conferir o arquivo local com as partes registradas nesta versão
+      description: >-
+        Comparar o conjunto completo recebido do navegador aos resumos calculados pelo servidor
+        ao gravar cada parte. Revalidar na retomada e após a última parte. Nunca ecoar os resumos
+        do arquivo ou indicar qual divergiu. Não alterar o progresso nem a validade.
+      security:
+        - Sessao: []
+          Csrf: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Verificacao'}
+      responses:
+        '204': {description: Conferência registrada para esta sessão e versão do envio.}
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '403': {$ref: '#/components/responses/OrigemInvalida'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '409': {$ref: '#/components/responses/Conflito'}
+        '410': {$ref: '#/components/responses/Expirado'}
+        '422': {$ref: '#/components/responses/Incompativel'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /envios/{envio_id}/finalizacao:
+    parameters:
+      - {$ref: '#/components/parameters/EnvioId'}
+    post:
+      tags: [Envios]
+      operationId: finalizarEnvio
+      summary: Fechar o original e solicitar inspeção assíncrona
+      description: >-
+        A primeira finalização exige todas as partes e uma conferência válida
+        da mesma sessão, envio e versão. Alterar qualquer parte invalida a conferência.
+        Uma repetição equivalente devolve o estado corrente. Alterar a intenção depois
+        do fechamento gera conflito. Uma prévia divergente requer nova escolha.
+      security:
+        - Sessao: []
+          Csrf: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Finalizacao'}
+            example: {acao: Analisar, versao: 2}
+      responses:
+        '202':
+          description: Original concluído e inspeção agendada. Ainda não confirma um pedido.
+          headers:
+            Location: {$ref: '#/components/headers/Local'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Envio'}
+        '200': {$ref: '#/components/responses/EstadoEnvio'}
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '403': {$ref: '#/components/responses/OrigemInvalida'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '409': {$ref: '#/components/responses/Conflito'}
+        '410': {$ref: '#/components/responses/Expirado'}
+        '422': {$ref: '#/components/responses/Incompativel'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /envios/{envio_id}/selecao:
+    parameters:
+      - {$ref: '#/components/parameters/EnvioId'}
+    put:
+      tags: [Envios]
+      operationId: revisarSelecao
+      summary: Calcular a prévia de uma nova seleção sem criar pedido
+      description: >-
+        A revisão identifica a análise e a seleção em conjunto.
+        Uma alteração invalida permissões anteriores sem renovar o prazo.
+        O excesso estimado é exibido na prévia e bloqueia o aceite.
+      security:
+        - Sessao: []
+          Csrf: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RevisaoSelecao'}
+      responses:
+        '200': {$ref: '#/components/responses/EstadoEnvio'}
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '403': {$ref: '#/components/responses/OrigemInvalida'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '409': {$ref: '#/components/responses/Conflito'}
+        '410': {$ref: '#/components/responses/Expirado'}
+        '422': {$ref: '#/components/responses/Incompativel'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /referencias/{referencia}:
+    get:
+      tags: [Envios]
+      operationId: recuperarReferencia
+      summary: Consultar a intenção na fonte de escrita sem reenviar o vídeo
+      parameters:
+        - {in: path, name: referencia, required: true, schema: {$ref: '#/components/schemas/Id'}}
+      responses:
+        '200':
+          description: O vínculo aceito tem prioridade sobre a expiração dos candidatos.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [referencia, envios]
+                properties:
+                  referencia: {$ref: '#/components/schemas/Id'}
+                  envios:
+                    type: array
+                    items: {$ref: '#/components/schemas/Id'}
+                    uniqueItems: true
+                    description: Candidatos disponíveis para reconciliar. Pode haver mais de um.
+                  pedido_id:
+                    $ref: '#/components/schemas/Id'
+                    description: Presente somente após o aceite.
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /pedidos:
+    post:
+      tags: [Pedidos]
+      operationId: confirmarPedido
+      summary: Aceitar a seleção revisada ou devolver o pedido equivalente
+      description: >-
+        Identidade única por titular e referência. Conferir a versão imutável do envio,
+        o conteúdo e a seleção inteira. Só responder 201 após o commit durável.
+      security:
+        - Sessao: []
+          Csrf: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Confirmacao'}
+            example:
+              envio_id: 52ac4681-e826-4caf-a9c4-87247fd651a1
+              referencia: 6a017859-0991-4970-98f2-f934a0d21688
+              revisao: 2
+              selecao: {inicio: '0', fim: '3', modo: Periodico, taxa: '1'}
+              confirmacoes: []
+      responses:
+        '201':
+          description: Primeiro aceite confirmado.
+          headers:
+            Location: {$ref: '#/components/headers/Local'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Pedido'}
+        '200': {$ref: '#/components/responses/EstadoPedido'}
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '403': {$ref: '#/components/responses/OrigemInvalida'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '409': {$ref: '#/components/responses/Conflito'}
+        '410': {$ref: '#/components/responses/Expirado'}
+        '422': {$ref: '#/components/responses/Incompativel'}
+        '429': {$ref: '#/components/responses/SemCapacidade'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+    get:
+      tags: [Pedidos]
+      operationId: listarPedidos
+      summary: Listar pedidos do titular por aceite mais recente
+      parameters:
+        - in: query
+          name: filtro
+          description: Sem filtro inclui todos. EmAndamento inclui Recebido e Processando.
+          schema: {type: string, enum: [EmAndamento, Concluido, Falhou]}
+        - {$ref: '#/components/parameters/Limite'}
+        - {$ref: '#/components/parameters/Cursor'}
+      responses:
+        '200':
+          description: Totais da conta inteira sem filtro nem paginação. Omitir cursor na última página.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [itens, em_andamento, zips_vigentes, consultado_em]
+                properties:
+                  itens:
+                    type: array
+                    items: {$ref: '#/components/schemas/Pedido'}
+                  em_andamento: {type: integer, minimum: 0}
+                  zips_vigentes: {type: integer, minimum: 0}
+                  consultado_em: {$ref: '#/components/schemas/Instante'}
+                  proximo_cursor: {$ref: '#/components/schemas/Cursor'}
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /pedidos/{pedido_id}:
+    parameters:
+      - {$ref: '#/components/parameters/PedidoId'}
+    get:
+      tags: [Pedidos]
+      operationId: consultarPedido
+      summary: Consultar o estado e a vigência atuais
+      responses:
+        '200': {$ref: '#/components/responses/EstadoPedido'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+  /pedidos/{pedido_id}/zip:
+    parameters:
+      - {$ref: '#/components/parameters/PedidoId'}
+    get:
+      tags: [Pedidos]
+      operationId: baixarZip
+      summary: Autorizar e transmitir uma versão publicada do resultado
+      description: >-
+        Revalidar sessão, titularidade, conclusão e validade antes de cada leitura.
+        Transferir pelo BFF sem redirecionar para o armazenamento.
+      parameters:
+        - in: header
+          name: Range
+          description: Uma faixa simples, inclusiva. Exemplos em bytes.
+          schema: {type: string, pattern: '^bytes=([0-9]+-[0-9]*|-[0-9]+)$'}
+          example: bytes=0-1023
+      responses:
+        '200':
+          description: ZIP completo.
+          headers:
+            Content-Disposition: {$ref: '#/components/headers/Anexo'}
+            Content-Length: {$ref: '#/components/headers/Tamanho'}
+            Accept-Ranges: {required: true, schema: {type: string, const: bytes}}
+          content:
+            application/zip:
+              schema: {type: string, format: binary}
+        '206':
+          description: Faixa de um ZIP já concluído e íntegro.
+          headers:
+            Content-Disposition: {$ref: '#/components/headers/Anexo'}
+            Content-Length: {$ref: '#/components/headers/Tamanho'}
+            Accept-Ranges: {required: true, schema: {type: string, const: bytes}}
+            Content-Range: {required: true, schema: {type: string, pattern: '^bytes [0-9]+-[0-9]+/[0-9]+$'}}
+          content:
+            application/zip:
+              schema: {type: string, format: binary}
+        '400': {$ref: '#/components/responses/Invalida'}
+        '401': {$ref: '#/components/responses/NaoAutenticado'}
+        '404': {$ref: '#/components/responses/NaoEncontrado'}
+        '409': {$ref: '#/components/responses/Conflito'}
+        '410': {$ref: '#/components/responses/Expirado'}
+        '416':
+          description: Faixa insatisfazível de resultado autorizado e vigente.
+          headers:
+            Content-Range: {required: true, schema: {type: string, pattern: '^bytes \*/[0-9]+$'}}
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problema'}
+        '503': {$ref: '#/components/responses/Indisponivel'}
+components:
+  securitySchemes:
+    Sessao:
+      type: apiKey
+      in: cookie
+      name: __Host-fiapx
+      description: Cookie opaco revogável, Secure, HttpOnly, SameSite=Lax e Path=/.
+    TransacaoOidc:
+      type: apiKey
+      in: cookie
+      name: __Host-fiapx-login
+      description: Correlação temporária HttpOnly para o retorno do provedor.
+    Csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: Token sincronizador da sessão, obtido por GET /sessao.
+  parameters:
+    EnvioId: {in: path, name: envio_id, required: true, schema: {$ref: '#/components/schemas/Id'}}
+    PedidoId: {in: path, name: pedido_id, required: true, schema: {$ref: '#/components/schemas/Id'}}
+    Limite: {in: query, name: limite, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+    Cursor: {in: query, name: cursor, schema: {$ref: '#/components/schemas/Cursor'}}
+  headers:
+    Local:
+      description: URL relativa autenticada da própria API.
+      required: true
+      schema: {type: string, format: uri-reference, pattern: '^/api/v1/(envios|pedidos)/[0-9a-f-]+$'}
+    Anexo:
+      required: true
+      description: Nome gerado por pedido, sem reutilizar o nome original.
+      schema: {type: string, example: 'attachment; filename="frames-698c9e9c-f6a0-4151-860b-6e36d91a722f.zip"'}
+    Tamanho:
+      description: Bytes do corpo desta resposta.
+      required: true
+      schema: {type: integer, minimum: 1, maximum: 4000000000}
+    Espera:
+      description: Aguardar pelo menos este número de segundos.
+      schema: {type: integer, minimum: 1}
+  responses:
+    EstadoEnvio:
+      description: Estado atual do candidato, inclusive correções pendentes ou recusa.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Envio'}
+    EstadoPedido:
+      description: Pedido vigente no histórico, com o mesmo protocolo do aceite.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Pedido'}
+    Invalida:
+      description: Sintaxe inválida, cursor incompatível ou transação de login inválida.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+    NaoAutenticado:
+      description: Sessão ou autenticação ausente, inválida ou encerrada.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+    OrigemInvalida:
+      description: Origem não permitida ou proteção CSRF incorreta.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+    NaoEncontrado:
+      description: Mesma resposta para recurso desconhecido, alheio ou já descartado.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+          example: {status: 404, codigo: NaoEncontrado, title: Recurso não encontrado}
+    Conflito:
+      description: Estado, revisão, conteúdo ou seleção incompatível com a operação.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+          example: {status: 409, codigo: ReferenciaDivergente, title: A referência já identifica uma seleção diferente.}
+    Expirado:
+      description: O titular consultou uma operação com prazo vencido ainda identificável.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+    Excesso:
+      description: Corpo, parte ou original acima do limite.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+    MidiaInvalida:
+      description: O corpo da parte deve usar application/octet-stream.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+    Incompativel:
+      description: Metadados, partes ou escolha fora das regras do produto.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+    SemCapacidade:
+      description: Recusa explícita por limite de admissão. Esta operação não criou um pedido.
+      headers:
+        Retry-After: {$ref: '#/components/headers/Espera'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+    Indisponivel:
+      description: Indisponibilidade temporária. Consultar a referência se o aceite for incerto.
+      headers:
+        Retry-After: {$ref: '#/components/headers/Espera'}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problema'}
+  schemas:
+    Id:
+      type: string
+      format: uuid
+      description: UUID opaco emitido pelo serviço. Conhecê-lo não concede acesso.
+    Instante:
+      type: string
+      format: date-time
+      pattern: 'Z$'
+    Versao: {type: integer, minimum: 1}
+    Cursor:
+      type: string
+      minLength: 1
+      description: Valor opaco vinculado ao titular, à consulta e ao filtro.
+    BytesEntrada: {type: integer, minimum: 1, maximum: 5000000000}
+    Nome:
+      type: string
+      minLength: 1
+      pattern: '^[^/\\\x00-\x1f\x7f]+\.([mM][pP]4|[aA][vV][iI]|[mM][oO][vV]|[mM][kK][vV]|[wW][mM][vV]|[fF][lL][vV]|[wW][eE][bB][mM])$'
+      description: Nome de exibição do titular. Validar a extensão sem distinguir caixa. Nunca usar como caminho.
+    Tempo:
+      type: string
+      pattern: '^(0|[1-9][0-9]*)(/[1-9][0-9]*)?$'
+      description: Segundos exatos, como 0, 15 ou 1001/30000. Denominador positivo.
+    Taxa:
+      type: string
+      pattern: '^(?=0*[1-9])[0-9]{1,9}(/(?=0*[1-9])[0-9]{1,9})?$'
+      description: Imagens por segundo. Validar o comprimento de cada termo antes de reduzir.
+    RazaoPositiva:
+      type: string
+      pattern: '^[1-9][0-9]*(/[1-9][0-9]*)?$'
+      description: Medida racional positiva da fonte. Não arredondar para a frequência nominal.
+    Plano:
+      type: object
+      required: [nome, disponivel, centavos_por_mes, segundos, entrada_bytes, zip_bytes]
+      properties:
+        nome: {type: string, enum: [Essencial, Pro, Max]}
+        disponivel: {type: boolean}
+        centavos_por_mes: {type: integer, minimum: 0, description: Valor ilustrativo em centavos de real.}
+        segundos: {type: integer, minimum: 1}
+        entrada_bytes: {type: integer, minimum: 1}
+        zip_bytes: {type: integer, minimum: 1}
+    NovoEnvio:
+      type: object
+      additionalProperties: false
+      required: [nome_original, bytes]
+      properties:
+        nome_original: {$ref: '#/components/schemas/Nome'}
+        bytes: {$ref: '#/components/schemas/BytesEntrada'}
+        referencia: {$ref: '#/components/schemas/Id'}
+    Selecao:
+      type: object
+      additionalProperties: false
+      description: >-
+        Intervalo do início inclusivo ao fim exclusivo, dentro da duração da faixa.
+        Em Periodico, omitir taxa equivale a 1. Em Centro não enviar taxa.
+        Nas respostas, devolver taxa reduzida sempre que o modo for Periodico.
+      required: [inicio, fim, modo]
+      properties:
+        inicio: {$ref: '#/components/schemas/Tempo'}
+        fim: {$ref: '#/components/schemas/Tempo'}
+        modo: {type: string, enum: [Periodico, Centro]}
+        taxa: {$ref: '#/components/schemas/Taxa'}
+      if:
+        properties: {modo: {const: Centro}}
+      then:
+        not: {required: [taxa]}
+    Fonte:
+      type: object
+      required: [duracao, largura, altura, cadencia]
+      properties:
+        duracao: {$ref: '#/components/schemas/Tempo'}
+        largura: {type: integer, minimum: 1, maximum: 1920}
+        altura: {type: integer, minimum: 1, maximum: 1920}
+        cadencia: {type: string, enum: [Constante, Variavel]}
+        fps: {$ref: '#/components/schemas/RazaoPositiva'}
+      if:
+        properties: {cadencia: {const: Constante}}
+      then:
+        required: [fps]
+      else:
+        not: {required: [fps]}
+      anyOf:
+        - properties: {largura: {maximum: 1080}}
+        - properties: {altura: {maximum: 1080}}
+      description: Matriz antes da orientação, lado menor até 1080. Só expor FPS em cadência constante.
+    Verificacao:
+      type: object
+      additionalProperties: false
+      required: [versao, partes]
+      properties:
+        versao: {$ref: '#/components/schemas/Versao'}
+        partes:
+          type: array
+          minItems: 1
+          maxItems: 597
+          description: Uma entrada por número confirmado nesta versão, em ordem crescente.
+          items:
+            type: object
+            additionalProperties: false
+            required: [numero, sha256]
+            properties:
+              numero: {type: integer, minimum: 1, maximum: 597}
+              sha256:
+                type: string
+                writeOnly: true
+                pattern: '^[a-f0-9]{64}$'
+                description: Resumo dos bytes locais desta parte. Não registrar nem devolver.
+    Finalizacao:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [acao, versao]
+          properties:
+            acao: {type: string, const: Analisar}
+            versao: {$ref: '#/components/schemas/Versao'}
+        - type: object
+          additionalProperties: false
+          required: [acao, versao, selecao, fonte_local, quantidade_local, previsao_local_bytes]
+          properties:
+            acao: {type: string, const: Extrair}
+            versao: {$ref: '#/components/schemas/Versao'}
+            selecao: {$ref: '#/components/schemas/Selecao'}
+            fonte_local:
+              $ref: '#/components/schemas/Fonte'
+              unevaluatedProperties: false
+            quantidade_local: {type: integer, minimum: 1}
+            previsao_local_bytes: {type: integer, minimum: 1, maximum: 4000000000}
+          description: Autoriza o aceite automático somente se a verificação do servidor permitir.
+    RevisaoSelecao:
+      type: object
+      additionalProperties: false
+      required: [revisao, selecao]
+      properties:
+        revisao: {$ref: '#/components/schemas/Versao'}
+        selecao: {$ref: '#/components/schemas/Selecao'}
+    Alertas:
+      type: array
+      uniqueItems: true
+      items: {type: string, enum: [ReusoDeQuadro, PrevisaoIncerta]}
+    Confirmacao:
+      type: object
+      additionalProperties: false
+      required: [envio_id, referencia, revisao, selecao, confirmacoes]
+      properties:
+        envio_id: {$ref: '#/components/schemas/Id'}
+        referencia: {$ref: '#/components/schemas/Id'}
+        revisao: {$ref: '#/components/schemas/Versao'}
+        selecao: {$ref: '#/components/schemas/Selecao'}
+        confirmacoes: {$ref: '#/components/schemas/Alertas'}
+    PrevisaoZip:
+      oneOf:
+        - type: object
+          required: [base, bytes, amostras]
+          properties:
+            base: {type: string, const: Amostras}
+            bytes: {type: integer, minimum: 1}
+            amostras: {type: integer, minimum: 1, maximum: 5}
+        - type: object
+          required: [base]
+          properties:
+            base: {type: string, const: Incerta}
+          not:
+            anyOf:
+              - required: [bytes]
+              - required: [amostras]
+    Previa:
+      type: object
+      description: >-
+        A taxa máxima vale para este trecho. Alertas exigem autorização explícita.
+        AcimaDoLimite impede qualquer confirmação. Corrigir a seleção antes de continuar.
+      required: [selecao, taxa_maxima, quantidade, reusos, previsao, situacao, alertas]
+      properties:
+        selecao: {$ref: '#/components/schemas/Selecao'}
+        taxa_maxima: {$ref: '#/components/schemas/RazaoPositiva'}
+        quantidade: {type: integer, minimum: 1}
+        reusos: {type: integer, minimum: 0}
+        alternativa_sem_reuso:
+          $ref: '#/components/schemas/Selecao'
+          description: >-
+            Sugestão P-01 para o mesmo início e fim. Pelo índice temporal, o servidor
+            escolhe a maior taxa predefinida estritamente inferior à selecionada
+            que não repita quadros. Se nenhuma servir, oferece Centro.
+            A sugestão preserva a seleção e a revisão vigentes.
+          if: {properties: {modo: {const: Periodico}}}
+          then: {required: [taxa]}
+        previsao: {$ref: '#/components/schemas/PrevisaoZip'}
+        situacao: {type: string, enum: [Compativel, AcimaDoLimite, RequerConfirmacao]}
+        alertas: {$ref: '#/components/schemas/Alertas'}
+      allOf:
+        - if: {properties: {reusos: {minimum: 1}}}
+          then:
+            required: [alternativa_sem_reuso]
+            properties:
+              selecao: {properties: {modo: {const: Periodico}}}
+              quantidade: {minimum: 2}
+              alertas: {contains: {const: ReusoDeQuadro}}
+          else:
+            not: {required: [alternativa_sem_reuso]}
+            properties: {alertas: {not: {contains: {const: ReusoDeQuadro}}}}
+        - if: {properties: {previsao: {properties: {base: {const: Incerta}}}}}
+          then:
+            properties: {alertas: {contains: {const: PrevisaoIncerta}}}
+          else:
+            properties: {alertas: {not: {contains: {const: PrevisaoIncerta}}}}
+        - if:
+            properties:
+              previsao:
+                required: [bytes]
+                properties: {bytes: {exclusiveMinimum: 4000000000}}
+          then:
+            properties: {situacao: {const: AcimaDoLimite}}
+          else:
+            if: {properties: {alertas: {minItems: 1}}}
+            then: {properties: {situacao: {const: RequerConfirmacao}}}
+            else: {properties: {situacao: {const: Compativel}}}
+    Envio:
+      type: object
+      required: [envio_id, referencia, nome_original, estado, versao, bytes, bytes_confirmados]
+      properties:
+        envio_id: {$ref: '#/components/schemas/Id'}
+        referencia: {$ref: '#/components/schemas/Id'}
+        nome_original: {$ref: '#/components/schemas/Nome'}
+        estado: {type: string, enum: [Transferindo, Analisando, AguardandoEscolha, Vinculado, Recusado, Abandonado]}
+        versao: {$ref: '#/components/schemas/Versao'}
+        bytes: {$ref: '#/components/schemas/BytesEntrada'}
+        bytes_confirmados: {type: integer, minimum: 0, maximum: 5000000000}
+        partes_confirmadas:
+          type: array
+          uniqueItems: true
+          items: {type: integer, minimum: 1, maximum: 597}
+        vence_em:
+          $ref: '#/components/schemas/Instante'
+          description: Prazo de inatividade, análise ou escolha conforme o estado.
+        fonte: {$ref: '#/components/schemas/Fonte'}
+        revisao: {$ref: '#/components/schemas/Versao'}
+        previa: {$ref: '#/components/schemas/Previa'}
+        motivo: {$ref: '#/components/schemas/Motivo'}
+        pedido_id:
+          $ref: '#/components/schemas/Id'
+          description: Vínculo vencedor ou protocolo recuperado ao encerrar uma cópia equivalente.
+      oneOf:
+        - properties: {estado: {const: Transferindo}}
+          required: [vence_em, partes_confirmadas]
+        - properties: {estado: {const: Analisando}}
+          required: [vence_em]
+        - properties: {estado: {const: AguardandoEscolha}}
+          required: [fonte, revisao, vence_em]
+        - properties: {estado: {const: Vinculado}}
+          required: [pedido_id]
+        - properties: {estado: {enum: [Recusado, Abandonado]}}
+          required: [motivo]
+      if: {properties: {estado: {enum: [Transferindo, Analisando, AguardandoEscolha, Recusado]}}}
+      then: {not: {required: [pedido_id]}}
+    Pedido:
+      type: object
+      required: [pedido_id, referencia, versao, nome_original, aceito_em, estado, etapa, selecao, quantidade_prevista]
+      properties:
+        pedido_id: {$ref: '#/components/schemas/Id'}
+        referencia: {$ref: '#/components/schemas/Id'}
+        versao: {$ref: '#/components/schemas/Versao'}
+        nome_original: {$ref: '#/components/schemas/Nome'}
+        aceito_em: {$ref: '#/components/schemas/Instante'}
+        encerrado_em: {$ref: '#/components/schemas/Instante'}
+        historico_ate: {$ref: '#/components/schemas/Instante'}
+        estado: {type: string, enum: [Recebido, Processando, Concluido, Falhou]}
+        etapa: {type: string, enum: [Fila, Extracao, PreparacaoZip, Verificacao, Encerrado]}
+        percentual_etapa: {type: integer, minimum: 0, maximum: 100}
+        selecao: {$ref: '#/components/schemas/Selecao'}
+        quantidade_prevista: {type: integer, minimum: 1}
+        resultado: {$ref: '#/components/schemas/Resultado'}
+        motivo: {$ref: '#/components/schemas/Motivo'}
+        aviso: {type: string, enum: [Pendente, Confirmado]}
+      oneOf:
+        - properties: {estado: {const: Recebido}, etapa: {const: Fila}}
+        - properties:
+            estado: {const: Processando}
+            etapa: {enum: [Fila, Extracao, PreparacaoZip, Verificacao]}
+            percentual_etapa: {maximum: 99}
+        - properties:
+            estado: {const: Concluido}
+            etapa: {const: Encerrado}
+            percentual_etapa: {const: 100}
+          required: [encerrado_em, historico_ate, percentual_etapa, resultado]
+        - properties: {estado: {const: Falhou}, etapa: {const: Encerrado}}
+          required: [encerrado_em, historico_ate, motivo, aviso]
+      allOf:
+        - if: {properties: {estado: {enum: [Recebido, Processando]}}}
+          then:
+            not:
+              anyOf:
+                - required: [encerrado_em]
+                - required: [historico_ate]
+        - if:
+            anyOf:
+              - properties: {etapa: {const: Fila}}
+              - properties: {estado: {const: Falhou}}
+          then: {not: {required: [percentual_etapa]}}
+        - if: {properties: {estado: {const: Concluido}}}
+          else: {not: {required: [resultado]}}
+        - if: {properties: {estado: {const: Falhou}}}
+          else:
+            not:
+              anyOf:
+                - required: [aviso]
+                - required: [motivo]
+    Resultado:
+      type: object
+      required: [quantidade, bytes, nome_zip, vence_em, vigencia]
+      properties:
+        quantidade: {type: integer, minimum: 1}
+        bytes: {type: integer, minimum: 1, maximum: 4000000000}
+        nome_zip: {type: string, pattern: '^frames-[0-9a-f-]+\.zip$'}
+        vence_em: {$ref: '#/components/schemas/Instante'}
+        vigencia: {type: string, enum: [Vigente, Expirado]}
+        download: {type: string, format: uri-reference, pattern: '^/api/v1/pedidos/[0-9a-f-]+/zip$'}
+      if: {properties: {vigencia: {const: Vigente}}}
+      then: {required: [download]}
+      else: {not: {required: [download]}}
+    Motivo:
+      type: object
+      required: [codigo, mensagem, acao]
+      properties:
+        codigo: {type: string, pattern: '^[A-Z][A-Za-z0-9]+$'}
+        mensagem: {type: string, description: Mensagem segura do catálogo de produto.}
+        acao: {type: string, description: Orientação ao titular em português.}
+    Problema:
+      type: object
+      required: [status, codigo, title]
+      properties:
+        status: {type: integer, minimum: 400, maximum: 599}
+        codigo: {type: string, pattern: '^[A-Z][A-Za-z0-9]+$'}
+        title: {type: string}
+        detail: {type: string}
+        campos:
+          type: array
+          items:
+            type: object
+            required: [campo, motivo]
+            properties:
+              campo: {type: string}
+              motivo: {type: string}

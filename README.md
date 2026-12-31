@@ -4,7 +4,9 @@ FIAPX Frames é a solução da equipe PytStop para o desafio de processamento de
 
 O usuário envia um vídeo, escolhe o trecho e a taxa de extração e acompanha o processamento na sua conta. Quando o vídeo fica pronto, pode baixar um ZIP com as imagens. Se ocorrer uma falha, o sistema deve avisá-lo. O desafio é processar vários vídeos em paralelo sem perder pedidos nem misturar os resultados.
 
-**Status** · O [design funcional](docs/requisitos/fase5/design-funcional.md) já tem uma demonstração local. A arquitetura e a implementação da aplicação continuam em aberto.
+**Status** · O protótipo da entrega 0 foi aprovado. A [proposta de arquitetura e planejamento](docs/planejamento/fase5/README.md) está em revisão. A implementação da aplicação é a etapa seguinte.
+
+Comece pela [decisão de arquitetura](docs/arquitetura/README.md) ou compare [duas fontes com o mesmo FPS médio](docs/prototipos/quadros-variaveis.html). O estudo interativo explora uma decisão pendente sem alterar o protótipo principal.
 
 Abra o [protótipo interativo](docs/prototipos/fiap-x.html) no navegador a partir da cópia local. Em **Baixar vídeo**, escolha um dos 20 exemplos. Clique em **Extrair imagens** e acompanhe a evolução em **Meus pedidos**. A demonstração gera um ZIP de miniaturas ilustradas. O [roteiro de validação](docs/requisitos/fase5/design-funcional.md#teste-local-da-interface) inclui fila, retomada, falha e expiração.
 
@@ -12,6 +14,7 @@ Abra o [protótipo interativo](docs/prototipos/fiap-x.html) no navegador a parti
 
 | Documento | Conteúdo |
 |---|---|
+| [Planejamento da fase 5](docs/planejamento/fase5/README.md) | Entrevistas simuladas, domínio, C4, decisões, API, testes, operação e plano de entrega |
 | [Requisitos e entregáveis](docs/requisitos/README.md) | Índice dos documentos e referências ao enunciado da FIAP |
 | [Design e entregas](docs/requisitos/fase5/design-funcional.md) | Fluxo de extração, comparação de planos e testes por entrega |
 | [Enunciado](docs/requisitos/fase5/desafio-tech-fase-5.md) | Desafio, projeto-base, requisitos e apresentação de até 10 minutos |

@@ -4,6 +4,8 @@
 
 | Documento | Conteúdo |
 |---|---|
+| [Planejamento e arquitetura](../planejamento/fase5/README.md) | Proposta técnica, casos de uso e rastreabilidade |
+| [Refinamento funcional](fase5/refinamento.md) | Seis propostas a validar e ordem de leitura da especificação |
 | [Design e entregas](fase5/design-funcional.md) | Fluxo atual, [protótipo local](../prototipos/fiap-x.html), limites e testes por entrega |
 | [Enunciado da fase 5](fase5/desafio-tech-fase-5.md) | Transcrição das páginas 2 a 4 do desafio da FIAP |
 | [Análise de lacunas da fase 5](fase5/gap-analysis-fase-5.md) | Engenharia reversa do projeto-base com referências às linhas do código original |
