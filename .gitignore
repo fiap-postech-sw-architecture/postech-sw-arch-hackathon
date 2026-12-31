@@ -1,0 +1,12 @@
+# Ambiente local
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Apostilas de uso individual e extrações locais da FIAP.
+/materiais/
+/docs/superpowers/research/
+/docs/superpowers/plans/
+*.[pP][dD][fF]
+/projeto-fiapx.zip
