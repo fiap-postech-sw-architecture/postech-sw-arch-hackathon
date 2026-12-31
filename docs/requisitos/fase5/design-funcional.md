@@ -15,8 +15,8 @@ O pedido avança sozinho em cerca de 14 s quando há vaga. Fechar a janela de st
 | Experimente | Resultado visível |
 |---|---|
 | Abra “Voo sobre a serra.mp4” com o vídeo inteiro e `1/3`. | 2.400 PNGs e cerca de 3,6 GB. “Plano atual · Essencial” abre a comparação. O convite para ampliar limites fica oculto. |
-| Selecione “1 por segundo”. | 7.200 PNGs e cerca de 10,8 GB. Surgem “Precisa de limites maiores?” e a sugestão de usar `1/3`. Só mudar a seleção após ação da pessoa. |
-| Compare Pro e Max, clique nos dois planos e volte. Aceite a sugestão. | “Em breve” identifica cada plano. Ao voltar, a escolha foi mantida. Após reduzir a frequência, o convite desaparece. |
+| Selecione “1 por segundo”. | 7.200 PNGs e cerca de 10,8 GB. “Extrair imagens” fica desabilitado. Surgem “Precisa de limites maiores?” e a sugestão de usar `1/3`. Nenhum pedido é criado. |
+| Compare Pro e Max, clique nos dois planos e volte. Aceite a sugestão. | “Em breve” identifica cada plano. Ao voltar, a escolha foi mantida. Após reduzir a frequência, o convite desaparece e o botão de extração volta a funcionar. |
 | Selecione “Trecho de 15 s” e “Máx. 60/s”. Depois abra “Baixar vídeo” e selecione “Barcos na enseada.mov”. | O primeiro trecho gera 900 imagens. A segunda fonte dura 15 s e tem 15 FPS. “Todos os quadros” passa a 225 PNGs. Digitar `16` impede o envio. |
 | Escolha “Pinheiros no outono.mp4”, use 1 imagem/s e clique em “Extrair imagens”. Feche o status e volte por “Meus pedidos”. | “Ver status” acompanha envio, confirmação, fila, extração e preparação do ZIP. Ao concluir, “Baixar ZIP” entrega três PNGs com marcas 0, 30 e 60. |
 | Inicie três pedidos em sequência. Escolha “Metrô de madrugada.mp4” em um deles. | O envio desse vídeo se reconecta sozinho. Com duas extrações simultâneas, o terceiro pedido espera na fila. O progresso de cada pedido continua ao consultar outro. |
@@ -45,7 +45,7 @@ Antes de anunciar suporte a 2 h, registrar os resultados da entrega 5. Antes da 
 1. Selecionar o arquivo. Mostrar tamanho, duração, dimensões e FPS quando conhecidos. A seleção inicial cobre o vídeo inteiro. O padrão proposto para um novo pedido continua em 1 imagem/s quando compatível. A demonstração abre com `1/3` já escolhido. Se os dados locais forem insuficientes, pedir autorização para analisar o arquivo no servidor, aproveitar a transferência e aguardar a confirmação da seleção antes de criar o pedido.
 2. Marcar o trecho. Dois marcadores e campos de tempo editáveis definem o intervalo. Exigir `0 ≤ início < fim ≤ duração`. O início entra, o fim fica de fora. Preservar a duração exata, inclusive em vídeos com menos de 1 s. O protótipo permite ajustar segundos inteiros. Recortar a extração mantém o envio do arquivo original inteiro.
 3. Ajustar a frequência. A primeira posição seleciona uma única imagem no meio do trecho. As demais oferecem taxas periódicas e o campo aceita inteiros ou frações positivas. Para taxa constante, o máximo é o FPS exato da fonte. Um vídeo de 15 FPS aceita 15 e recusa 16 tanto na tela quanto no servidor. Testar também 12, 24, 30, 60 e `30000/1001` FPS, sem arredondar este último para 30. Se o próprio padrão exceder a fonte, pedir uma escolha compatível.
-4. Conferir a previsão. Atualizar quantidade, tamanho estimado e aviso a cada mudança. Explicar a base do cálculo. Na aplicação, usar amostras do próprio vídeo quando disponíveis e indicar quando faltarem dados para estimar. Se a previsão superar 4 GB, oferecer trecho menor ou taxa menor. Só aplicar a mudança por ação explícita. Permitir prosseguir com o aviso.
+4. Conferir a previsão. Atualizar quantidade, tamanho estimado e aviso a cada mudança. Explicar a base do cálculo. Na aplicação, usar amostras do próprio vídeo quando disponíveis e indicar quando faltarem dados para estimar. No protótipo, desabilitar “Extrair imagens” enquanto o trecho ou a frequência forem inválidos ou a previsão superar os 4 GB do Essencial. Explicar o motivo e oferecer ajuste sem mudar a seleção automaticamente. Reativar o botão assim que todas as condições forem atendidas, inclusive no limite exato.
 5. Confirmar. Revalidar o arquivo e a escolha no servidor. Se a análise mudar o que a tela permitia, explicar a divergência e pedir correção antes do aceite. Gravar intervalo, modo e taxa efetiva no histórico. Na mesma conta e referência, comparar também os bytes do original. Frações equivalentes, como `2/6` e `1/3`, recuperam o mesmo pedido. Mudar o intervalo ou alternar entre centro e taxa periódica gera conflito, mesmo se a contagem for igual.
 
 Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para inteiros `k ≥ 0` enquanto o instante for menor que o fim. Calcular `⌈D × p/q⌉` com a fração exata. Escolher o quadro em exibição no instante. Em um vídeo de 2 s, “1 no meio” captura em 1 s e `1/3` captura em 0 s.
@@ -70,7 +70,8 @@ Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para
 |---|---|
 | Original com 5.000.000.000 bytes ou 7.200 s | Aceitar no limite. Um byte ou 0,1 s a mais impede o aceite, mesmo para trecho de 15 s. |
 | 240, 241 ou 900 imagens válidas | Aceitar as três contagens se o ZIP couber. Retirar o antigo teto por quantidade. |
-| Estimativa acima do limite, ZIP com 4.000.000.000 bytes | Publicar o ZIP íntegro, inclusive com o índice final conferido. |
+| Previsão de 3.999 MB e de 4.000,5 MB no protótipo | A 1,5 MB por PNG, permitir 2.666 imagens e bloquear 2.667. Comparar antes do arredondamento. Com trecho ou taxa inválidos, manter o bloqueio até corrigir todos os campos. |
+| Estimativa dentro do limite, ZIP com 4.000.000.000 bytes | Publicar o ZIP íntegro, inclusive com o índice final conferido. |
 | Estimativa abaixo do limite, ZIP com 4.000.000.001 bytes | Interromper assim que o excesso for certo. Registrar falha, orientar ajuste e avisar o titular. Nenhum download parcial ou segundo volume. |
 
 ## Envio, fila e resultado
