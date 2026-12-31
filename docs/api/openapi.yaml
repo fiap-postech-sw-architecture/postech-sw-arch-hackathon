@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: FIAPX Frames · API do navegador
-  version: 1.0.0-proposta.1
+  version: 1.0.0-proposta.2
   description: >-
     Contrato proposto para o BFF de Pedidos. Apenas a sessão determina o titular.
     Todas as operações exigem HTTPS. As respostas usam Cache-Control private, no-store.
@@ -639,7 +639,7 @@ components:
     Taxa:
       type: string
       pattern: '^(?=0*[1-9])[0-9]{1,9}(/(?=0*[1-9])[0-9]{1,9})?$'
-      description: Imagens por segundo. Validar o comprimento de cada termo antes de reduzir.
+      description: Instantes de captura por segundo. Validar o comprimento de cada termo antes de reduzir.
     RazaoPositiva:
       type: string
       pattern: '^[1-9][0-9]*(/[1-9][0-9]*)?$'
@@ -730,7 +730,7 @@ components:
             versao: {$ref: '#/components/schemas/Versao'}
         - type: object
           additionalProperties: false
-          required: [acao, versao, selecao, fonte_local, quantidade_local, previsao_local_bytes]
+          required: [acao, versao, selecao, fonte_local, quantidade_local, omitidas_locais, previsao_local_bytes]
           properties:
             acao: {type: string, const: Extrair}
             versao: {$ref: '#/components/schemas/Versao'}
@@ -738,9 +738,15 @@ components:
             fonte_local:
               $ref: '#/components/schemas/Fonte'
               unevaluatedProperties: false
-            quantidade_local: {type: integer, minimum: 1}
+            quantidade_local: {type: integer, minimum: 1, description: PNGs previstos após pular repetições.}
+            omitidas_locais: {$ref: '#/components/schemas/Omitidas'}
             previsao_local_bytes: {type: integer, minimum: 1, maximum: 4000000000}
-          description: Autoriza o aceite automático somente se a verificação do servidor permitir.
+          description: O aceite automático exige prévia compatível com a análise do servidor, inclusive nas duas contagens.
+          allOf:
+            - if: {properties: {selecao: {properties: {modo: {const: Centro}}}}}
+              then: {properties: {quantidade_local: {const: 1}, omitidas_locais: {const: 0}}}
+            - if: {properties: {fonte_local: {properties: {cadencia: {const: Constante}}}}}
+              then: {properties: {omitidas_locais: {const: 0}}}
     RevisaoSelecao:
       type: object
       additionalProperties: false
@@ -748,10 +754,18 @@ components:
       properties:
         revisao: {$ref: '#/components/schemas/Versao'}
         selecao: {$ref: '#/components/schemas/Selecao'}
+    Omitidas:
+      type: integer
+      minimum: 0
+      description: >-
+        Capturas puladas porque o mesmo quadro de origem já foi selecionado.
+        Somar aos PNGs para obter o número de instantes solicitados.
+        Se positivo, informar o total ao titular sem pedir confirmação.
     Alertas:
       type: array
+      description: Somente condições que exigem autorização do titular.
       uniqueItems: true
-      items: {type: string, enum: [ReusoDeQuadro, PrevisaoIncerta]}
+      items: {type: string, const: PrevisaoIncerta}
     Confirmacao:
       type: object
       additionalProperties: false
@@ -781,37 +795,21 @@ components:
     Previa:
       type: object
       description: >-
-        A taxa máxima vale para este trecho. Alertas exigem autorização explícita.
-        AcimaDoLimite impede qualquer confirmação. Corrigir a seleção antes de continuar.
-      required: [selecao, taxa_maxima, quantidade, reusos, previsao, situacao, alertas]
+        A taxa máxima vale para este trecho. O cálculo do ZIP considera um PNG
+        por quadro de origem selecionado, independentemente do conteúdo visual.
+        Omissões são informativas. AcimaDoLimite impede qualquer confirmação.
+      required: [selecao, taxa_maxima, quantidade, omitidas, previsao, situacao, alertas]
       properties:
         selecao: {$ref: '#/components/schemas/Selecao'}
         taxa_maxima: {$ref: '#/components/schemas/RazaoPositiva'}
-        quantidade: {type: integer, minimum: 1}
-        reusos: {type: integer, minimum: 0}
-        alternativa_sem_reuso:
-          $ref: '#/components/schemas/Selecao'
-          description: >-
-            Sugestão P-01 para o mesmo início e fim. Pelo índice temporal, o servidor
-            escolhe a maior taxa predefinida estritamente inferior à selecionada
-            que não repita quadros. Se nenhuma servir, oferece Centro.
-            A sugestão preserva a seleção e a revisão vigentes.
-          if: {properties: {modo: {const: Periodico}}}
-          then: {required: [taxa]}
+        quantidade: {type: integer, minimum: 1, description: PNGs previstos após pular repetições.}
+        omitidas: {$ref: '#/components/schemas/Omitidas'}
         previsao: {$ref: '#/components/schemas/PrevisaoZip'}
         situacao: {type: string, enum: [Compativel, AcimaDoLimite, RequerConfirmacao]}
         alertas: {$ref: '#/components/schemas/Alertas'}
       allOf:
-        - if: {properties: {reusos: {minimum: 1}}}
-          then:
-            required: [alternativa_sem_reuso]
-            properties:
-              selecao: {properties: {modo: {const: Periodico}}}
-              quantidade: {minimum: 2}
-              alertas: {contains: {const: ReusoDeQuadro}}
-          else:
-            not: {required: [alternativa_sem_reuso]}
-            properties: {alertas: {not: {contains: {const: ReusoDeQuadro}}}}
+        - if: {properties: {selecao: {properties: {modo: {const: Centro}}}}}
+          then: {properties: {quantidade: {const: 1}, omitidas: {const: 0}}}
         - if: {properties: {previsao: {properties: {base: {const: Incerta}}}}}
           then:
             properties: {alertas: {contains: {const: PrevisaoIncerta}}}
@@ -866,9 +864,14 @@ components:
           required: [motivo]
       if: {properties: {estado: {enum: [Transferindo, Analisando, AguardandoEscolha, Recusado]}}}
       then: {not: {required: [pedido_id]}}
+      allOf:
+        - if:
+            required: [fonte]
+            properties: {fonte: {properties: {cadencia: {const: Constante}}}}
+          then: {properties: {previa: {properties: {omitidas: {const: 0}}}}}
     Pedido:
       type: object
-      required: [pedido_id, referencia, versao, nome_original, aceito_em, estado, etapa, selecao, quantidade_prevista]
+      required: [pedido_id, referencia, versao, nome_original, aceito_em, estado, etapa, selecao, quantidade_prevista, omitidas]
       properties:
         pedido_id: {$ref: '#/components/schemas/Id'}
         referencia: {$ref: '#/components/schemas/Id'}
@@ -881,7 +884,8 @@ components:
         etapa: {type: string, enum: [Fila, Extracao, PreparacaoZip, Verificacao, Encerrado]}
         percentual_etapa: {type: integer, minimum: 0, maximum: 100}
         selecao: {$ref: '#/components/schemas/Selecao'}
-        quantidade_prevista: {type: integer, minimum: 1}
+        quantidade_prevista: {type: integer, minimum: 1, description: PNGs da prévia aceita.}
+        omitidas: {$ref: '#/components/schemas/Omitidas'}
         resultado: {$ref: '#/components/schemas/Resultado'}
         motivo: {$ref: '#/components/schemas/Motivo'}
         aviso: {type: string, enum: [Pendente, Confirmado]}
@@ -899,6 +903,12 @@ components:
         - properties: {estado: {const: Falhou}, etapa: {const: Encerrado}}
           required: [encerrado_em, historico_ate, motivo, aviso]
       allOf:
+        - if: {properties: {selecao: {properties: {modo: {const: Centro}}}}}
+          then:
+            properties:
+              quantidade_prevista: {const: 1}
+              omitidas: {const: 0}
+              resultado: {properties: {quantidade: {const: 1}, omitidas: {const: 0}}}
         - if: {properties: {estado: {enum: [Recebido, Processando]}}}
           then:
             not:
@@ -920,9 +930,11 @@ components:
                 - required: [motivo]
     Resultado:
       type: object
-      required: [quantidade, bytes, nome_zip, vence_em, vigencia]
+      description: Conferir quantidade e omitidas com a prévia aceita antes de publicar o resultado.
+      required: [quantidade, omitidas, bytes, nome_zip, vence_em, vigencia]
       properties:
-        quantidade: {type: integer, minimum: 1}
+        quantidade: {type: integer, minimum: 1, description: PNGs efetivamente presentes no ZIP.}
+        omitidas: {$ref: '#/components/schemas/Omitidas'}
         bytes: {type: integer, minimum: 1, maximum: 4000000000}
         nome_zip: {type: string, pattern: '^frames-[0-9a-f-]+\.zip$'}
         vence_em: {$ref: '#/components/schemas/Instante'}

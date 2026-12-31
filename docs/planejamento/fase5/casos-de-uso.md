@@ -4,7 +4,7 @@
 
 O objetivo do titular é baixar as imagens correspondentes à seleção feita em um vídeo seu. O aceite é o ponto a partir do qual o serviço tem de recuperar o trabalho sozinho. Antes dele, a referência permite descobrir o que ocorreu com o envio. Depois dele, o pedido tem identificador e desfecho próprio.
 
-O [design mais recente](../../requisitos/fase5/design-funcional.md#mudanças-na-v03) prevalece sobre os valores antigos da v0.3. CA-19 atualizado, CA-21 e RF-015 estão em [Planos e limites](../../requisitos/fase5/design-funcional.md#planos-e-limites). P-01 a P-04 remetem às [propostas das entrevistas](descoberta.md#decisões-a-validar). P-05 e P-06 são propostas técnicas do [refinamento](../../requisitos/fase5/refinamento.md). Os exemplos em Gherkin são critérios de planejamento. A execução na aplicação depende das entregas indicadas.
+O [design mais recente](../../requisitos/fase5/design-funcional.md#mudanças-na-v03) prevalece sobre os valores antigos da v0.3. CA-19 atualizado, CA-21 e RF-015 estão em [Planos e limites](../../requisitos/fase5/design-funcional.md#planos-e-limites). P-01 foi aprovada. P-02 a P-04 remetem às [propostas das entrevistas](descoberta.md#decisões-a-validar). P-05 e P-06 são propostas técnicas do [refinamento](../../requisitos/fase5/refinamento.md). Os exemplos em Gherkin são critérios de planejamento. A execução na aplicação depende das entregas indicadas.
 
 | Caso | Objetivo | Primeiro ensaio proposto |
 |---|---|---|
@@ -85,14 +85,14 @@ RF-002, RF-003, RF-005, RF-006 · RN-002, RN-004, RN-005 · CA-05, CA-18, CA-19 
 1. Definir início inclusivo e fim exclusivo dentro do vídeo. O intervalo precisa ter duração positiva. Oferecer marcadores e campos editáveis. Preservar a duração real de um clipe com menos de um segundo.
 2. Escolher uma imagem no centro ou uma taxa periódica positiva. Na opção periódica, aceitar inteiro ou fração com até nove algarismos por termo antes de simplificar. O padrão de 1 imagem/s, inclusive no campo vazio, depende de compatibilidade com a fonte. O modo central é explícito.
 3. Limitar o controle ao FPS exato para fonte constante. Revalidar também a digitação e a troca de arquivo. Uma escolha de máximo acompanha a nova fonte. Uma taxa explícita incompatível exige correção.
-4. Exibir frequência por extenso, primeiro instante, quantidade e estimativa de tamanho. Mostrar como a estimativa foi calculada. Em um trecho de duração `D`, a taxa `p/q` prevê `⌈D × p/q⌉` capturas desde o início do trecho. O modo central prevê uma.
+4. Exibir frequência por extenso, primeiro instante, quantidade e estimativa de tamanho. Mostrar como a estimativa foi calculada. Em um trecho de duração `D`, a taxa `p/q` prevê `⌈D × p/q⌉` instantes desde o início do trecho. O modo central prevê um.
 5. Liberar a ação com todos os campos válidos e a previsão até 4.000.000.000 bytes. Se ultrapassar, explicar a restrição e oferecer ajuste e UC-04. Nenhuma sugestão muda a escolha sem ação do titular.
 
 Uma taxa de 16 imagens/s em 15 FPS, ou de 30 em `30000/1001` FPS, impede a confirmação. Mostrar o motivo junto ao campo. Se houver mais de um erro, corrigir apenas um mantém o botão desabilitado. A comparação de tamanho usa o valor anterior ao arredondamento. Uma simulação de 1,5 MB por imagem permite 2.666 e bloqueia 2.667 imagens.
 
-Alternativas em avaliação no produto real, sujeitas a validação antes da implementação.
+Regras de prévia e confirmação.
 
-- P-01 · Em fonte com FPS variável, conferir os quadros efetivamente exibidos no trecho. Propor como teto a razão entre o número de quadros que ficam em exibição por tempo positivo no trecho e a duração dele. Mesmo dentro desse teto, uma grade periódica pode reutilizar um quadro. Mostrar quantas capturas o reutilizam, oferecer uma taxa menor ou a captura central e exigir confirmação para manter a repetição.
+- P-01 aprovada · Em fonte com FPS variável, propor como teto a razão entre os quadros exibidos por tempo positivo no trecho e a duração dele. Ao encontrar outra ocorrência do mesmo quadro, pular a captura sem deslocar a grade. Exibir a contagem de PNGs mantidos e calcular a previsão com ela. Quando houver capturas puladas, exibir o total e o motivo sem pedir confirmação.
 - P-03 · Se o servidor já validou os metadados, mas o tamanho é incerto, explicar que o ZIP poderá exceder o limite e pedir confirmação do risco. Não apresentar a incerteza como zero nem sugerir upgrade sem previsão de excesso. Se faltarem metadados essenciais, voltar a UC-02.
 - Uma nova análise ou alteração da escolha exige reavaliar os avisos e obter novamente as confirmações pertinentes. O aviso de incerteza não permite ignorar um excesso conhecido.
 
@@ -105,12 +105,13 @@ Cenário: Duas seleções geram um PNG em momentos diferentes
   Então a central usa o quadro 12 em 1 s
   E a periódica usa o quadro 0 em 0 s
 
-Cenário: Um mesmo quadro cobre dois instantes na proposta P-01
+Cenário: Um mesmo quadro cobre dois instantes em P-01
   Dado um vídeo de 2 s com inícios de quadro em 0 s, 1,2 s, 1,5 s e 1,8 s
   Quando escolho uma imagem por segundo no vídeo inteiro
-  Então o sistema informa que uma das duas capturas reutiliza o primeiro quadro
-  E pede minha confirmação antes de manter essa escolha
-  E se eu confirmar, o ZIP deve conter as posições de 0 s e 1 s
+  Então vejo um PNG previsto e um aviso de uma captura pulada
+  E posso extrair sem confirmar o aviso
+  E o ZIP contém apenas o primeiro quadro
+  E o detalhe do pedido conserva o aviso depois da conclusão
 ```
 
 ## UC-04
@@ -201,7 +202,7 @@ RF-005, RF-006, RF-010, RF-012, RF-013 · RN-001, RN-002, RN-004, RN-005, RN-006
 **Ator e início.** O serviço de processamento atende um pedido aceito, mesmo que o titular tenha encerrado a sessão.
 
 1. Aguardar capacidade em “Recebido”. Ao iniciar trabalho efetivo, registrar a tentativa e indicar “Processando”. Ensaiar duas extrações simultâneas por conta. O terceiro pedido aguarda vaga. A fila não consome tentativa.
-2. Localizar o quadro em exibição em cada instante da seleção confirmada, sempre em relação ao começo do trecho. Corrigir orientação e proporção conforme RN-004. Gerar os PNGs em ordem, mantendo as marcas temporais mesmo ao retomar o trabalho.
+2. Localizar o quadro em exibição em cada instante da seleção confirmada, sempre em relação ao começo do trecho. Corrigir orientação e proporção conforme RN-004. Gravar só a primeira captura de cada quadro em ordem. Se a mesma execução pausar, preservar a grade e o último quadro gravado. Em nova tentativa, recomeçar no início do trecho sem herdar o último quadro da tentativa anterior. Uma falha de leitura invalida a amostra.
 3. Montar um único ZIP privado. Conferir integridade, índice final, total de bytes, quantidade, sequência, nomes únicos e legibilidade dos PNGs na raiz. Excluir originais, áudio, diretórios, imagens externas e diagnósticos.
 4. Somente a tentativa vigente pode publicar o conjunto íntegro e registrar “Concluído”. Informar 100% do processamento, contagem real, prazo e link. Acompanhar em UC-08 e baixar em UC-09.
 
@@ -230,7 +231,7 @@ RF-007, RF-009, RF-010, RF-014 · RN-003, RN-006, RN-007, RN-008 · RNF-001 · C
 
 1. Carregar os pedidos da conta em ordem de aceite mais recente. Mostrar os três últimos na tela inicial. Diferenciar envios sem aceite, identificados pela referência, dos pedidos registrados.
 2. Mostrar totais em andamento e ZIPs vigentes. Filtrar por andamento, conclusão ou falha. Incluir expirados entre os concluídos, fora do total de ZIPs vigentes.
-3. Em “Ver status”, associar identificador, referência, nome original como texto, horários, intervalo, modo, frequência quando aplicável, etapa e contagem ao pedido escolhido. Indicar se os números são previstos ou apurados.
+3. Em “Ver status”, associar identificador, referência, nome original como texto, horários, intervalo, modo, frequência quando aplicável, etapa e contagem ao pedido escolhido. Indicar se os números são previstos ou apurados. Em caso de capturas puladas, explicar o motivo e a quantidade, inclusive após a conclusão.
 4. Atualizar por pedido, permitir atualização manual e preservar os demais itens ao abrir ou fechar o status. Percentuais precisam indicar a etapa medida. Na fila, mostrar a espera. Se o desfecho já existir na primeira consulta, exibi-lo imediatamente.
 5. Oferecer o download e o prazo para um sucesso vigente. Em falha, mostrar motivo, ação corretiva e situação do aviso.
 

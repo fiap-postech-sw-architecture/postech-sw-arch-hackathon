@@ -61,7 +61,9 @@ Abrir o ZIP, conferir sua integridade e decodificar todos os arquivos. Na raiz d
 
 Em um clipe de três segundos com taxa constante de 30 quadros por segundo, numerar os quadros a partir de zero. Marcar os quadros 0, 30 e 60 com símbolos próprios e os demais com um símbolo distinto. Exigir os três símbolos esperados na ordem. O teste detecta uma captura feita no meio do segundo mesmo quando a cor dominante está correta.
 
-Em um clipe de três segundos com taxa variável, exibir A, B, C e D a partir de 0 s, 0,80 s, 1,04 s e 2,04 s respectivamente. Cada imagem permanece até o início da próxima e D termina em 3 s. A amostra nos instantes 0, 1 e 2 precisa ser A, B e C. Escolher o quadro mais próximo daria resultados errados. Usar também uma cena parada de três segundos e conferir que o ZIP mantém as três imagens.
+Em um clipe de três segundos com taxa variável, exibir A, B, C e D a partir de 0 s, 0,80 s, 1,04 s e 2,04 s respectivamente. Cada imagem permanece até o início da próxima e D termina em 3 s. A amostra nos instantes 0, 1 e 2 precisa ser A, B e C. Escolher o quadro mais próximo daria resultados errados. Usar também uma cena parada de três segundos com três quadros de origem distintos, visualmente idênticos. Conferir três PNGs e ausência do aviso.
+
+Para [P-01](refinamento.md#p-01), repetir com A, B, C e D iniciando em 0, 1,2, 1,5 e 1,8 s e término em 2 s. A 1/s, exigir apenas A. A 2/s, exigir A e C em `frame_0001.png` e `frame_0002.png`. Conferir na prévia e em “Ver status” o aviso de uma e duas capturas puladas, respectivamente. Não pedir confirmação, inserir B para completar a quantidade ou reiniciar a grade após uma omissão. Conferir que o aviso desaparece ao selecionar o centro ou abrir outro pedido sem omissões.
 
 ### CA-06 · Impedir publicação parcial
 
@@ -149,6 +151,7 @@ Medir do início da primeira extração à disponibilidade do último ZIP ínteg
 
 - O primeiro pedido mantém `1/3`. Os quatro PNGs correspondem aos quadros 0, 90, 180 e 270. Interromper e retomar o processamento deve produzir a mesma sequência, sem reiniciar a contagem dentro de cada trecho.
 - O segundo pedido usa `1` e contém dez imagens. Em ambos, conferir a taxa no histórico, a contagem e a numeração contínua dos arquivos no ZIP.
+- No clipe variável de 2 s de CA-05, alternar de 1/s para 2/s e depois para `1/2`. Com a previsão ilustrativa de 1,5 MB por PNG, mostrar respectivamente 1,5 MB, 3 MB e 1,5 MB. O último caso usa o início e não exibe aviso.
 - Repetir com as durações e taxas da tabela de RN-004. Conferir todos os instantes, inclusive quando a duração coincide com o próximo instante de captura ou é menor que o intervalo.
 - Com os mesmos bytes e a mesma referência do primeiro pedido, `2/6` recupera aquele pedido. A taxa `1/2` gera conflito e deixa o primeiro intacto. Para mudar a taxa, iniciar outro envio.
 - Em um clipe de 3 s a 30 quadros por segundo, com taxa `7/3`, exigir os quadros 0, 12, 25, 38, 51, 64 e 77. Essa fração testa instantes que não coincidem com a troca de quadro.

@@ -2,11 +2,11 @@
 
 [Índice da fase](../../planejamento/fase5/README.md) · [Design vigente](design-funcional.md) · [Casos de uso](../../planejamento/fase5/casos-de-uso.md) · [Mídia](../../planejamento/fase5/midia.md)
 
-Esta é uma proposta de adendo à especificação, para decidir antes de alterar o comportamento aprovado. A [interface principal](../../prototipos/fiap-x.html) continua reproduzindo o design da entrega 0. O [estudo interativo de FPS variável](../../prototipos/quadros-variaveis.html) permite comparar as opções de P-01 sem interferir na demonstração.
+A decisão P-01 já está no [exemplo de captura](../../prototipos/fiap-x.html#variavel) e no [estudo interativo de FPS variável](../../prototipos/quadros-variaveis.html). As demais propostas aguardam validação.
 
 ## Ordem de leitura
 
-O enunciado fixa o mínimo da FIAP. O design prevalece nas linhas da [tabela de mudanças](design-funcional.md#mudanças-na-v03). Os demais cenários e regras da v0.3 continuam como base de validação. As propostas P-01 a P-06 abaixo ainda dependem de aceite da equipe. Uma entrevista simulada indica uma hipótese, sem alterar a prioridade do enunciado.
+O enunciado fixa o mínimo da FIAP. Aplicar a decisão P-01 e a [tabela de mudanças](design-funcional.md#mudanças-na-v03) sobre a v0.3. Os demais cenários e regras continuam como base de validação. As propostas P-02 a P-06 ainda dependem de aceite da equipe. Uma entrevista simulada indica uma hipótese, sem alterar a prioridade do enunciado.
 
 | O que vale para planejar | Onde a v0.3 precisa ser lida com o design |
 |---|---|
@@ -18,9 +18,20 @@ O enunciado fixa o mínimo da FIAP. O design prevalece nas linhas da [tabela de 
 
 ## P-01
 
-**Manter o tempo solicitado com confirmação do reuso em mídia variável.** RF-003/005, RN-004, CA-05/18, UC-03 e UC-07. Contar os quadros de origem que aparecem no trecho e limitar a frequência periódica à razão entre essa quantidade e a duração. Uma taxa inferior ao teto pode pedir o mesmo quadro duas vezes. Antecipar a contagem de reusos e sugerir a maior taxa menor disponível no controle que elimine colisões, ou o centro. Só manter a grade original depois de ação explícita vinculada a original, análise e seleção. Uma mudança invalida a confirmação.
+**Aprovada em 31/12/2026 · Salvar cada quadro de origem uma única vez.** RF-003/005/007, RN-004, CA-05/18, UC-03, UC-07 e UC-08. A frequência define os instantes que serão examinados. Quando o mesmo quadro continua em exibição, guardar a primeira captura e pular as seguintes desse quadro. Manter os próximos instantes no horário solicitado. Jamais antecipar o quadro seguinte para compensar uma omissão. Quadros diferentes com a mesma aparência são preservados.
 
-Prova proposta. Na [comparação de duas linhas do tempo](../../prototipos/quadros-variaveis.html), selecionar 1/s. O vídeo regular mostra A e C. O irregular mostra A e A. Manter confirma a repetição. Alterar para 2/s exige nova decisão, pois o irregular produz A, A, A e C. A opção de 1 a cada 2 s usa A no início. O centro usa C e A respectivamente. Não rotular uma seleção como “Todos os quadros” sem verificar cobertura um a um. Alternativa a discutir se a repetição for inaceitável para os usuários especialistas é bloquear taxas com reuso.
+Na prévia e no detalhe do pedido, inclusive após a conclusão, mostrar o número de PNGs. Se houver omissões, informar quantas capturas foram puladas e por quê. Esse aviso dispensa confirmação. Recalcular ao mudar arquivo, trecho ou frequência. A estimativa, a numeração e o total do ZIP usam apenas as imagens mantidas. Se faltar informação para identificar o quadro com segurança, solicitar análise antes de fechar a prévia. Uma falha de leitura não é uma repetição.
+
+Para fonte variável, propor como teto a quantidade de quadros com tempo de exibição positivo no trecho dividida pela duração do trecho. Mesmo abaixo desse teto, vários instantes podem selecionar o mesmo quadro. Não rotular o máximo como “Todos os quadros” sem provar a cobertura de cada um.
+
+Na [comparação](../../prototipos/quadros-variaveis.html), os dois vídeos têm 4 quadros em 2 s. Confira o [segundo vídeo no fluxo de extração](../../prototipos/fiap-x.html#variavel).
+
+| Frequência | Instantes no vídeo variável | Quadros encontrados | PNGs no ZIP | Aviso |
+|---|---|---|---|---|
+| 1 por segundo | 0 e 1 s | A, A | A | 1 captura pulada |
+| 2 por segundo | 0, 0,5, 1 e 1,5 s | A, A, A, C | A, C | 2 capturas puladas |
+| 1 a cada 2 s | 0 s | A | A | Nenhum |
+| Centro | 1 s | A | A | Nenhum |
 
 ## P-02
 
@@ -46,4 +57,4 @@ Prova proposta. Na [comparação de duas linhas do tempo](../../prototipos/quadr
 
 Reproduzir o caso com dados sintéticos. Registrar usuário afetado, regra atual, observação, hipótese, opção preferida, custo e teste que refutaria a mudança. Produto decide o comportamento e engenharia identifica a fronteira responsável. Alterar no mesmo PR o design ou a regra de origem, o exemplo de aceite, o caso de uso, a API afetada, a interface e a matriz. Marcar uma decisão substituída com a revisão correspondente. O enunciado e a análise do ZIP da FIAP permanecem históricos.
 
-Priorizar P-01 e P-03 em sessão com o protótipo, P-02 e P-05 com quem opera o armazenamento, P-04 e P-06 com usuários do ZIP. Verificar navegação sem mouse, campos alternativos a arrastar, descrição dos erros e anúncio de status sem roubar foco. Usar os [critérios WCAG 2.2](https://www.w3.org/TR/WCAG22/) como referência de teste, sem presumir conformidade.
+Conferir o aviso de P-01 e priorizar P-03 em sessão com o protótipo, P-02 e P-05 com quem opera o armazenamento, P-04 e P-06 com usuários do ZIP. Verificar navegação sem mouse, campos alternativos a arrastar, descrição dos erros e anúncio de status sem roubar foco. Usar os [critérios WCAG 2.2](https://www.w3.org/TR/WCAG22/) como referência de teste, sem presumir conformidade.

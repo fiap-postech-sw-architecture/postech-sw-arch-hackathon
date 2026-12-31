@@ -56,6 +56,8 @@ erDiagram
         bigint versao
         bigint geracao
         int tentativas
+        bigint quantidade_prevista
+        bigint omitidas
     }
     EXECUCAO {
         uuid pedido_id PK,FK
@@ -73,6 +75,7 @@ erDiagram
         text versao_objeto
         bigint bytes
         bigint quantidade
+        bigint omitidas
         timestamptz vence_em
     }
     AVISO {
@@ -89,9 +92,9 @@ Diagrama seletivo. As tabelas de Avisos vivem noutra base e mantêm `pedido_id` 
 |---|---|
 | Contas e sessões | `unique(emissor,sujeito)`. Identificador de sessão aleatório guardado como digest, emissão, expiração e revogação. Contato associado à conta de teste sob controle de acesso. |
 | Envios e partes | Chave de objeto exclusiva, versão, upload multipart, bytes declarados e confirmados, digest de conteúdo, progresso real, validade, plano de análise e revisão. Índice de inatividade por estado. `unique(id,conta_id,referencia)` dá suporte à FK do pedido e permite mais de um candidato por referência. |
-| Pedidos | `unique(conta_id,referencia)`, `unique(envio_id)` e `unique(id,conta_id)` para a FK das vagas. FK composta do envio com conta e referência para impedir mistura. Nome original protegido, versão do algoritmo, plano congelado, valores racionais canônicos, contagem prevista, digest e prazos. Índice `(conta_id,aceito_em DESC,id DESC)` para cursor estável. |
+| Pedidos | `unique(conta_id,referencia)`, `unique(envio_id)` e `unique(id,conta_id)` para a FK das vagas. FK composta do envio com conta e referência para impedir mistura. Nome original protegido, versão do algoritmo, plano congelado, valores racionais canônicos, quantidade prevista de PNGs, total de capturas puladas (`omitidas ≥ 0`), digest e prazos. Índice `(conta_id,aceito_em DESC,id DESC)` para cursor estável. |
 | Vagas e execuções | Chave `(conta_id,numero)` com número 1 ou 2, FK composta para o dono, pedido único, reserva por geração e validade. `unique(pedido_id,geracao)` na execução. Tentativas entre 0 e 3. Apenas uma geração possui o trabalho. |
-| Resultados | Exatamente uma linha por conclusão, chave e versão privadas, digest, quantidade positiva, `1 ≤ bytes ≤ 4000000000`. Índice de expiração. No descarte, remover ponteiro e digest da saída e conservar metadados do histórico até o sétimo dia. |
+| Resultados | Exatamente uma linha por conclusão, chave e versão privadas, digest, quantidade positiva, `omitidas ≥ 0`, `1 ≤ bytes ≤ 4000000000`. Antes da publicação, conferir os ordinais selecionados e ambas as contagens contra a análise do pedido. Índice de expiração. No descarte, remover ponteiro e digest da saída e conservar metadados do histórico até o sétimo dia. |
 | Trabalho e outbox | ID de mensagem, tipo e versão, agregado, criação, próxima ação, posse temporária e confirmação. Índice parcial por próxima ação pendente. `unique(agregado_id,tipo,geracao)` para cada intenção de despacho. Uma retransmissão preserva o ID. |
 | Avisos | `unique(pedido_id)`, inbox por consumidor e ID, entrega, próxima ação, prazo, confirmação e outbox de retorno. A tela de Pedidos mantém o estado projetado do aviso sem consultar a outra base. |
 | Coleta | Tarefa por chave, versão e prazo, incluindo sessões multipart incompletas. Registrar tentativas de exclusão e comprovação. Nunca registrar caminho original do usuário como chave. |

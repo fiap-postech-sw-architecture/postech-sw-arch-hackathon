@@ -49,9 +49,9 @@ Usar TLS mútuo entre serviços, identidade de carga e lista restrita de método
 |---|---|---|
 | Analisador | `POST /envios/{id}/analises` | Recebe geração e aquisição única. Devolve revisão, leitor restrito à versão e prazo. Em resposta incerta, o mesmo adquirente consulta a posse repetindo este POST com o mesmo ID de aquisição. |
 | Analisador | `PUT /envios/{id}/analises/{geracao}` | Entrega digest, tamanho, faixa, tempos, amostras, referência privada do índice ou categoria de erro. Revisão antiga não pode confirmar seleção nova. |
-| Extrator | `POST /pedidos/{id}/execucoes` | Reserva e geração vigentes. Retorna ID da execução, revisão do plano temporal, versão de entrada, destino exclusivo, parâmetros e orçamento. Mesmo ID de aquisição repete a resposta. |
+| Extrator | `POST /pedidos/{id}/execucoes` | Reserva e geração vigentes. Retorna ID da execução, revisão do plano temporal, quantidade prevista de PNGs, capturas omitidas, versão de entrada, destino exclusivo, parâmetros e orçamento. Mesmo ID de aquisição repete a resposta. |
 | Extrator | `PUT /pedidos/{id}/execucoes/{geracao}/avanco` | Recebe sequência, etapa e unidades. Sequência antiga ou unidades paradas não renovam o prazo. |
-| Extrator | `PUT /pedidos/{id}/execucoes/{geracao}/resultado` | Recebe manifesto de versão, digest, bytes, quantidade e validação. Retorno idempotente se a mesma publicação venceu. |
+| Extrator | `PUT /pedidos/{id}/execucoes/{geracao}/resultado` | Recebe manifesto de versão, digest, bytes, `quantidade` de PNGs, `omitidas` e validação. Conferir as duas contagens e os ordinais com o plano aceito antes de publicar. Retorno idempotente se a mesma publicação venceu. |
 | Extrator | `PUT /pedidos/{id}/execucoes/{geracao}/falha` | Código enumerado. Pedidos classifica se cabe nova tentativa. Mensagem técnica livre não chega ao histórico. |
 | Supervisor | `GET /pedidos/{id}/execucoes/{geracao}` | Consultar a própria concessão ou confirmação incerta. Posse antiga não recupera credenciais. |
 | Avisos | `POST /pedidos/{id}/destino-aviso` | Só após falha vigente. Obtém destinatário associado à conta, categoria e expiração, sem nome de arquivo. Não armazenar a resposta em cache. |

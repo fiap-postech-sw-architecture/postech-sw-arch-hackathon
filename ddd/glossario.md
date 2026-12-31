@@ -20,8 +20,9 @@ Vocabulário proposto para conversas, interface, contratos e código. Termos de 
 | FPS da fonte | `FrequenciaFonte` | Cadência da mídia. Para fonte variável, consultar os instantes em vez de inferir disponibilidade da média. |
 | Taxa de captura | `TaxaCaptura` | Fração positiva de imagens por segundo. `2/6` e `1/3` são a mesma taxa. |
 | Modo | `ModoCaptura` | `Centro` ou `Periodico`. Em 2 s, centro escolhe 1 s e periódico a `1/3` escolhe 0 s. |
-| Seleção | `Selecao` | Trecho, modo e taxa efetiva quando periódica. A confirmação de reuso depende dessa escolha e da análise. |
-| Amostra | `Amostra` | Sequência ordenada de instantes e quadros de origem. Cada posição produz um PNG, inclusive reuso autorizado. |
+| Seleção | `Selecao` | Trecho, modo e taxa efetiva quando periódica. A frequência define os instantes a consultar. |
+| Amostra | `Amostra` | Sequência ordenada de instantes e quadros de origem. Salvar um PNG por quadro de origem na ordem da primeira captura. |
+| Captura pulada | `omitidas` | Instante que seleciona um quadro já incluído na amostra. Contar essas ocorrências e avisar a pessoa. Quadros diferentes com pixels idênticos continuam distintos. |
 | Plano | `Plano` | Conjunto de limites aplicável na confirmação. Só Essencial está disponível. |
 | Previsão | `PrevisaoZip` | Aproximação distinguível de bytes verificados. Uma previsão ausente não significa zero. |
 | Aceite | `Aceite` | Commit recuperável que vincula conta, original, referência e seleção a um pedido. Difere do aceite de uma história pela equipe. |

@@ -14,7 +14,7 @@ Recomenda-se autorizar a entrega 1 quando as decisões que afetam o primeiro cam
 
 | Responsável pela decisão | Pergunta | Evidência disponível | Estado |
 |---|---|---|---|
-| Produto | Repetir um quadro mediante aviso atende quem precisa de tempo exato? | [Comparação interativa](../../prototipos/quadros-variaveis.html), P-01 | Em avaliação |
+| Produto | Salvar um PNG por quadro de origem e informar as capturas puladas | [Comparação interativa](../../prototipos/quadros-variaveis.html), P-01 | Aprovada em 31/12/2026 |
 | Produto e operação | Quais prazos, incerteza e reenvio são aceitáveis? | [P-02 a P-06](../../requisitos/fase5/refinamento.md), riscos de custo e privacidade | Em avaliação |
 | Arquitetura | O custo de três serviços se justifica pela recuperação e escala? | [Comparação](../../arquitetura/README.md#alternativas-de-arquitetura), C4, sequências, modelo ER e sete ADRs | Proposto |
 | Engenharia | A fronteira de aceite é implementável sem perda? | [Contrato HTTP](../../api/README.md), [mensagens](../../api/mensageria.md) e [modelo de dados](../../arquitetura/modelo-dominio.md) | Contratos de projeto |
@@ -30,7 +30,7 @@ Avaliação qualitativa inicial. Atribuir responsáveis individuais no início d
 |---|---|---|---|
 | R1 · ZIP ou versão acessível à conta errada | Média e crítico | Qualquer leitura cruzada ou metadado alheio | Segurança bloqueia promoção, revoga acessos e reconcilia versões |
 | R2 · Commit sem possibilidade de retomar | Média e crítico | Protocolo sem original ou trabalho recuperável | Pedidos corrige adoção e coleta antes de avançar |
-| R3 · Média de FPS esconde instantes repetidos | Alta e alto | Divergência entre prévia, PTS e quadro gravado | Mídia fecha P-01 com produto e amplia os vetores |
+| R3 · Média de FPS esconde instantes repetidos | Alta e alto | Divergência entre prévia, PTS e quadro gravado | Mídia confere o aviso, os ordinais e as quantidades no pedido e no ZIP |
 | R4 · Espaço ou tempo inviável em 2 h | Alta e alto | Cota local ou prazo do ensaio extrapolado | Plataforma mede por etapa e revê capacidade e perfil com produto |
 | R5 · Fila e stack local consomem a entrega | Média e alto | Falta de fluxo vertical repetível em E1 | Arquitetura compara opção A e prioriza os requisitos obrigatórios |
 | R6 · Atividade antiga vence corrida de publicação | Média e crítico | Manifesto obsoleto altera resultado após 60 s úteis | Pedidos testa guardas no banco e impede publicação |

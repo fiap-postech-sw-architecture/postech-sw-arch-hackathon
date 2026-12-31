@@ -105,18 +105,18 @@ O teste precisa verificar a marca do quadro. Apenas contar os PNGs aprovaria os 
 
 “Aí eu ia comparar a linha de um segundo com uma coisa que ainda não aconteceu. Para uma apresentação eu pediria menos imagens. Para a planilha, preciso manter os tempos.”
 
-HD-03 · Bia autoriza a análise do vídeo. O sistema identifica uma reutilização do primeiro quadro em duas posições. Bia avalia reduzir a frequência, confere os instantes e mantém a grade periódica após confirmação. O sistema preserva as duas posições no ZIP.
+HD-03 · Bia autoriza a análise do vídeo. O sistema informa que o primeiro quadro cobre duas posições e prevê um único PNG. Bia mantém a taxa e vê no detalhe do pedido que uma captura foi pulada. Ao conferir a planilha, precisa considerar essa diferença.
 
 ```mermaid
 flowchart LR
     B("Bia") -->|"1. consulta"| P["Planilha por segundo"]
     B -->|"2. autoriza análise"| F("FIAPX Frames")
     F -->|"3. informa"| A["Duas posições, um quadro de origem"]
-    B -->|"4. confirma os dois instantes"| F
-    F -->|"5. preserva a sequência"| Z["ZIP com dois PNGs"]
+    B -->|"4. solicita a extração"| F
+    F -->|"5. informa uma captura pulada"| Z["ZIP com um PNG"]
 ```
 
-A conversa explora uma dúvida do [design de amostragem](../../requisitos/fase5/design-funcional.md#como-escolher-as-imagens). A aceitação explícita de quadros repetidos é a proposta P-01. Duas imagens visualmente iguais, de quadros de origem diferentes, não acionam esse aviso.
+A [decisão P-01](../../requisitos/fase5/refinamento.md#p-01) preserva a escolha dos instantes, mas deixa uma necessidade de Bia em aberto. O número do arquivo já não identifica a linha da planilha quando há omissões. Observar se o aviso basta ou se há necessidade de consultar os instantes pulados. Duas imagens visualmente iguais de quadros distintos continuam no ZIP.
 
 ## E4
 
@@ -195,11 +195,11 @@ Leitura hipotética das falas. Os comportamentos indicam o que observar no teste
 
 ## Decisões a validar
 
-As quatro propostas das entrevistas aguardam decisão de produto. O [refinamento funcional](../../requisitos/fase5/refinamento.md) reúne também as hipóteses técnicas levantadas no planejamento. As demais histórias usam os critérios do [design](../../requisitos/fase5/design-funcional.md) e dos [cenários de aceite](../../requisitos/fase5/cenarios-de-aceite.md).
+A decisão de produto em P-01 foi registrada em 31/12/2026. As outras três propostas das entrevistas aguardam decisão. O [refinamento funcional](../../requisitos/fase5/refinamento.md) reúne também as hipóteses técnicas levantadas no planejamento. As demais histórias usam os critérios do [design](../../requisitos/fase5/design-funcional.md) e dos [cenários de aceite](../../requisitos/fase5/cenarios-de-aceite.md).
 
 | Hipótese | Conflito e proposta | O que pode mudar a decisão |
 |---|---|---|
-| P-01 · Amostragem variável | E2 precisa de quadros distintos. E3 precisa preservar os instantes. Informar quantas capturas reutilizam o mesmo quadro, sugerir uma taxa menor que reduza a repetição e permitir confirmar a grade original. | Se os participantes esperarem sempre origens distintas e rejeitarem a repetição, comparar o bloqueio com a confirmação. Nunca suprimir ou deslocar capturas silenciosamente. |
+| P-01 · Amostragem variável, aprovada | Manter uma captura de cada quadro de origem e informar o total de omissões na prévia e no pedido. | Observar se o usuário interpreta o total menor como falha e se consegue associar as imagens à planilha. |
 | P-02 · Análise sem pedido | E1 quer voltar à seleção. Após a análise no servidor, dar 30 min para confirmar o original já transferido. Mostrar a hora de vencimento. Limpar a cópia em até 1 h após expirar. | Medir o tempo de revisão e o volume armazenado com ociosidade. Se o prazo for curto, comparar custo de prolongamento e de reenvio. |
 | P-03 · Previsão desconhecida | E1 quer prever o custo de download. Com metadados válidos e tamanho ainda incerto, mostrar a incerteza e pedir confirmação do risco de exceder o limite. | Se as pessoas interpretarem o aviso como garantia, testar linguagem alternativa e uma amostra adicional antes de liberar a ação. |
 | P-04 · Ajuste após falha | E5 quer recuperar a seleção. Reaproveitar os parâmetros, pedir o original novamente e criar outra referência. | Se a pessoa esperar que o serviço guarde o original, testar o texto da ação e a informação de descarte antes de discutir qualquer ampliação de retenção. |
@@ -217,7 +217,7 @@ As quatro propostas das entrevistas aguardam decisão de produto. O [refinamento
 |---|---|---|
 | Tirar uma imagem do meio de “Farol da ilha.mp4” e depois uma do início | Protótipo | Distingue 1 s de 0 s antes de baixar |
 | Fazer “Voo sobre a serra.mp4” caber no Essencial, consultar o Max e voltar | Protótipo | Explica os 2.400 PNGs a `1/3` se escolher essa taxa, reconhece outras combinações válidas e identifica que seu plano continua gratuito |
-| Preservar duas posições de uma gravação irregular e prever o resultado | Cartão P-01 com marcas em 0 s, 1,2 s, 1,5 s e 1,8 s | Identifica o quadro usado duas vezes e escolhe conscientemente entre manter e ajustar |
+| Prever o resultado de uma gravação irregular | Cartão P-01 com marcas em 0 s, 1,2 s, 1,5 s e 1,8 s | Identifica a repetição, explica o aviso e prevê um PNG a 1/s e dois PNGs a 2/s |
 | Voltar quando o original foi analisado há 31 min ou o tamanho permanece desconhecido | Cartões separados P-02 e P-03 | Distingue a necessidade de novo envio do risco de exceder o limite |
 | Achar um envio depois de uma queda e explicar o que fazer com uma falha | Cartão P-04 e aplicação nas entregas 1 e 4 | Recupera um único ID quando houve aceite. Ao corrigir uma falha, espera outro ID |
 | Tentar consultar o ZIP em outra conta e, depois, voltar à conta original com o prazo vencido | Aplicação nas entregas 1 e 5 | A segunda conta não vê dados da primeira. O titular reconhece o sucesso e a expiração |

@@ -6,9 +6,9 @@ O usuário envia um vídeo, escolhe o trecho e a taxa de extração e acompanha 
 
 **Status** · O protótipo da entrega 0 foi aprovado. A [proposta de arquitetura e planejamento](docs/planejamento/fase5/README.md) está em revisão. A implementação da aplicação é a etapa seguinte.
 
-Comece pela [decisão de arquitetura](docs/arquitetura/README.md) ou compare [duas fontes com o mesmo FPS médio](docs/prototipos/quadros-variaveis.html). O estudo interativo explora uma decisão pendente sem alterar o protótipo principal.
+Comece pela [decisão de arquitetura](docs/arquitetura/README.md) ou compare [duas fontes com o mesmo FPS médio](docs/prototipos/quadros-variaveis.html). No [exemplo de FPS variável](docs/prototipos/fiap-x.html#variavel), dois instantes usam o mesmo quadro. A prévia informa uma captura pulada e o ZIP contém um PNG.
 
-Abra o [protótipo interativo](docs/prototipos/fiap-x.html) no navegador a partir da cópia local. Em **Baixar vídeo**, escolha um dos 20 exemplos. Clique em **Extrair imagens** e acompanhe a evolução em **Meus pedidos**. A demonstração gera um ZIP de miniaturas ilustradas. O [roteiro de validação](docs/requisitos/fase5/design-funcional.md#teste-local-da-interface) inclui fila, retomada, falha e expiração.
+Abra o [protótipo interativo](docs/prototipos/fiap-x.html) no navegador a partir da cópia local. Em **Baixar vídeo**, escolha um dos 21 exemplos. Clique em **Extrair imagens** e acompanhe a evolução em **Meus pedidos**. A demonstração gera um ZIP de miniaturas ilustradas. O [roteiro de validação](docs/requisitos/fase5/design-funcional.md#teste-local-da-interface) inclui fila, retomada, falha e expiração.
 
 ## Documentação da fase 5
 

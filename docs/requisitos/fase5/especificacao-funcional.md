@@ -2,7 +2,7 @@
 
 > [Início](../../../README.md) · [Requisitos](../README.md) · [Engenharia reversa](gap-analysis-fase-5.md) · [Cenários de aceite](cenarios-de-aceite.md)
 
-> Atualização de 30/12/2026. Para trecho, frequência, limites, retomada, progresso e planos, prevalece o [design funcional](design-funcional.md#mudanças-na-v03). Os valores de 100 MiB, 120 s e 240 PNGs são hipóteses anteriores.
+> Atualização de 31/12/2026. [P-01](refinamento.md#p-01) define a amostragem sem repetir o mesmo quadro de origem. Para trecho, frequência, limites, retomada, progresso e planos, prevalece o [design funcional](design-funcional.md#mudanças-na-v03). Os valores de 100 MiB, 120 s e 240 PNGs são hipóteses anteriores.
 
 **Versão 0.3 · 27/12/2026 · Em validação funcional.** A [revisão do escopo](revisao-funcional.md) registra as correções e as alternativas consideradas. O [planejamento da fase](../../planejamento/fase5/README.md) propõe a arquitetura e a divisão do trabalho a partir do design. O [refinamento funcional](refinamento.md) distingue novas hipóteses das regras já aprovadas.
 
@@ -29,7 +29,7 @@ Para revisar o escopo em uma leitura curta, comece pelo [quadro de decisões](#d
 | Titular | Pessoa autenticada que enviou o vídeo. Só ela consulta a solicitação e baixa seu resultado. |
 | Envio | Tentativa de transferir um único vídeo. Pode ser recusada antes de gerar uma solicitação. |
 | Solicitação | Pedido aceito, com identificador próprio, titular, vídeo recebido e estado recuperável. Uma tentativa interna de processamento não cria outro pedido. |
-| Quadro | Uma imagem da amostra temporal do vídeo. O ZIP contém todos os quadros dessa amostra. |
+| Quadro | Uma imagem identificada pela posição em ordem de apresentação na faixa de vídeo. O ZIP inclui uma vez cada quadro selecionado. |
 | Resultado | ZIP íntegro e privado de uma única solicitação concluída. O prazo de download é independente do estado do processamento. |
 | Aviso de falha | Comunicação ao titular de que o pedido não pôde ser concluído. É independente da mensagem que a tela exibe e do próprio desfecho. |
 
@@ -49,9 +49,9 @@ A coluna de aceite resume o comportamento proposto. Os [cenários](cenarios-de-a
 | RF-002 | Enviar um arquivo por solicitação. Mostrar os formatos e limites antes da transferência, permitir a escolha da taxa e indicar o andamento de cada envio. Aceitar outro vídeo na mesma tela enquanto os anteriores processam. | FIAP p. 2, ER-01, ER-02. Interface preservada. Taxa por decisão de produto. | CA-02, CA-03, CA-09, CA-18, CA-19 |
 | RF-003 | Recusar envio ausente, vazio, incompleto, com mais de um arquivo ou fora dos limites verificáveis no recebimento. Recusar taxas inválidas antes do aceite e explicar como corrigi-las. Um conteúdo inválido descoberto depois do aceite segue RF-010. | Derivado de ER-02, ER-03 e ER-12. | CA-03, CA-04, CA-12, CA-18, CA-19 |
 | RF-004 | Confirmar o recebimento com identificador recuperável assim que o pedido estiver registrado, sem esperar pela extração. Distinguir recusa de confirmação incerta. Recuperar o mesmo pedido pela referência mesmo após perda da resposta ou repetição simultânea. | Derivado da FIAP p. 3 e ER-04. | CA-02, CA-10, CA-11, CA-16, CA-18, CA-20 |
-| RF-005 | Extrair imagens em ordem de reprodução na taxa inteira ou fracionária escolhida para o vídeo, conforme RN-004. Manter a taxa nas retomadas. Não incluir áudio ou o vídeo original. | FIAP p. 2 e ER-06. Taxa configurável por decisão de produto. | CA-02, CA-04, CA-05, CA-09, CA-18, CA-19 |
+| RF-005 | Extrair imagens em ordem de reprodução na taxa inteira ou fracionária escolhida para o vídeo, conforme RN-004. Salvar cada quadro de origem uma só vez e informar as capturas puladas. Manter a taxa nas retomadas. Não incluir áudio ou o vídeo original. | FIAP p. 2 e ER-06. Taxa configurável por decisão de produto. | CA-02, CA-04, CA-05, CA-09, CA-18, CA-19 |
 | RF-006 | Gerar um único ZIP por solicitação bem-sucedida. Publicar somente o conjunto completo de PNGs legíveis e numerados. Exibir a quantidade real. | FIAP p. 2, ER-06 a ER-08. | CA-02, CA-04, CA-05, CA-06, CA-18, CA-19 |
-| RF-007 | Listar os pedidos do titular, por aceite mais recente, com identificador, referência, nome original como texto, taxa, horário e estado. Mostrar o total de ZIPs vigentes. Carregar ao entrar, atualizar por pedido ao mudar de estado e permitir atualização manual. Distinguir lista vazia de erro de consulta. | FIAP p. 3, ER-01 e ER-09. Campos e ordenação propostos. | CA-01, CA-02, CA-07, CA-08, CA-09, CA-12, CA-15, CA-18, CA-20 |
+| RF-007 | Listar os pedidos do titular, por aceite mais recente, com identificador, referência, nome original como texto, taxa, horário e estado. Mostrar o total de ZIPs vigentes e, no detalhe do pedido, avisar se houve capturas puladas. Carregar ao entrar, atualizar por pedido ao mudar de estado e permitir atualização manual. Distinguir lista vazia de erro de consulta. | FIAP p. 3, ER-01 e ER-09. Campos e ordenação propostos. | CA-01, CA-02, CA-07, CA-08, CA-09, CA-12, CA-15, CA-18, CA-20 |
 | RF-008 | Disponibilizar o ZIP concluído para download repetido pelo titular enquanto vigente. Confirmar o sucesso na tela com a quantidade de imagens e o link de download. No histórico, mostrar também nome do ZIP, tamanho, data de conclusão e prazo. Informar indisponibilidade sem devolver conteúdo parcial. | FIAP p. 2, ER-07 a ER-10. | CA-02, CA-06, CA-08, CA-09, CA-15 |
 | RF-009 | Restringir envio, consulta e download à identidade autorizada. Uma conta não vê dados, referências ou respostas de outra, mesmo com link direto ou mudança de sessão no mesmo navegador. Não revelar a existência de pedido alheio. | Derivado da FIAP p. 3, ER-05 e ER-10. | CA-01, CA-08, CA-09, CA-11, CA-20 |
 | RF-010 | Registrar falha definitiva com motivo compreensível e ação sugerida. Preservar o registro caso o usuário decida enviar outro vídeo. Nenhum resultado parcial conta como sucesso. | Derivado da FIAP p. 3, ER-08 e ER-12. | CA-04, CA-06, CA-09, CA-12, CA-13, CA-19 |
@@ -143,7 +143,7 @@ A repetição segura vale enquanto houver histórico, inclusive após o descarte
 
 **Entrada proposta.** Usar `1` quando o campo ficar vazio. Para cada inteiro informado, inclusive os dois termos de uma fração, aceitar de um a nove algarismos decimais e valor maior que zero. Verificar o comprimento antes de simplificar. O formato fracionário usa uma única barra, sem sinais ou separadores decimais. Mostrar no formulário o intervalo correspondente à escolha, por exemplo “1 imagem a cada 3 segundos”. Se o valor informado for inválido, pedir correção antes do aceite. Registrar a taxa no pedido e exibi-la no histórico. Um novo envio pode usar outra taxa sem afetar os anteriores.
 
-**Contagem proposta.** Tomar o início de exibição da primeira imagem como zero. A duração `D` termina no fim de exibição da última imagem da faixa selecionada. Para cada inteiro `k` a partir de zero, capturar em `k × q / p` segundos, enquanto o instante for menor que `D`. A quantidade esperada é `D × p / q` arredondada para cima. Calcular com a fração exata e comparar `D × p ≤ 240 × q` sem arredondar a duração. Para um inteiro, usar `q = 1`.
+**Contagem de instantes e arquivos.** Para o trecho de duração `D`, examinar os instantes `início + k × q / p` para cada inteiro `k` a partir de zero, enquanto o instante for menor que o fim. Para um inteiro, usar `q = 1`. Calcular `⌈D × p / q⌉` com a fração exata. Esse é o número de instantes. Subtrair as capturas puladas para obter o total de PNGs. O modo central usa apenas o meio do trecho. Aplicar os [limites vigentes](design-funcional.md#planos-e-limites). A tabela abaixo considera início zero e quadros de origem distintos em todos os instantes.
 
 | Duração | Imagens por segundo | Instantes de captura (s) | PNGs |
 |---|---|---|---:|
@@ -154,13 +154,15 @@ A repetição segura vale enquanto houver histórico, inclusive após o descarte
 | 3,2 s | `1` | 0 · 1 · 2 · 3 | 4 |
 | 2 s | `2` | 0 · 0,5 · 1 · 1,5 | 4 |
 
-Em cada instante, escolher o quadro em exibição. Se um quadro novo começar exatamente nesse instante, usar o novo. Não antecipar o quadro seguinte por proximidade. Se a mesma imagem permanecer em tela em dois instantes, mantê-la em ambos. O critério vale inclusive para vídeos com taxa de quadros variável. Uma falha de leitura que impeça completar a amostra invalida o resultado.
+Em cada instante, escolher o quadro em exibição. Se um quadro novo começar exatamente nesse instante, usar o novo. Não antecipar o quadro seguinte por proximidade. Pela [decisão P-01](refinamento.md#p-01), se o mesmo quadro de origem cobrir vários instantes, salvar uma vez e pular as capturas adicionais sem deslocar as seguintes. Somente a identidade comprovada do quadro na faixa selecionada autoriza a omissão. Preservar quadros distintos mesmo com pixels idênticos. Uma falha de leitura que impeça completar a amostra invalida o resultado.
+
+Se houver capturas puladas, mostrar a quantidade e o motivo na prévia e nos detalhes do pedido até o resultado. Dispensar confirmação para esse aviso. Calcular a estimativa do ZIP pelo total de PNGs após as omissões. Recalcular quando mudar a seleção.
 
 Aplicar a orientação de exibição. Para pixels não quadrados, gerar o maior PNG de pixels quadrados que preserve a proporção visível e caiba nas dimensões orientadas, sem ampliar nenhum lado. Arredondar a dimensão ajustada ao pixel mais próximo. O limite de entrada de RN-002 vale antes dessa correção.
 
 ### RN-005 · Integridade e publicação
 
-Cada ZIP contém somente os PNGs do pedido em sua raiz, de `frame_0001.png` até o número final, sem saltos, nomes repetidos ou imagens de outro pedido. A ordem é identificável pelo nome. Um mesmo quadro visual pode se repetir em cenas paradas. A contagem mostrada coincide com a quantidade de arquivos íntegros e com a amostra esperada.
+Cada ZIP contém somente os PNGs do pedido em sua raiz, de `frame_0001.png` até o número final, sem saltos, nomes repetidos ou imagens de outro pedido. A ordem é identificável pelo nome. Quadros distintos podem ter aparência idêntica em cenas paradas. A contagem mostrada coincide com a quantidade de arquivos íntegros e com a amostra esperada.
 
 O nome do arquivo para download deve distinguir solicitações, mesmo com vídeos homônimos. O sistema só oferece o arquivo após o fechamento e a verificação do conjunto completo. Se o download cair, a pessoa pode iniciá-lo outra vez dentro da validade, sem processar de novo.
 

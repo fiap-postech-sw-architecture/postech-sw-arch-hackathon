@@ -20,7 +20,7 @@ A [especificação v0.3](../requisitos/fase5/especificacao-funcional.md) e seus 
 | CA-19 | Substituir os casos de excesso por quantidade pelo [critério de tamanho real](../requisitos/fase5/design-funcional.md#planos-e-limites). 240, 241 e 900 imagens podem passar. O teto é 4.000.000.000 bytes no ZIP completo. |
 | CA-21 | Acrescentar RF-015 e o retorno ao rascunho conforme a [comparação de planos](../requisitos/fase5/design-funcional.md#planos-e-limites). |
 
-As [hipóteses P-01 a P-04](../planejamento/fase5/descoberta.md#decisões-a-validar) e as [propostas técnicas P-05 e P-06](../requisitos/fase5/refinamento.md) recebem ensaios exploratórios separados. Se aprovadas, atualizar a regra, o caso de uso, o cenário e a tela antes de torná-las critérios obrigatórios.
+A [decisão P-01](../requisitos/fase5/refinamento.md#p-01) integra CA-05, CA-18 e CA-19. As [hipóteses P-02 a P-04](../requisitos/fase5/refinamento.md#p-02) e as [propostas técnicas P-05 e P-06](../requisitos/fase5/refinamento.md) recebem ensaios exploratórios separados. Se aprovadas, atualizar a regra, o caso de uso, o cenário e a tela antes de torná-las critérios obrigatórios.
 
 ## Onde provar cada comportamento
 
@@ -45,7 +45,7 @@ A coluna de entrega indica onde começar ou completar o ensaio conforme as [entr
 | CA-02 | RF-002, RF-004, RF-005, RF-006, RF-007, RF-008, RN-005 | UC-05, UC-07, UC-08, UC-09 | 0, 1 | Enviar A e baixar pela confirmação e pelo histórico. Guardar um ID, dois downloads do mesmo ZIP e as marcas dos três PNGs |
 | CA-03 | RF-002, RF-003, RN-002, RN-008 | UC-02, UC-05, UC-06 | 1, 4, 5 | Ausente, vazio, dois arquivos, extensão indevida, excesso ou interrupção. Distinguir recusa e pausa nos registros, sem aceite indevido, ZIP ou aviso |
 | CA-04 | RF-003, RF-005, RF-006, RF-010, RN-001, RN-002 | UC-02, UC-07, UC-10 | 1, 5 | Relatório por contêiner e codec com sete pares, caixa alta, áudio mais longo, capa, faixas, orientação, proporção e excedentes por eixo |
-| CA-05 | RF-005, RF-006, RN-004 | UC-03, UC-07 | 1, 2 | Comparar instante, quadro de origem e ordem dos PNGs com manifesto de referência. Cobrir trecho fracionário, FPS constante e variável |
+| CA-05 | RF-005, RF-006, RN-004 | UC-03, UC-07 | 1, 2 | Comparar instantes, ordinais de origem e sequência de PNGs com o manifesto. Cobrir trecho fracionário, FPS constante e variável, omissões e cena parada |
 | CA-06 | RF-006, RF-008, RF-010, RN-005 | UC-07, UC-09, UC-10 | 1, 4 | Simular falta, repetição e troca de entradas, PNG inválido, falha de fechamento e ZIP truncado. Nenhum resultado parcial visível |
 | CA-07 | RF-007, RNF-001 | UC-08 | 1, 4 | Comparar lista antes e depois de reinício com quatro estados, total vigente e consulta indisponível. Erro de leitura não produz lista vazia |
 | CA-08 | RF-001, RF-007, RF-008, RF-009 | UC-01, UC-08, UC-09 | 1, 4 | Matriz conta A, conta B e sem sessão para lista, detalhe, referência, totais e download. Resposta alheia indistinguível da inexistente |
@@ -58,7 +58,7 @@ A coluna de entrega indica onde começar ou completar o ensaio conforme as [entr
 | CA-15 | RF-007, RF-008, RF-014, RN-008 | UC-08, UC-09, UC-11 | 5 | Downloads repetidos e indisponibilidade antes de 24 h. No vencimento, negar novo acesso, reduzir o total e preservar “Concluído” |
 | CA-16 | RF-004, RF-014, RN-003, RN-008 | UC-02, UC-06, UC-11 | 4, 5 | Comparar inventário de cópias, versões, partes pendentes e histórico em cada marco. Encontrar o original em uso e comprovar a remoção dos vencidos |
 | CA-17 | RNF-002 | UC-07 | 5 | Medir ZIPs íntegros por minuto nas mesmas condições com duas capacidades. Publicar as seis medições e as duas medianas |
-| CA-18 | RF-002, RF-003, RF-004, RF-005, RF-006, RF-007, RN-003, RN-004 | UC-03, UC-05, UC-07, UC-08 | 0, 2 | Validar previsão, entrada, histórico e PNGs em inteiros, frações, vazio, termos longos, modo central e mudança de fonte |
+| CA-18 | RF-002, RF-003, RF-004, RF-005, RF-006, RF-007, RN-003, RN-004 | UC-03, UC-05, UC-07, UC-08 | 0, 2 | Validar previsão, omissões, entrada, histórico e PNGs em inteiros, frações, vazio, termos longos, modo central e mudança de fonte |
 | CA-19 | RF-002, RF-003, RF-005, RF-006, RF-010, RF-011, RN-002, RN-004, RN-005 | UC-02, UC-03, UC-05, UC-07, UC-10 | 0, 2, 5 | Aplicar a versão atualizada. Comparar bytes previstos e reais sem arredondamento, testar último byte do índice e dois originais de 2 h |
 | CA-20 | RF-001, RF-004, RF-007, RF-009, RN-003 | UC-01, UC-06, UC-08, UC-11 | 4 | Atrasar resposta de A até B entrar. Retornar a A nas variantes com e sem aceite. Conferir uma intenção por referência e ausência de dados cruzados |
 | CA-21 | RF-015 | UC-04 | 0, 3 | Verificar preços do Essencial, Pro e Max, dois caminhos de entrada, dois “Em breve” e retorno com seleção intacta. Guardar o registro de rede sem envio adicional ou contratação |
@@ -87,15 +87,19 @@ Gerar os clipes com um manifesto de referência independente do código de produ
 | 3 s a 30 FPS, taxa `7/3` | Índices 0, 12, 25, 38, 51, 64 e 77. Exigir esse mesmo conjunto se houver recuperação |
 | 1 s a 60 FPS, taxa `400000001/10000000` | O terceiro PNG é o quadro 2. A aproximação por arredondamento anteciparia o quadro 3 |
 | Intervalo de 5 s até 15 s a `1/3` | Quatro imagens em 5, 8, 11 e 14 s. No modo central, apenas uma em 10 s |
-| Vídeo de 3 s com quadros A, B, C e D a partir de 0 s, 0,80 s, 1,04 s e 2,04 s | A 1 imagem/s, esperar A, B e C. Acrescentar dois vídeos de igual FPS médio com e sem reutilização para testar P-01 |
+| Vídeo de 3 s com quadros A, B, C e D a partir de 0 s, 0,80 s, 1,04 s e 2,04 s | A 1 imagem/s, esperar A, B e C, sem omissão |
+| P-01, vídeos de 2 s com quatro quadros e mesma média de 2 FPS | A 1/s, com inícios em 0, 0,5, 1 e 1,5 s, obter A e C. Com inícios em 0, 1,2, 1,5 e 1,8 s, obter A e uma omissão. A 2/s, a segunda fonte seleciona A, A, A e C. Exigir A e C em `frame_0001.png` e `frame_0002.png`, duas omissões e nenhum deslocamento |
+| P-01, cena parada com duas apresentações distintas e pixels idênticos | Com dois alvos em ordinais diferentes, guardar os dois PNGs sem aviso. Conferir os ordinais no registro privado e a contagem no ZIP. Simular divergência de ordinal mantendo a contagem e exigir recusa da publicação |
 | 12, 15, 24, 30, 60 e `30000/1001` FPS constantes | Aceitar o teto exato, rejeitar valor acima na tela e no servidor. Campo vazio em modo periódico propõe `1` quando compatível. Rejeitar zeros e termos com dez dígitos antes da redução |
 | Original vertical, com rotação e com pixels não quadrados | Repetir os pares de CA-04 e conferir as dimensões do PNG, a seta de orientação e a faixa usada. Verificar o descarte da capa |
 | ZIP curto, mais de 9.999 entradas e mais de 65.535 entradas | Testar a [proposta P-06 de nomes e ZIP64](../planejamento/fase5/midia.md) com leitura por outro decodificador. Verificar ordem, nomes únicos, contagem e memória usada pelo índice |
-| 2.666 e 2.667 imagens na demonstração | Com 1,5 MB por PNG, só a primeira seleção passa. Na aplicação controlar a previsão em 3.999.999.999, 4.000.000.000 e 4.000.000.001 bytes. Só o último caso bloqueia por excesso |
+| 2.667 instantes sintéticos com uma ou nenhuma omissão, usando a estimativa da demonstração | Com 1,5 MB por PNG, 2.666 imagens passam e 2.667 bloqueiam. Na aplicação controlar a previsão em 3.999.999.999, 4.000.000.000 e 4.000.000.001 bytes. Só o último caso bloqueia por excesso |
 | Saída real no limite e um byte além | Exercitar o contador no fechamento, inclusive no último byte do índice. Usar gravador controlado para testar o ramo exato e arquivo válido de tamanho conhecido para conferir a integração. Um teste do contador isolado não prova publicação |
-| Dois vídeos distintos de 2 h, Full HD, a `1/3`, com saída dentro do plano | Exigir sobreposição, 2.400 imagens certas por ZIP e download integral. Medir tempo, memória, CPU, bytes lidos e gravados, pico de espaço e recuperação. Sem esse ensaio, 2 h permanece meta |
+| Dois vídeos distintos de 2 h, Full HD, 60 FPS constantes, a `1/3`, com saída dentro do plano | Exigir sobreposição, 2.400 imagens certas por ZIP e download integral. Medir tempo, memória, CPU, bytes lidos e gravados, pico de espaço e recuperação. Sem esse ensaio, 2 h permanece meta |
 
-Para os limites de entrada, usar vídeo estruturalmente válido e variar só a grandeza sob teste. Um arquivo de tamanho correto que o leitor rejeite por corrupção torna a prova inconclusiva. Quando a previsão já bloquear a seleção, testar o excesso real em outra entrada cuja previsão caiba. Validar que uma alteração de parâmetros invalida as confirmações de P-01 e P-03.
+Para os limites de entrada, usar vídeo estruturalmente válido e variar só a grandeza sob teste. Um arquivo de tamanho correto que o leitor rejeite por corrupção torna a prova inconclusiva. Quando a previsão já bloquear a seleção, testar o excesso real em outra entrada cuja previsão caiba. Validar que uma alteração de parâmetros invalida a confirmação de risco em P-03.
+
+Em P-01, exigir `instantes = quantidade + omitidas`. A previsão, a numeração, o progresso de escrita e a validação do ZIP usam a quantidade de PNGs. Quando houver omissões, verificar a explicação e a contagem na prévia e no pedido até o resultado, inclusive após recarregar a página. O aviso não bloqueia nem pede confirmação. Mudar a seleção para captura central e verificar que o aviso desaparece, mesmo se a prévia anterior chegar depois. Um pedido já aceito conserva as contagens originais em toda tentativa.
 
 ### Pico e reconciliação
 

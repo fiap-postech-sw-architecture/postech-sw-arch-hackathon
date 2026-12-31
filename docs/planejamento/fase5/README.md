@@ -10,7 +10,7 @@ A interface web em React e TypeScript fala com Pedidos, em Python e FastAPI. Ext
 
 | Para decidir | Leitura sugerida |
 |---|---|
-| O que aprovar primeiro | [Documento de aprovação, riscos e limites](aprovacao.md) e [seis questões de produto](../../requisitos/fase5/refinamento.md) |
+| O que aprovar primeiro | [Documento de aprovação, riscos e limites](aprovacao.md) e [uma decisão de produto e cinco questões em aberto](../../requisitos/fase5/refinamento.md) |
 | O que uma pessoa espera | [Cinco entrevistas simuladas, histórias visuais e jornada](descoberta.md), [11 casos de uso](casos-de-uso.md) e [design da interface](../../requisitos/fase5/design-funcional.md) |
 | O que as aulas mudaram | [Matriz de 26 disciplinas em cinco fases](curso.md) e [análise do projeto-base](../../requisitos/fase5/gap-analysis-fase-5.md) |
 | Como o domínio funciona | [Vocabulário](../../../ddd/glossario.md), [Event Storming](../../arquitetura/event-storming/README.md), [contextos](../../arquitetura/mapa-contextos.md) e [modelo ER](../../arquitetura/modelo-dominio.md) |
@@ -21,7 +21,7 @@ A interface web em React e TypeScript fala com Pedidos, em Python e FastAPI. Ext
 
 ## Primeira revisão de produto
 
-1. Abrir o estudo de FPS variável com 1 imagem por segundo. O que o usuário precisa preservar, os instantes pedidos ou uma imagem de cada quadro distinto? A opção proposta conserva a grade temporal com confirmação de reuso. A decisão antecede a entrega 2. Para o primeiro corte, usar MP4 com taxa constante.
+1. Conferir a decisão P-01 no [estudo de FPS variável](../../prototipos/quadros-variaveis.html) e na [extração de exemplo](../../prototipos/fiap-x.html#variavel). A 1 imagem/s, o vídeo variável gera um PNG e informa uma captura pulada. O primeiro corte da implementação continua usando MP4 com taxa constante.
 2. Imaginar que já houve transferência para análise, mas a pessoa ainda não confirmou a extração. Decidir quando a cópia expira e o que acontece se a previsão não puder ser calculada. Essas regras afetam a primeira entrega.
 3. Perder a resposta no momento do aceite. A equipe deve conseguir localizar a referência, explicar por que um segundo clique não duplica o pedido e demonstrar o que acontece se a mesma conta pedir intencionalmente outro ZIP.
 

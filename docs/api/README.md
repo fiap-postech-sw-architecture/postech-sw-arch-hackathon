@@ -73,13 +73,16 @@ Exemplo com duas abas. A confere a parte 1 na versão 2. B confirma a parte 2 na
   "fonte_local": {"duracao":"3","largura":320,"altura":180,"cadencia":"Constante","fps":"30"},
   "selecao": {"inicio":"0","fim":"3","modo":"Periodico","taxa":"1"},
   "quantidade_local": 3,
+  "omitidas_locais": 0,
   "previsao_local_bytes": 51000
 }
 ```
 
 Só responder 202 depois de fechar o original inteiro e gravar a intenção de inspeção. `Location` aponta para `GET /envios/{envio_id}`. O processamento da análise independe da aba. A análise usa a versão privada do arquivo. Os valores locais servem para detectar divergência. Repetir a mesma finalização retorna 200 com o estado atual, sem agendar nova inspeção.
 
-Com a seleção compatível e autorizada, a aplicação confirma após a análise sem outro clique. Se mudarem a faixa de tempo, as dimensões, a cadência, a validade da taxa, a contagem, a necessidade de repetir quadros ou a elegibilidade pelo tamanho, exigir revisão. Atualizar o valor de uma estimativa dentro do limite não altera por si só a seleção. A previsão é sempre aproximada. Em uma recusa assíncrona, a consulta mostra `Recusado` com motivo e ação. Em dúvida, consultar a referência.
+Enviar em `quantidade_local` os PNGs previstos e em `omitidas_locais` as capturas puladas pelo critério de P-01. Se o navegador não conseguir determinar os quadros de origem, solicitar análise remota antes de propor uma contagem.
+
+Com a seleção compatível e autorizada, a aplicação confirma após a análise sem outro clique. Se mudarem a faixa de tempo, as dimensões, a cadência, a validade da taxa, qualquer das duas contagens ou a elegibilidade pelo tamanho, exigir revisão. Atualizar o valor de uma estimativa dentro do limite não altera por si só a seleção. A previsão é sempre aproximada. Em uma recusa assíncrona, a consulta mostra `Recusado` com motivo e ação. Em dúvida, consultar a referência.
 
 ### Quando faltam dados ou a escolha muda
 
@@ -107,7 +110,7 @@ Exemplo de 200 com a revisão que passa a valer. `versao` ordena atualizações 
     "selecao": {"inicio":"0","fim":"3","modo":"Periodico","taxa":"1"},
     "taxa_maxima": "30",
     "quantidade": 3,
-    "reusos": 0,
+    "omitidas": 0,
     "previsao": {"base":"Amostras","bytes":51000,"amostras":3},
     "situacao": "Compativel",
     "alertas": []
@@ -115,20 +118,32 @@ Exemplo de 200 com a revisão que passa a valer. `versao` ordena atualizações 
 }
 ```
 
-Uma repetição da última alteração, com a revisão de origem e a mesma seleção, pode devolver a prévia já calculada. Uma revisão antiga com seleção incompatível gera 409 `RevisaoObsoleta`. Recarregar a prévia antes de pedir confirmação. A equipe deve validar as [propostas de refinamento](../requisitos/fase5/refinamento.md) antes de consolidar as regras abaixo.
+Uma repetição da última alteração, com a revisão de origem e a mesma seleção, pode devolver a prévia já calculada. Uma revisão antiga com seleção incompatível gera 409 `RevisaoObsoleta`. Recarregar a prévia antes de pedir confirmação. O [refinamento funcional](../requisitos/fase5/refinamento.md) registra a decisão P-01 e as propostas ainda em avaliação.
 
 | Condição | Resposta esperada |
 |---|---|
-| Fonte variável com reuso, P-01 | Informar teto do trecho, número de reusos e `alternativa_sem_reuso`. Exigir `ReusoDeQuadro` para preservar a grade. |
+| Mesmo quadro em vários instantes, P-01 | Informar o teto do trecho, a quantidade de PNGs e quantas capturas foram puladas. Conservar a taxa e dispensar confirmação extra. |
 | Sem previsão confiável, P-03 | Devolver `{"base":"Incerta"}`. Exigir `PrevisaoIncerta`. Não sugerir upgrade por falta de dados. |
-| Ambos os alertas | Exigir os dois na mesma revisão. Alterar arquivo, análise ou seleção invalida as autorizações. |
+| Capturas puladas e previsão incerta | Exibir os dois avisos. Exigir somente `PrevisaoIncerta`. Alterar arquivo, análise ou seleção invalida essa autorização. |
 | Previsão acima de 4.000.000.000 bytes | Mostrar `AcimaDoLimite`. Nenhuma confirmação autoriza o excesso. `GET /planos` compara o Essencial com Pro e Max, sem cobrança, novo envio ou mudança de plano. |
 
-Quando `reusos > 0`, o servidor consulta o [índice temporal](../planejamento/fase5/midia.md#decisão-de-produto-a-validar-para-fps-variável) e sugere a maior taxa predefinida abaixo da escolhida que não repita nenhum quadro no mesmo trecho. Se nenhuma servir, sugere `Centro` sem taxa. Sem reuso, omitir o campo. Mostrar a sugestão preserva a seleção e a revisão. Se a pessoa a escolher, enviar a alternativa como `selecao` no `PUT /envios/{envio_id}/selecao` com a revisão atual. Exibir a nova prévia e reavaliar os limites e as confirmações antes do aceite.
+**Um PNG por quadro de origem.** Para cada instante, consultar o [índice temporal](../planejamento/fase5/midia.md#um-png-por-quadro-de-origem) da faixa analisada. Se o ordinal de apresentação já apareceu nesta seleção, pular a captura sem buscar um quadro substituto. Quadros diferentes com pixels idênticos produzem arquivos separados. O número de instantes solicitados é `quantidade + omitidas`. Calcular a previsão do ZIP com `quantidade`, amostrando no máximo cinco dos quadros que serão salvos. Quando `omitidas > 0`, mostrar o motivo e os dois totais na prévia e em Meus pedidos.
 
-**Teste de P-01.** No trecho `[0,2)` com quadros em 0, 1,2, 1,5 e 1,8 s, a taxa `1` seleciona duas vezes o primeiro quadro. Com as opções inferiores `1/3`, `1/2` e `9/10`, esperar `"alternativa_sem_reuso":{"inicio":"0","fim":"2","modo":"Periodico","taxa":"1/2"}`. Uma resposta sem o campo viola o contrato. Sugerir `9/10` também falha no teste com o vídeo, pois o segundo alvo em `10/9` s ainda precede a troca de quadro.
+**Teste de P-01.** No [exemplo de FPS variável](../prototipos/quadros-variaveis.html), em `[0,2)`, a taxa `1` escolhe A e A. Salvar A e informar “1 imagem no ZIP. Pulamos 1 captura porque era o mesmo quadro.” A taxa `2` escolhe A, A, A e C. Salvar A e C na ordem original. A prévia abaixo mostra esse segundo caso.
 
-A revisão fica `RequerConfirmacao` se há alertas e nenhum bloqueio. Para aceitar, usar `POST /pedidos` com os alertas que o titular confirmou, sem duplicatas. A lista deve corresponder exatamente à revisão vigente.
+```json
+{
+  "selecao": {"inicio":"0","fim":"2","modo":"Periodico","taxa":"2"},
+  "taxa_maxima": "2",
+  "quantidade": 2,
+  "omitidas": 2,
+  "previsao": {"base":"Amostras","bytes":34000,"amostras":2},
+  "situacao": "Compativel",
+  "alertas": []
+}
+```
+
+A revisão fica `RequerConfirmacao` apenas quando a previsão é incerta. Em `POST /pedidos`, `confirmacoes` deve corresponder exatamente a `alertas` da revisão vigente. O exemplo retoma o clipe inicial de 3 s, com previsão conhecida e sem alerta.
 
 ```json
 {
@@ -152,7 +167,8 @@ Resposta 201 com `Location` para o pedido, somente após a [gravação durável]
   "etapa":"Fila",
   "aceito_em":"2026-12-30T18:00:20Z",
   "selecao":{"inicio":"0","fim":"3","modo":"Periodico","taxa":"1"},
-  "quantidade_prevista":3
+  "quantidade_prevista":3,
+  "omitidas":0
 }
 ```
 
@@ -187,6 +203,7 @@ Os horários são calculados no serviço. Os prazos de sessão são independente
 
 - `GET /envios` lista a atividade anterior ao aceite. Em `GET /pedidos?limite=3`, os itens são os três aceites mais recentes. Em `GET /pedidos?filtro=Concluido`, incluir também ZIPs expirados. Usar o cursor opaco da resposta com o mesmo filtro e titular. Ordenar pedidos por aceite decrescente e, em empate, ID decrescente. Totais incluem toda a conta, sem contar envios não aceitos. Uma falha de consulta não esvazia a lista.
 - `GET /pedidos/{pedido_id}` traz a etapa e, quando mensurável, seu percentual. Consultar a cada 2 s durante atividade visível, pausar em aba oculta e atualizar ao voltar. Descartar respostas de sessão antiga ou versão inferior. Não reativar um link após o prazo por uma resposta atrasada. Em `Falhou`, exibir orientação e aviso `Pendente` ou `Confirmado`. O ajuste proposto em P-04 reaproveita parâmetros e exige arquivo e referência novos.
+- Preservar `quantidade_prevista` e `omitidas` da prévia aceita ao longo do pedido. No sucesso, `resultado.quantidade` e `resultado.omitidas` precisam coincidir com esses valores, inclusive ao reabrir o histórico. Conferir os ordinais de origem e os totais no serviço antes da publicação. Uma captura pulada por P-01 não é uma falha de leitura.
 - `GET /pedidos/{pedido_id}/zip` valida a sessão, o titular e a vigência a cada abertura. O corpo da resposta 200 é o ZIP inteiro. Um pedido de faixa como `Range: bytes=0-1023` gera 206 e `Content-Range: bytes 0-1023/50320` para o exemplo abaixo. A faixa pertence ao ZIP já verificado. Rejeitar pedidos malformados ou múltiplas faixas com 400. Para faixa insatisfazível autorizada, responder 416 com `Content-Range: bytes */50320`. A outra conta recebe 404 sem tamanho. Em 410, retirar o link, preservando o desfecho.
 - O arquivo contém somente os PNGs na raiz. A [proposta de mídia P-06](../planejamento/fase5/midia.md#uma-saída-privada-por-tentativa) amplia a largura uniforme da numeração e prevê ZIP64 quando necessário. O total inclui o diretório central e continua limitado a 4.000.000.000 bytes.
 
@@ -206,8 +223,10 @@ Exemplo de consulta de um pedido concluído. A prévia estimava 51.000 bytes. O 
   "historico_ate":"2027-01-06T18:00:29Z",
   "selecao":{"inicio":"0","fim":"3","modo":"Periodico","taxa":"1"},
   "quantidade_prevista":3,
+  "omitidas":0,
   "resultado":{
     "quantidade":3,
+    "omitidas":0,
     "bytes":50320,
     "nome_zip":"frames-698c9e9c-f6a0-4151-860b-6e36d91a722f.zip",
     "vigencia":"Vigente",

@@ -2,13 +2,13 @@
 
 > [Início](../../../README.md) · [Requisitos](../README.md) · [Protótipo interativo](../../prototipos/fiap-x.html) · [Cenários de aceite](cenarios-de-aceite.md)
 
-30/12/2026 · Desenho funcional para validação. A pessoa escolhe uma parte do vídeo ou o vídeo inteiro, ajusta a frequência e vê quanto pode ocupar o ZIP antes de enviar. Se precisar de mais espaço, pode comparar os planos e voltar sem perder a escolha.
+31/12/2026 · Desenho funcional para validação. A pessoa escolhe uma parte do vídeo ou o vídeo inteiro, ajusta a frequência e vê quanto pode ocupar o ZIP antes de enviar. Se precisar de mais espaço, pode comparar os planos e voltar sem perder a escolha.
 
 Este documento atualiza a [v0.3](especificacao-funcional.md) nos pontos da [tabela de mudanças](#mudanças-na-v03). As demais regras continuam em validação. Os limites e os planos são decisões de produto para o Hackathon. O [enunciado da FIAP](desafio-tech-fase-5.md) exige processamento simultâneo, preservação dos pedidos, acesso por conta, histórico e aviso de erro. Os dez minutos se aplicam à apresentação da equipe.
 
 ## Teste local da interface
 
-Abra [fiap-x.html](../../prototipos/fiap-x.html) no navegador a partir da cópia local. O GitHub exibe o código. A tela começa na conta de demonstração do plano Essencial. “Baixar vídeo” abre 20 exemplos fictícios pesquisáveis. Na aplicação, o seletor dará acesso ao arquivo da pessoa. A frequência de captura é editável. O FPS vem do vídeo.
+Abra [fiap-x.html](../../prototipos/fiap-x.html) no navegador a partir da cópia local. O GitHub exibe o código. A tela começa na conta de demonstração do plano Essencial. “Baixar vídeo” abre 21 exemplos fictícios pesquisáveis. Na aplicação, o seletor dará acesso ao arquivo da pessoa. A frequência de captura é editável. O FPS vem do vídeo.
 
 O pedido avança sozinho em cerca de 14 s quando há vaga. Fechar a janela de status não interrompe o trabalho. Os pedidos permanecem ao recarregar a mesma aba se o navegador permitir armazenamento de sessão. Não há autenticação real, envio de arquivo, processamento de vídeo, e-mail ou cobrança. “Baixar ZIP” cria localmente um ZIP de miniaturas ilustrativas com o número do quadro de origem em cada PNG. A previsão usa 1,5 MB por imagem para representar o vídeo em resolução normal. O arquivo de demonstração tem outro tamanho.
 
@@ -19,6 +19,7 @@ O pedido avança sozinho em cerca de 14 s quando há vaga. Fechar a janela de st
 | Compare Pro e Max, clique nos dois planos e volte. Aceite a sugestão. | “Em breve” identifica cada plano. Ao voltar, a escolha foi mantida. Após reduzir a frequência, o convite desaparece e o botão de extração volta a funcionar. |
 | Selecione “Trecho de 15 s” e “Máx. 60/s”. Depois abra “Baixar vídeo” e selecione “Barcos na enseada.mov”. | O primeiro trecho gera 900 imagens. A segunda fonte dura 15 s e tem 15 FPS. “Todos os quadros” passa a 225 PNGs. Digitar `16` impede o envio. |
 | Escolha “Pinheiros no outono.mp4”, use 1 imagem/s e clique em “Extrair imagens”. Feche o status e volte por “Meus pedidos”. | “Ver status” acompanha envio, confirmação, fila, extração e preparação do ZIP. Ao concluir, “Baixar ZIP” entrega três PNGs com marcas 0, 30 e 60. |
+| Abra [Celular na praça.mp4](../../prototipos/fiap-x.html#variavel) a 1 imagem/s. Repita a 2 imagens/s. | A prévia e o status mostram 1 PNG e uma captura pulada, depois 2 PNGs e duas puladas. O primeiro ZIP traz o quadro 0. O segundo traz os quadros 0 e 2. No centro, o aviso some. |
 | Inicie três pedidos em sequência. Escolha “Metrô de madrugada.mp4” em um deles. | O envio desse vídeo se reconecta sozinho. Com duas extrações simultâneas, o terceiro pedido espera na fila. O progresso de cada pedido continua ao consultar outro. |
 | Filtre as falhas e abra o pedido FX-0102. Clique em “Ajustar extração”. | O formulário recupera o vídeo, o trecho e a taxa do pedido original. Reduzir a taxa e reenviar cria outro ID. A falha original continua no histórico. |
 | Abra os pedidos FX-0103 e FX-0101. | O primeiro oferece o ZIP por 24 h após a conclusão. O segundo mostra “Concluído · Expirado” sem download. |
@@ -48,9 +49,9 @@ Antes de anunciar suporte a 2 h, registrar os resultados da entrega 5. Antes da 
 4. Conferir a previsão. Atualizar quantidade, tamanho estimado e aviso a cada mudança. Explicar a base do cálculo. Na aplicação, usar amostras do próprio vídeo quando disponíveis e indicar quando faltarem dados para estimar. No protótipo, desabilitar “Extrair imagens” enquanto o trecho ou a frequência forem inválidos ou a previsão superar os 4 GB do Essencial. Explicar o motivo e oferecer ajuste sem mudar a seleção automaticamente. Reativar o botão assim que todas as condições forem atendidas, inclusive no limite exato.
 5. Confirmar. Revalidar o arquivo e a escolha no servidor. Se a análise mudar o que a tela permitia, explicar a divergência e pedir correção antes do aceite. Gravar intervalo, modo e taxa efetiva no histórico. Na mesma conta e referência, comparar também os bytes do original. Frações equivalentes, como `2/6` e `1/3`, recuperam o mesmo pedido. Mudar o intervalo ou alternar entre centro e taxa periódica gera conflito, mesmo se a contagem for igual.
 
-Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para inteiros `k ≥ 0` enquanto o instante for menor que o fim. Calcular `⌈D × p/q⌉` com a fração exata. Escolher o quadro em exibição no instante. Em um vídeo de 2 s, “1 no meio” captura em 1 s e `1/3` captura em 0 s.
+Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para inteiros `k ≥ 0` enquanto o instante for menor que o fim. Calcular `⌈D × p/q⌉` instantes com a fração exata. Escolher o quadro em exibição no instante. Em um vídeo de 2 s, “1 no meio” captura em 1 s e `1/3` captura em 0 s.
 
-**Ponto para a próxima validação.** Experimentar o [estudo de quadros variáveis](../../prototipos/quadros-variaveis.html) e conferir a [proposta P-01](refinamento.md#p-01). Em vídeo com FPS variável, a média não revela os quadros disponíveis em cada trecho. Proposta de teste com dois vídeos de 2 s, ambos com quatro quadros. No primeiro, os quadros começam em 0, 0,5, 1 e 1,5 s. No segundo, em 0, 1,2, 1,5 e 1,8 s. A 1 imagem/s, só o segundo reutilizaria o primeiro quadro. Nesse caso, a proposta é sugerir uma taxa menor e pedir confirmação antes de repetir o quadro. Não confundir dois quadros distintos de uma cena parada com a reutilização de um quadro.
+**Capturas puladas · [P-01 aprovada](refinamento.md#p-01).** Em um vídeo com FPS variável, a média não revela os quadros disponíveis em cada trecho. Quando dois ou mais instantes apontam ao mesmo quadro de origem, gravar apenas o primeiro. Preservar quadros distintos mesmo que pareçam idênticos. O aviso em “Seu ZIP” e “Ver status” informa o motivo e o número de capturas puladas, sem pedir confirmação. Ocultar o aviso se nenhuma captura foi pulada. Estimar o tamanho com o número de PNGs que serão gravados. No [estudo interativo](../../prototipos/quadros-variaveis.html), compare os dois vídeos a 1 imagem/s. O de taxa constante gera dois arquivos e o de taxa variável gera um.
 
 ## Planos e limites
 
@@ -88,7 +89,7 @@ Para taxa `p/q` e duração do trecho `D`, capturar em `início + k × q/p` para
 
 | Regras e cenários anteriores | Critério que passa a valer neste design |
 |---|---|
-| RF-002, RF-003, RF-005, RF-007, RN-003, RN-004, CA-05, CA-11, CA-18 e CA-20 | Trecho, centro e frequência fazem parte da seleção e da repetição. Revalidar os dados da fonte. |
+| RF-002, RF-003, RF-005, RF-007, RN-003, RN-004, CA-05, CA-11, CA-18 e CA-20 | Trecho, centro e frequência fazem parte da seleção e da repetição. Revalidar os dados da fonte. Aplicar P-01 ao calcular a quantidade de PNGs e informar omissões. |
 | RF-006, RN-002, RN-004, RN-005, CA-03, CA-04 e CA-19 | Substituir 100 MiB, 120 s e 240 PNGs pelos limites do Essencial. Recusar antes do aceite os excessos de entrada detectados na análise. Falhas definitivas descobertas após o aceite continuam sob RF-010 e RF-011. |
 | RF-004, RF-007, RF-012, RF-013, RN-006, RN-008, CA-03, CA-09, CA-10, CA-13 e CA-16 | Incluir retomada, fila e progresso. Uma desconexão deixa de causar abandono imediato. |
 | RF-015 e CA-21 | Acrescentar comparação de planos e retorno ao rascunho. |

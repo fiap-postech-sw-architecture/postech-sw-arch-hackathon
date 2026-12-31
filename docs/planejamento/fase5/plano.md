@@ -34,12 +34,12 @@ A sequência mantém as [entregas 0 a 5](../../requisitos/fase5/design-funcional
 | ID e porte | Trabalho e responsável inicial | Depende de | Prova para aceitar |
 |---|---|---|---|
 | E0.1 · P | Produto conduz as cinco jornadas e registra divergências | HTML aprovado | Repetir o roteiro do design, teclado e tela estreita, sem envio real |
-| E0.2 · M | Produto e mídia decidem P-01 a P-06 por etapa | E0.1 | Caderno de decisão com alternativa, exemplo e responsável. Sem converter fala fictícia em aceite real |
+| E0.2 · M | Produto e mídia registram P-01 e decidem P-02 a P-06 por etapa | E0.1 | Caderno de decisão com alternativa, exemplo e responsável. Sem converter fala fictícia em aceite real |
 | E1.1 · M | Plataforma cria esqueleto, imagens, migrações, objetos, broker e automação mínima | Contratos iniciais | Subir do zero, reaplicar, recusar acesso público e reproduzir o teste em CI |
 | E1.2 · M | Pedidos e experiência ligam duas contas, sessão e histórico | E1.1 | Testar componentes de CA-01 e CA-08 com dados sintéticos. Trocar conta e provar isolamento de listagem |
 | E1.3 · G | Mídia prova o MP4 curto, leitura por versão, falha tardia e ZIP | E1.1 | Testar o componente de mídia de CA-02/05/06 com marcação 0, 30 e 60. Injetar PNG ausente. Confrontar bytes antes da publicação |
 | E1.4 · G | Pedidos integra upload, análise, aceite transacional, consumidor, histórico e download | E1.2, E1.3 e decisões P-02/03/05 | Ponta a ponta de CA-01/02/05/06/07/08 no perfil curto. Parar a fila entre análise e despacho, recuperar após retorno. Um único resultado privado |
-| E2.1 · M | Mídia e produto modelam tempo racional, centro, VFR e teto | E1.3 e decisão P-01 | CA-05/18. Oráculo independente preserva marcas e intervalo aberto no fim |
+| E2.1 · M | Mídia e produto modelam tempo racional, centro, VFR e teto | E1.3 e P-01 aprovada | CA-05/18. Conferir marcas, capturas puladas, aviso e fim exclusivo com oráculo independente |
 | E2.2 · M | Experiência liga seleção, previsão e correção de divergências | E1.4, E2.1, P-02/03/05 | CA-11/18/19. Sugerir redução com excesso. Preservar taxa e revalidar origem |
 | E3.1 · P | Produto liga planos e rascunho à sessão real | E2.2 | RF-015 e CA-21. Dois caminhos de comparação, nenhuma cobrança, sem disparar transferência |
 | E4.1 · G | Pedidos implementa retomada, expiração de parte e reconciliação | E1.4 | CA-03/11/16/20. Queda em parte lenta e depois do commit. Nova aba recupera protocolo |
